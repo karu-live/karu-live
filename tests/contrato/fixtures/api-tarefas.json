@@ -1,0 +1,460 @@
+{
+  "areas_ativas": [
+    {
+      "abertas": 0,
+      "ambiente": "usuario1",
+      "caminho": "usuario1/areas/Cozinha.md",
+      "origem": "area",
+      "prazo": null,
+      "tarefas": [],
+      "titulo": "Cozinha"
+    },
+    {
+      "abertas": 0,
+      "ambiente": "usuario2",
+      "caminho": "usuario2/areas/Saúde.md",
+      "origem": "area",
+      "prazo": null,
+      "tarefas": [],
+      "titulo": "Saúde"
+    },
+    {
+      "abertas": 0,
+      "ambiente": "usuario3",
+      "caminho": "usuario3/areas/Jardinagem.md",
+      "origem": "area",
+      "prazo": null,
+      "tarefas": [],
+      "titulo": "Jardinagem"
+    },
+    {
+      "abertas": 0,
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/areas/Orçamento da casa.md",
+      "origem": "area",
+      "prazo": null,
+      "tarefas": [],
+      "titulo": "Orçamento da casa"
+    }
+  ],
+  "atrasadas": [],
+  "avulsas": [
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/tarefas-comuns.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "34bc1a4e4698d23e0f77e7b9168124cf4ec3f0c7d6163786e49fb1e934c965b1",
+      "linha": 21,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Revisar [[Lista de compras|lista de compras]] antes do mercado",
+      "titulo": "Tarefas comuns"
+    },
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/tarefas-comuns.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "de5bb2e82ce50303049d6a9016fe9f3f882bb1efefd782444f00a96595687769",
+      "linha": 22,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Escolher datas de [[Viagem de julho|viagem de julho]]",
+      "titulo": "Tarefas comuns"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/tarefas.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "5a3b307ba686d0d6b850ffcfdf323d5a544054d5b96fd0205133739435ab44c4",
+      "linha": 21,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Separar farinha integral para o fim de semana",
+      "titulo": "Tarefas"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/tarefas.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "47af0a72512d85a956227b04a87eb3ab84b57a61ec933626531d83b6d59dc535",
+      "linha": 22,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Conferir livros na estante",
+      "titulo": "Tarefas"
+    },
+    {
+      "ambiente": "usuario2",
+      "caminho": "usuario2/tarefas.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "a80731f06fdf01fa1a833dbefbbd6462beee6af931ab2e2428b8f60eca502d91",
+      "linha": 21,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Agendar consulta anual",
+      "titulo": "Tarefas"
+    },
+    {
+      "ambiente": "usuario2",
+      "caminho": "usuario2/tarefas.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "90ef3a59202eeec823f29929eb337b8bc773360ebe53fd1ca7308c0a066b3660",
+      "linha": 22,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Atualizar planilha do mês",
+      "titulo": "Tarefas"
+    },
+    {
+      "ambiente": "usuario3",
+      "caminho": "usuario3/tarefas.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "aca1a2f4ee5293ef511b6b635d6cb00c30726193f0efd4438a1aebc3be50328e",
+      "linha": 21,
+      "origem": "avulsa",
+      "prazo": null,
+      "texto": "Trocar substrato do vaso da samambaia",
+      "titulo": "Tarefas"
+    }
+  ],
+  "compras": [
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/Lista de compras.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "b947f1d568215c4667088a56b4fff7cab18767d258c58d5c175ceea218ebc145",
+      "linha": 21,
+      "origem": "compra",
+      "prazo": null,
+      "texto": "Café",
+      "titulo": "Lista de compras"
+    },
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/Lista de compras.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "7b397bd050ed9d3f140b5849ea507012c8f090230ba06f40130c41fa94990ff3",
+      "linha": 22,
+      "origem": "compra",
+      "prazo": null,
+      "texto": "Leite",
+      "titulo": "Lista de compras"
+    },
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/Lista de compras.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "a6ad289584196258237141586307c8225e0479e39650bc0f00b9b14114a74dcd",
+      "linha": 23,
+      "origem": "compra",
+      "prazo": null,
+      "texto": "Farinha integral",
+      "titulo": "Lista de compras"
+    },
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/Lista de compras.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "da3b9b1254eafb329d8cd2098368a7fc1b31cd787c77d7dad8e373daefdebdfe",
+      "linha": 25,
+      "origem": "compra",
+      "prazo": null,
+      "texto": "Sabão em pó",
+      "titulo": "Lista de compras"
+    }
+  ],
+  "contagens": {
+    "atrasadas": 0,
+    "avulsas": 7,
+    "compras": 4,
+    "hoje": 0,
+    "projetos": 8,
+    "projetos_vencidos": 1
+  },
+  "cronograma": {},
+  "data": "2026-11-18",
+  "hoje": [],
+  "projetos": [
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/projetos/Viagem de julho.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "ffcc7f942fb162e509130592a4542d525158799a0a3b02662bcc5d19e7cd45ab",
+      "linha": 22,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Comparar três hospedagens",
+      "titulo": "Viagem de julho"
+    },
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/projetos/Viagem de julho.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "fb3966803a55190031870dbf0dc6862c792c3d6a639c6d3c531a26ec673cac99",
+      "linha": 23,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Combinar as datas com a família",
+      "titulo": "Viagem de julho"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/projetos/Padaria de sábado.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "e96a58e22612e6ee5f116caee3c649d4bfabbc8cb059c83782b87df611f5b9ca",
+      "linha": 22,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Comprar farinha integral",
+      "titulo": "Padaria de sábado"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/projetos/Padaria de sábado.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "daf1e139ba4651019aa617b28d8f2a57185b32ddb1f7ea702916a44cab7a5587",
+      "linha": 23,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Registrar a receita do pão de forma",
+      "titulo": "Padaria de sábado"
+    },
+    {
+      "ambiente": "usuario2",
+      "caminho": "usuario2/projetos/Corrida de 10 km.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "9830d8ea433ec4537708dd8ddd83a91aa59af8cc9f55b2c870b45ebb4309166d",
+      "linha": 22,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Escolher a prova de março",
+      "titulo": "Corrida de 10 km"
+    },
+    {
+      "ambiente": "usuario2",
+      "caminho": "usuario2/projetos/Corrida de 10 km.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "d2c379640941f2efa650cefdca337f190a8cfbfd1caf925db22886183eb6d702",
+      "linha": 23,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Comprar tênis novo",
+      "titulo": "Corrida de 10 km"
+    },
+    {
+      "ambiente": "usuario3",
+      "caminho": "usuario3/projetos/Horta na varanda.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "aadb6645153130d237ffdd104405ff79414f94bc0e04f73b76e3cfea3a371ad2",
+      "linha": 22,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Comprar vasos e terra",
+      "titulo": "Horta na varanda"
+    },
+    {
+      "ambiente": "usuario3",
+      "caminho": "usuario3/projetos/Horta na varanda.md",
+      "concluida": false,
+      "data_conclusao": null,
+      "horario": null,
+      "id": "a35aa5bad4c8289c5b183e26ff99409901ec62c552439494ac36b5828a3152e0",
+      "linha": 23,
+      "origem": "projeto",
+      "prazo": null,
+      "texto": "Definir o canto de sol",
+      "titulo": "Horta na varanda"
+    }
+  ],
+  "projetos_ativos": [
+    {
+      "abertas": 2,
+      "ambiente": "usuario1",
+      "caminho": "usuario1/projetos/Padaria de sábado.md",
+      "origem": "projeto",
+      "prazo": "2026-12-31",
+      "tarefas": [
+        {
+          "ambiente": "usuario1",
+          "caminho": "usuario1/projetos/Padaria de sábado.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "e96a58e22612e6ee5f116caee3c649d4bfabbc8cb059c83782b87df611f5b9ca",
+          "linha": 22,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Comprar farinha integral",
+          "titulo": "Padaria de sábado"
+        },
+        {
+          "ambiente": "usuario1",
+          "caminho": "usuario1/projetos/Padaria de sábado.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "daf1e139ba4651019aa617b28d8f2a57185b32ddb1f7ea702916a44cab7a5587",
+          "linha": 23,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Registrar a receita do pão de forma",
+          "titulo": "Padaria de sábado"
+        }
+      ],
+      "titulo": "Padaria de sábado"
+    },
+    {
+      "abertas": 2,
+      "ambiente": "usuario2",
+      "caminho": "usuario2/projetos/Corrida de 10 km.md",
+      "origem": "projeto",
+      "prazo": "2027-03-15",
+      "tarefas": [
+        {
+          "ambiente": "usuario2",
+          "caminho": "usuario2/projetos/Corrida de 10 km.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "9830d8ea433ec4537708dd8ddd83a91aa59af8cc9f55b2c870b45ebb4309166d",
+          "linha": 22,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Escolher a prova de março",
+          "titulo": "Corrida de 10 km"
+        },
+        {
+          "ambiente": "usuario2",
+          "caminho": "usuario2/projetos/Corrida de 10 km.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "d2c379640941f2efa650cefdca337f190a8cfbfd1caf925db22886183eb6d702",
+          "linha": 23,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Comprar tênis novo",
+          "titulo": "Corrida de 10 km"
+        }
+      ],
+      "titulo": "Corrida de 10 km"
+    },
+    {
+      "abertas": 2,
+      "ambiente": "usuario3",
+      "caminho": "usuario3/projetos/Horta na varanda.md",
+      "origem": "projeto",
+      "prazo": "2027-02-28",
+      "tarefas": [
+        {
+          "ambiente": "usuario3",
+          "caminho": "usuario3/projetos/Horta na varanda.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "aadb6645153130d237ffdd104405ff79414f94bc0e04f73b76e3cfea3a371ad2",
+          "linha": 22,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Comprar vasos e terra",
+          "titulo": "Horta na varanda"
+        },
+        {
+          "ambiente": "usuario3",
+          "caminho": "usuario3/projetos/Horta na varanda.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "a35aa5bad4c8289c5b183e26ff99409901ec62c552439494ac36b5828a3152e0",
+          "linha": 23,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Definir o canto de sol",
+          "titulo": "Horta na varanda"
+        }
+      ],
+      "titulo": "Horta na varanda"
+    },
+    {
+      "abertas": 2,
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/projetos/Viagem de julho.md",
+      "origem": "projeto",
+      "prazo": "2026-07-01",
+      "tarefas": [
+        {
+          "ambiente": "compartilhado",
+          "caminho": "compartilhado/projetos/Viagem de julho.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "ffcc7f942fb162e509130592a4542d525158799a0a3b02662bcc5d19e7cd45ab",
+          "linha": 22,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Comparar três hospedagens",
+          "titulo": "Viagem de julho"
+        },
+        {
+          "ambiente": "compartilhado",
+          "caminho": "compartilhado/projetos/Viagem de julho.md",
+          "concluida": false,
+          "data_conclusao": null,
+          "horario": null,
+          "id": "fb3966803a55190031870dbf0dc6862c792c3d6a639c6d3c531a26ec673cac99",
+          "linha": 23,
+          "origem": "projeto",
+          "prazo": null,
+          "texto": "Combinar as datas com a família",
+          "titulo": "Viagem de julho"
+        }
+      ],
+      "titulo": "Viagem de julho"
+    }
+  ],
+  "projetos_vencidos": [
+    {
+      "ambiente": "compartilhado",
+      "caminho": "compartilhado/projetos/Viagem de julho.md",
+      "prazo": "2026-07-01",
+      "titulo": "Viagem de julho"
+    }
+  ],
+  "total_pendentes": 19
+}

@@ -1,0 +1,24 @@
+# Modelo de unidade systemd de usuário para o servidor local de originais de Karu.
+# Rode no computador onde os arquivos ficam (o notebook), não no servidor do Portal.
+# Ajuste os caminhos e o endereço do Portal depois de copiar a unidade.
+#   mkdir -p ~/.config/systemd/user
+#   cp docs/exemplos/systemd/karu-armazenamento.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now karu-armazenamento.service
+#   systemctl --user status karu-armazenamento.service
+# Para desligar por um tempo: systemctl --user stop karu-armazenamento.service
+
+[Unit]
+Description=Karu — servidor local de originais (somente leitura, só em 127.0.0.1)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/karu
+# --portal: endereço do Portal que pode exibir a lista de pastas (só http(s)://nome[:porta]).
+ExecStart=%h/karu/.venv/bin/karu armazenamento %h/minha-pasta-de-originais \
+  --portal https://seu-portal
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

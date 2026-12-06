@@ -1,0 +1,2836 @@
+/* Estilos do Portal Karu (v2) — o desenho da v1 (Karu familiar), aplicado ao Portal.
+ *
+ * Regras do projeto:
+ *  - nenhuma cor, fonte ou medida fixa em componente: tudo vem de `tokens.css`;
+ *  - nenhum CSS inline (a CSP do `karu servir` bloqueia `<style>` e `style=`), então toda a
+ *    aparência mora aqui;
+ *  - nada de CDN: os assets de `/marca/` e `/fontes/` são locais.
+ */
+
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  max-width: 100%;
+  background-color: var(--karu-cor-fundo);
+  color: var(--karu-cor-texto);
+  font-family: var(--karu-fonte-sans);
+  font-size: var(--karu-texto-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--karu-fonte-titulo);
+  line-height: 1.2;
+}
+
+a {
+  color: var(--karu-cor-secundaria);
+}
+
+:focus-visible {
+  outline: 2px solid var(--karu-cor-ceu);
+  outline-offset: 2px;
+  border-radius: var(--karu-raio-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.karu-oculto {
+  display: none !important;
+}
+
+.karu-visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.karu-texto-suave {
+  color: var(--karu-cor-texto-sutil);
+}
+
+/* --------------------------------------------------------------- esqueleto */
+
+.karu-app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--karu-cor-fundo);
+}
+
+.karu-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------- barra lateral */
+
+.karu-barra-lateral {
+  width: var(--karu-largura-barra-lateral);
+  min-width: var(--karu-largura-barra-lateral);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--karu-cor-barra-lateral);
+  border-right: 1px solid var(--karu-cor-borda);
+  overflow: hidden;
+}
+
+/* UX-2: a barra de topo da lateral tem a MESMA altura da barra de controle.
+   `height` (e não `min-height`) porque o token já tem teto: a barra não cresce sem limite. */
+.karu-barra-lateral-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  height: var(--karu-altura-barra-topo);
+  padding: 0 var(--karu-espaco-3);
+  border-bottom: 1px solid var(--karu-cor-borda);
+  background-color: var(--karu-cor-barra-lateral);
+  flex-shrink: 0;
+}
+
+.karu-busca {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.karu-busca-entrada {
+  width: 100%;
+  height: var(--karu-altura-controle-topo);
+  padding: 0 2rem 0 var(--karu-espaco-3);
+  border-radius: var(--karu-raio-md);
+  border: 1px solid var(--karu-cor-borda);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+}
+
+.karu-busca-entrada::placeholder {
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-busca-entrada:focus {
+  outline: none;
+  border-color: var(--karu-cor-secundaria);
+  box-shadow: var(--karu-sombra-foco);
+}
+
+.karu-busca-icone {
+  position: absolute;
+  right: var(--karu-espaco-3);
+  display: inline-flex;
+  color: var(--karu-cor-texto-sutil);
+  pointer-events: none;
+}
+
+/* A caixa da lateral é um FILTRO da árvore (funil), diferente da busca de cima (lupa). */
+.karu-busca-filtro .karu-busca-icone {
+  right: auto;
+  left: var(--karu-espaco-3);
+}
+
+.karu-busca-filtro .karu-busca-entrada {
+  padding: 0 2rem;
+}
+
+.karu-filtro-limpar {
+  position: absolute;
+  right: var(--karu-espaco-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--karu-raio-xs);
+  background: transparent;
+  color: var(--karu-cor-texto-sutil);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.karu-filtro-limpar:hover {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-secundaria);
+}
+
+.karu-ferramentas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border-bottom: 1px solid var(--karu-cor-borda);
+  flex-shrink: 0;
+}
+
+.karu-lateral-paineis {
+  display: grid;
+  gap: 4px;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border-top: 1px solid var(--karu-cor-borda);
+  flex-shrink: 0;
+}
+
+.karu-lateral-paineis .ws-inbox-header {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-lateral-paineis .ws-inbox-header .karu-icone { width: 1.1em; height: 1.1em; }
+
+.karu-ferramenta {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  width: 100%;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border: none;
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.karu-ferramenta:hover {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-secundaria);
+}
+
+.karu-ferramenta[aria-current="page"] {
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-secundaria);
+  box-shadow: var(--karu-sombra-sm);
+}
+
+.karu-selo {
+  margin-left: auto;
+  padding: 2px var(--karu-espaco-2);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-primaria);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.karu-selo--suave {
+  background-color: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto-sutil);
+  font-weight: 600;
+}
+
+.karu-arvore-rolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--karu-espaco-3) var(--karu-espaco-2);
+}
+
+.karu-barra-lateral-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-2);
+  height: var(--karu-altura-rodape);
+  padding: 0 var(--karu-espaco-3);
+  border-top: 1px solid var(--karu-cor-borda);
+  background-color: var(--karu-cor-barra-lateral);
+  flex-shrink: 0;
+}
+
+.karu-marca-rodape {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  height: var(--karu-altura-controle-rodape);
+  padding: 0 var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.karu-marca-rodape:hover {
+  border-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-destaque);
+}
+
+.karu-marca-simbolo {
+  height: 20px;
+  width: auto;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.karu-marca-rodape:hover .karu-marca-simbolo {
+  transform: scale(1.12) rotate(4deg);
+}
+
+.karu-marca-nome {
+  font-size: clamp(0.7rem, 0.78rem, 0.95rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ------------------------------------------------ barra de controle (topo) */
+
+.karu-principal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--karu-cor-superficie);
+}
+
+/* UX-2: a barra de controle tem a MESMA altura da barra de topo da lateral (mesmo token). */
+.karu-barra-controle {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  height: var(--karu-altura-barra-topo);
+  padding: 0 var(--karu-espaco-6);
+  border-bottom: 1px solid var(--karu-cor-borda);
+  background-color: var(--karu-cor-superficie);
+  flex-shrink: 0;
+}
+
+.karu-marca-compacta {
+  display: none;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  padding-right: var(--karu-espaco-3);
+  border-right: 1px solid var(--karu-cor-borda);
+  color: var(--karu-cor-texto);
+  text-decoration: none;
+  user-select: none;
+}
+
+.karu-marca-compacta .karu-marca-simbolo {
+  height: 26px;
+}
+
+.karu-marca-palavra {
+  font-size: clamp(0.95rem, 1.05rem, 1.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.karu-historico {
+  display: flex;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-trilha {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  font-size: var(--karu-fonte-controle);
+  color: var(--karu-cor-texto-sutil);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.karu-trilha-separador {
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-trilha-atual {
+  color: var(--karu-cor-texto);
+  font-weight: 600;
+}
+
+.karu-barra-controle-acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  margin-left: auto;
+}
+
+/* Busca do topo (UX-1): a entrada na barra e o painel de resultados. */
+.karu-busca-slot {
+  position: relative;
+  flex: 0 1 220px;
+  min-width: 120px;
+}
+
+.karu-busca-topo {
+  width: 100%;
+}
+
+.karu-busca-entrada:disabled {
+  cursor: not-allowed;
+}
+
+/* O botão do celular e o "voltar" da tela cheia ficam fora da visão no desktop. */
+.karu-busca-abrir,
+.karu-busca-voltar {
+  display: none;
+}
+
+.karu-busca-painel {
+  position: absolute;
+  top: calc(100% + var(--karu-espaco-2));
+  right: 0;
+  z-index: 30;
+  width: min(460px, 92vw);
+  max-height: min(560px, 72vh);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+  padding: var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-superficie);
+  box-shadow: var(--karu-sombra-md);
+}
+
+.karu-busca-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-busca-filtro {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: var(--karu-altura-controle-topo);
+}
+
+.karu-busca-resultados {
+  min-height: 0;
+}
+
+.karu-busca-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-busca-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+  padding: var(--karu-espaco-3);
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.karu-busca-item:hover,
+.karu-busca-item--ativo {
+  border-color: var(--karu-cor-borda);
+  background-color: var(--karu-cor-cartao-hover);
+}
+
+.karu-busca-item--fonte {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.karu-busca-item-titulo {
+  font-size: var(--karu-texto-sm);
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+.karu-busca-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  font-size: var(--karu-texto-xs);
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-busca-item-ambiente {
+  font-weight: 600;
+}
+
+.karu-busca-item-tipo {
+  padding: 0 var(--karu-espaco-2);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-fundo-secundario);
+  font-weight: 600;
+}
+
+.karu-busca-item-trecho {
+  margin: 0;
+  font-size: var(--karu-texto-xs);
+  color: var(--karu-cor-texto-sutil);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.karu-busca-destaque {
+  padding: 0 2px;
+  border-radius: var(--karu-raio-xs);
+  background-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-primaria);
+  font-weight: 700;
+}
+
+.karu-busca-estado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+  margin: 0;
+  padding: var(--karu-espaco-3);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-busca-estado strong {
+  color: var(--karu-cor-texto);
+}
+
+.karu-busca-estado--erro {
+  border-left: 3px solid var(--karu-cor-alerta);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo-secundario);
+}
+
+/* Menu da pessoa: o nome e o sair, presos pelo estado da sessão. */
+.karu-pessoa {
+  position: relative;
+}
+
+.karu-pessoa-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  height: var(--karu-altura-controle-topo);
+  padding: 0 var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-texto-sutil);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.karu-pessoa-botao:hover {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-secundaria);
+}
+
+.karu-pessoa-icone {
+  display: inline-flex;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-pessoa-nome-curto {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.karu-pessoa-menu {
+  position: absolute;
+  top: calc(100% + var(--karu-espaco-2));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+  min-width: 190px;
+  padding: var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-superficie);
+  box-shadow: var(--karu-sombra-md);
+}
+
+.karu-pessoa-menu-nome {
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  font-size: var(--karu-texto-sm);
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+.karu-pessoa-sair,
+.karu-pessoa-convidar,
+.karu-pessoa-telegram,
+.karu-pessoa-alteracoes {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  width: 100%;
+  padding: var(--karu-espaco-2);
+  border: none;
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.karu-pessoa-sair:hover:not(:disabled),
+.karu-pessoa-convidar:hover:not(:disabled),
+.karu-pessoa-telegram:hover:not(:disabled),
+.karu-pessoa-alteracoes:hover:not(:disabled) {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-secundaria);
+}
+
+.karu-pessoa-sair:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Área de leitura: só ela rola. */
+
+.karu-leitura {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--karu-espaco-8) clamp(20px, 5vw, 60px);
+  background-color: var(--karu-cor-superficie);
+}
+
+/* ------------------------------------------- rodapé da leitura (barra Karu) */
+
+.karu-barra-karu {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  height: var(--karu-altura-rodape);
+  padding: 0 var(--karu-espaco-4);
+  border-top: 1px solid var(--karu-cor-borda);
+  background-color: var(--karu-cor-barra-lateral);
+  flex-shrink: 0;
+}
+
+.karu-barra-karu-entrada {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-barra-karu-campo {
+  flex: 1;
+  height: var(--karu-altura-controle-rodape);
+  padding: 0 var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+}
+
+/* O botão do rodapé não acompanha a letra sem limite: altura e fonte na faixa do rodapé. */
+.karu-barra-karu .karu-botao {
+  height: var(--karu-altura-controle-rodape);
+  padding: 0 var(--karu-espaco-4);
+  font-size: var(--karu-fonte-controle);
+}
+
+.karu-barra-karu-campo::placeholder {
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-barra-karu-campo:disabled {
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------- controles */
+
+.karu-icone {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.karu-icone-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--karu-altura-controle-topo);
+  min-width: var(--karu-altura-controle-topo);
+  padding: 0 var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-texto-sutil);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.karu-icone-botao:hover:not(:disabled) {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-secundaria);
+}
+
+.karu-icone-botao:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.karu-icone-botao--quadrado {
+  width: var(--karu-altura-controle-topo);
+  height: var(--karu-altura-controle-topo);
+  min-width: var(--karu-altura-controle-topo);
+  padding: 0;
+  font-size: var(--karu-fonte-controle);
+}
+
+.karu-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  padding: var(--karu-espaco-2) var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.karu-botao:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.karu-botao--ambar {
+  border-color: var(--karu-cor-destaque);
+  background-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-primaria);
+  font-weight: 700;
+}
+
+.karu-botao--ambar:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.karu-botao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.karu-seletor {
+  height: var(--karu-altura-controle-topo);
+  padding: 0 var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.karu-botao-expandir {
+  display: none;
+}
+
+/* ------------------------------------------------------------- árvore */
+
+.karu-arvore-ambiente {
+  margin-bottom: var(--karu-espaco-4);
+}
+
+.karu-arvore-ambiente-titulo {
+  margin: 0 0 var(--karu-espaco-2);
+  padding: 0 var(--karu-espaco-2);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-arvore-lista {
+  list-style: none;
+  margin: 0;
+  padding-left: var(--karu-espaco-3);
+}
+
+.karu-arvore-ambiente > .karu-arvore-lista {
+  padding-left: 0;
+}
+
+.karu-arvore-pasta-botao {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  width: 100%;
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  border: none;
+  border-radius: var(--karu-raio-xs);
+  background: transparent;
+  color: var(--karu-cor-texto-sutil);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.karu-arvore-pasta-botao:hover {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-texto);
+}
+
+.karu-arvore-seta {
+  display: inline-flex;
+  width: 14px;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-arvore-contagem {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-arvore-nota {
+  display: block;
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  border-radius: var(--karu-raio-sm);
+  color: var(--karu-cor-texto-sutil);
+  text-decoration: none;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.karu-arvore-nota:hover {
+  background-color: var(--karu-cor-cartao-hover);
+  color: var(--karu-cor-texto);
+}
+
+.karu-arvore-nota[aria-current="page"] {
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-secundaria);
+  font-weight: 600;
+  box-shadow: var(--karu-sombra-sm);
+}
+
+.karu-arvore-destaque {
+  padding: 0 1px;
+  border-radius: var(--karu-raio-xs);
+  background-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-primaria);
+  font-weight: 700;
+}
+
+.karu-arvore-vazio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+  margin: var(--karu-espaco-3) var(--karu-espaco-2);
+  padding: var(--karu-espaco-3);
+  border: 1px dashed var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-arvore-vazio strong {
+  color: var(--karu-cor-texto);
+}
+
+/* -------------------------------------------------------- leitura / artigo */
+
+.karu-artigo {
+  max-width: var(--karu-largura-leitura);
+  margin: 0 auto;
+  line-height: 1.68;
+}
+
+/* A tipografia do documento vale para o CORPO da nota — não para os cartões de estado. */
+.karu-nota-corpo h1 {
+  font-size: 1.75rem;
+  margin: var(--karu-espaco-6) 0 var(--karu-espaco-3);
+}
+
+.karu-nota-corpo h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: var(--karu-espaco-6) 0 var(--karu-espaco-2);
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--karu-cor-borda);
+}
+
+.karu-nota-corpo h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: var(--karu-espaco-5) 0 var(--karu-espaco-2);
+}
+
+.karu-nota-corpo p {
+  margin: var(--karu-espaco-4) 0;
+}
+
+.karu-nota-corpo pre {
+  margin: var(--karu-espaco-4) 0;
+  padding: var(--karu-espaco-4);
+  overflow-x: auto;
+  background-color: var(--karu-cor-codigo-fundo);
+  color: var(--karu-cor-codigo-texto);
+  border: 1px solid var(--karu-cor-codigo-borda);
+  border-radius: var(--karu-raio-md);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.88rem;
+}
+
+.karu-nota-corpo ul,
+.karu-nota-corpo ol {
+  padding-left: var(--karu-espaco-6);
+}
+
+.karu-nota-cabecalho {
+  padding-bottom: var(--karu-espaco-4);
+  margin-bottom: var(--karu-espaco-5);
+  border-bottom: 1px solid var(--karu-cor-borda);
+}
+
+.karu-nota-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  margin-bottom: var(--karu-espaco-3);
+  padding: var(--karu-espaco-1) var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-secundaria);
+  font-size: var(--karu-texto-xs);
+  font-weight: 600;
+}
+
+.karu-nota-titulo {
+  margin: 0 0 var(--karu-espaco-3);
+  font-size: var(--karu-texto-2xl);
+}
+
+.karu-nota-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-4);
+  margin: 0 0 var(--karu-espaco-2);
+}
+
+.karu-nota-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-nota-meta-item dt {
+  color: var(--karu-cor-texto-sutil);
+  font-weight: 600;
+}
+
+.karu-nota-meta-item dd {
+  margin: 0;
+  color: var(--karu-cor-texto);
+}
+
+.karu-nota-caminho {
+  margin: 0;
+  font-size: var(--karu-texto-xs);
+}
+
+.karu-nota-rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  margin-top: var(--karu-espaco-8);
+  padding-top: var(--karu-espaco-4);
+  border-top: 1px dashed var(--karu-cor-borda);
+  font-size: 0.8rem;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-nota-rodape-marca {
+  height: 22px;
+  width: auto;
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------- markdown */
+
+.karu-citacao {
+  margin: var(--karu-espaco-4) 0;
+  padding: var(--karu-espaco-2) var(--karu-espaco-4);
+  border-left: 3px solid var(--karu-cor-secundaria);
+  background-color: var(--karu-cor-fundo-secundario);
+  border-radius: 0 var(--karu-raio-sm) var(--karu-raio-sm) 0;
+}
+
+.karu-bloco-codigo {
+  background-color: var(--karu-cor-codigo-fundo);
+  color: var(--karu-cor-codigo-texto);
+  border: 1px solid var(--karu-cor-codigo-borda);
+  border-radius: var(--karu-raio-md);
+  padding: var(--karu-espaco-4);
+  overflow-x: auto;
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.88rem;
+}
+
+.karu-codigo {
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--karu-raio-xs);
+  background-color: var(--karu-cor-fundo-secundario);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.86em;
+}
+
+.karu-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--karu-espaco-4) 0;
+}
+
+.karu-tabela th,
+.karu-tabela td {
+  border: 1px solid var(--karu-cor-borda);
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  text-align: left;
+}
+
+.karu-tabela th {
+  background-color: var(--karu-cor-fundo-secundario);
+}
+
+.karu-lista-tarefas {
+  list-style: none;
+  padding-left: var(--karu-espaco-2);
+}
+
+.karu-item-tarefa {
+  display: flex;
+  align-items: baseline;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-item-tarefa-caixa {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--karu-cor-sucesso);
+}
+
+.karu-wikilink,
+.karu-link-externo {
+  color: var(--karu-cor-secundaria);
+  text-decoration: underline;
+}
+
+.karu-wikilink:hover,
+.karu-link-externo:hover {
+  color: var(--karu-cor-ceu);
+}
+
+.karu-wikilink-ausente {
+  color: var(--karu-cor-alerta);
+  text-decoration-style: dashed;
+}
+
+.karu-link-bloqueado {
+  color: var(--karu-cor-texto-sutil);
+  text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------- cartões */
+
+.karu-cartao {
+  background-color: var(--karu-cor-cartao);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-lg);
+  padding: var(--karu-espaco-6);
+  box-shadow: var(--karu-sombra-sm);
+}
+
+.karu-cartao h1,
+.karu-cartao h2 {
+  margin-top: 0;
+}
+
+.karu-cartao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-3);
+  margin-top: var(--karu-espaco-5);
+}
+
+/* --------------------------------------------------------------- estados */
+
+.karu-estado {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--karu-espaco-4);
+}
+
+.karu-estado-mascote {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.karu-estado-titulo {
+  margin: 0 0 var(--karu-espaco-2);
+  font-size: var(--karu-texto-xl);
+}
+
+.karu-estado-texto {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-estado--carregando .karu-estado-texto {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-pulso {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--karu-cor-destaque);
+  animation: karu-pulsar 1.2s ease-in-out infinite;
+}
+
+@keyframes karu-pulsar {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.karu-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-esqueleto-linha {
+  height: 12px;
+  border-radius: var(--karu-raio-pill);
+  background: linear-gradient(
+    90deg,
+    var(--karu-cor-fundo-secundario) 25%,
+    var(--karu-cor-cartao-hover) 50%,
+    var(--karu-cor-fundo-secundario) 75%
+  );
+  background-size: 200% 100%;
+  animation: karu-brilho 1.4s linear infinite;
+}
+
+.karu-esqueleto-linha--curta {
+  width: 45%;
+}
+
+.karu-esqueleto-linha--media {
+  width: 70%;
+}
+
+@keyframes karu-brilho {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --------------------------------------------------------- boas-vindas */
+
+.karu-boas-vindas {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-6);
+}
+
+.karu-boas-vindas-mascote {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(16, 27, 56, 0.18));
+}
+
+.karu-boas-vindas-titulo {
+  margin: 0 0 var(--karu-espaco-2);
+  font-size: var(--karu-texto-2xl);
+}
+
+/* --------------------------------------------------------- acesso (entrar) */
+
+/* Entrar e primeiro acesso: cartão central, na marca, fora do esqueleto do workspace. */
+.karu-acesso {
+  flex: 1;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--karu-espaco-6) var(--karu-espaco-4);
+  background-color: var(--karu-cor-fundo);
+  overflow-y: auto;
+}
+
+.karu-acesso-cartao {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--karu-espaco-8) var(--karu-espaco-6);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-lg);
+  background-color: var(--karu-cor-cartao);
+  box-shadow: var(--karu-sombra-md);
+}
+
+.karu-acesso-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  margin-bottom: var(--karu-espaco-5);
+}
+
+.karu-acesso-mascote {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.karu-acesso-nome {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.karu-acesso-titulo {
+  margin: 0 0 var(--karu-espaco-2);
+  font-size: var(--karu-texto-xl);
+}
+
+.karu-acesso-texto {
+  margin: 0 0 var(--karu-espaco-5);
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-acesso-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-4);
+}
+
+.karu-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-campo-rotulo {
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-campo-entrada {
+  height: var(--karu-altura-controle-topo);
+  padding: 0 var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+}
+
+.karu-campo-entrada:focus {
+  outline: none;
+  border-color: var(--karu-cor-secundaria);
+  box-shadow: var(--karu-sombra-foco);
+}
+
+.karu-campo-entrada:disabled {
+  opacity: 0.6;
+}
+
+.karu-campo-ajuda {
+  margin: 0;
+  font-size: var(--karu-texto-xs);
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-campo-lembrar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  font-size: var(--karu-texto-sm);
+  color: var(--karu-cor-texto-sutil);
+  cursor: pointer;
+}
+
+.karu-campo-lembrar-caixa {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--karu-cor-secundaria);
+}
+
+.karu-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+  padding: var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-alerta);
+  border-left-width: 3px;
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo-secundario);
+}
+
+.karu-aviso-titulo {
+  font-size: var(--karu-texto-sm);
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+.karu-aviso-texto {
+  font-size: var(--karu-texto-sm);
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-acesso-enviar {
+  justify-content: center;
+  height: var(--karu-altura-controle-topo);
+  font-size: var(--karu-fonte-controle);
+}
+
+.karu-acesso-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--karu-espaco-3);
+  margin-top: var(--karu-espaco-5);
+}
+
+.karu-acesso-rodape-sep {
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-acesso-link {
+  border: none;
+  background: transparent;
+  color: var(--karu-cor-secundaria);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.karu-acesso-link:hover {
+  color: var(--karu-cor-ceu);
+}
+
+/* ------------------------------------------------------------- tarefas (UX-3) */
+
+.karu-tarefas {
+  max-width: var(--karu-largura-leitura);
+}
+
+.karu-tarefas-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-4);
+  margin-bottom: var(--karu-espaco-6);
+}
+
+.karu-tarefas-titulo {
+  margin: 0;
+  font-size: var(--karu-texto-2xl);
+}
+
+.karu-tarefas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-tarefas-filtro {
+  padding: var(--karu-espaco-1) var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.karu-tarefas-filtro:hover {
+  border-color: var(--karu-cor-secundaria);
+  color: var(--karu-cor-secundaria);
+}
+
+.karu-tarefas-filtro[aria-pressed="true"] {
+  background-color: var(--karu-cor-secundaria);
+  border-color: var(--karu-cor-secundaria);
+  color: #ffffff;
+}
+
+.karu-tarefas-resumo {
+  margin: 0 0 var(--karu-espaco-5);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+}
+
+.karu-tarefas-painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-5);
+}
+
+.karu-tarefas-grupo {
+  padding: var(--karu-espaco-5);
+  border: 1px solid var(--karu-cor-borda);
+  border-left: 5px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-lg);
+  background-color: var(--karu-cor-cartao);
+  box-shadow: var(--karu-sombra-sm);
+}
+
+.karu-tarefas-grupo--atrasadas {
+  border-left-color: var(--karu-cor-alerta);
+}
+
+.karu-tarefas-grupo--hoje {
+  border-left-color: var(--karu-cor-destaque);
+}
+
+.karu-tarefas-grupo--avulsas {
+  border-left-color: var(--karu-cor-ceu);
+}
+
+.karu-tarefas-grupo--projetos {
+  border-left-color: var(--karu-cor-secundaria);
+}
+
+.karu-tarefas-grupo-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  margin-bottom: var(--karu-espaco-3);
+}
+
+/* ------------------------------------------------- esqueci a senha */
+
+.karu-esqueci {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-4);
+  margin-bottom: var(--karu-espaco-2);
+}
+
+.karu-esqueci-opcao {
+  padding: var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-fundo-secundario);
+}
+
+.karu-esqueci-opcao-titulo {
+  margin: 0 0 var(--karu-espaco-1);
+  font-size: var(--karu-texto-md);
+  font-weight: 700;
+}
+
+.karu-esqueci-opcao-texto {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-esqueci-comando {
+  display: inline-block;
+  margin-top: var(--karu-espaco-2);
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  border-radius: var(--karu-raio-xs);
+  background-color: var(--karu-cor-codigo-fundo);
+  color: var(--karu-cor-codigo-texto);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.82rem;
+}
+
+.karu-esqueci-entrega {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+}
+
+/* ------------------------------------------------- convite (diálogo) */
+
+.karu-dialogo-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--karu-espaco-4);
+  background-color: rgba(11, 19, 39, 0.55);
+}
+
+.karu-dialogo {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - var(--karu-espaco-8));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-lg);
+  background-color: var(--karu-cor-cartao);
+  box-shadow: var(--karu-sombra-md);
+}
+
+.karu-dialogo-cabecalho {
+  padding: var(--karu-espaco-4) var(--karu-espaco-5);
+  border-bottom: 1px solid var(--karu-cor-borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  margin-bottom: var(--karu-espaco-3);
+}
+
+.karu-tarefas-grupo-titulo {
+  margin: 0;
+  font-size: var(--karu-texto-lg);
+  font-weight: 700;
+}
+
+.karu-tarefas-grupo-contagem {
+  min-width: 28px;
+  padding: 0 var(--karu-espaco-2);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.karu-tarefas-grupo-vazio {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-tarefas-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-tarefas-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--karu-espaco-3);
+  padding: var(--karu-espaco-3);
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-fundo);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.karu-tarefas-item:hover {
+  border-color: var(--karu-cor-borda);
+  box-shadow: var(--karu-sombra-sm);
+}
+
+.karu-tarefas-item-caixa {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--karu-cor-sucesso);
+}
+
+.karu-tarefas-item-caixa:disabled {
+  cursor: not-allowed;
+}
+
+.karu-tarefas-item-conteudo {
+  flex: 1;
+  min-width: 0;
+}
+
+.karu-tarefas-item-texto {
+  margin: 0 0 var(--karu-espaco-1);
+  color: var(--karu-cor-texto);
+  font-size: 0.95rem;
+}
+
+.karu-tarefas-item-texto p {
+  margin: 0;
+}
+
+.karu-tarefas-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-3);
+  margin: 0;
+  font-size: var(--karu-texto-xs);
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-tarefas-item-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-tarefas-item-meta-rotulo {
+  font-weight: 600;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-tarefas-item-horario {
+  color: var(--karu-cor-laranja);
+  font-weight: 700;
+}
+
+.karu-tarefas-item-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  flex-shrink: 0;
+  padding: var(--karu-espaco-1) var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-secundaria);
+  font-family: inherit;
+  font-size: var(--karu-texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.karu-tarefas-item-nota:hover {
+  background-color: var(--karu-cor-secundaria);
+  border-color: var(--karu-cor-secundaria);
+  color: #ffffff;
+}
+
+.karu-tarefas-aviso {
+  padding: var(--karu-espaco-5);
+  border: 1px solid var(--karu-cor-alerta);
+  border-left: 5px solid var(--karu-cor-alerta);
+  border-radius: var(--karu-raio-lg);
+  background-color: var(--karu-cor-cartao);
+}
+
+.karu-dialogo-titulo {
+  margin: 0;
+  font-size: var(--karu-texto-lg);
+}
+
+.karu-dialogo-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-4);
+  padding: var(--karu-espaco-5);
+}
+
+.karu-dialogo-texto {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-convite-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-4);
+}
+
+.karu-convite-seletor {
+  width: 100%;
+  height: var(--karu-altura-controle-topo);
+}
+
+.karu-convite-gerar {
+  justify-content: center;
+  height: var(--karu-altura-controle-topo);
+}
+
+.karu-convite-codigo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-convite-codigo-titulo {
+  margin: 0;
+  font-size: var(--karu-texto-md);
+  font-weight: 700;
+}
+
+.karu-convite-codigo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-convite-codigo-valor {
+  flex: 1;
+  min-width: 0;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border: 1px dashed var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-fundo-secundario);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.karu-convite-copiar,
+.karu-convite-fechar-baixo {
+  justify-content: center;
+}
+
+.karu-convite-validade,
+.karu-convite-entrega {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+}
+
+/* ------------------------------------------------- aviso de convite */
+
+.karu-aviso-convite {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--karu-espaco-4);
+  margin: 0 0 var(--karu-espaco-5);
+  padding: var(--karu-espaco-4) var(--karu-espaco-5);
+  border: 1px solid var(--karu-cor-destaque);
+  border-left: 5px solid var(--karu-cor-destaque);
+  border-radius: var(--karu-raio-lg);
+  background-color: var(--karu-cor-cartao);
+  box-shadow: var(--karu-sombra-sm);
+}
+
+.karu-tarefas-item--projeto {
+  background-color: var(--karu-cor-fundo-secundario);
+}
+
+.karu-aviso-convite-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-aviso-convite-titulo {
+  font-size: var(--karu-texto-sm);
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+.karu-aviso-convite-corpo {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-aviso-convite-ok {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* --------------------------------------------- diálogos (escrita) */
+
+/* O `.karu-dialogo-*` base é o mesmo do convite (seção "convite (diálogo)"); aqui fica só o que
+   a escrita acrescenta. */
+.karu-dialogo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-3);
+}
+
+/* --------------------------------------------------- aviso com ação */
+
+.karu-aviso-acao {
+  position: fixed;
+  left: 50%;
+  bottom: var(--karu-espaco-6);
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-3);
+  max-width: min(90vw, 520px);
+  padding: var(--karu-espaco-3) var(--karu-espaco-4);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-primaria);
+  color: var(--karu-cor-texto-sobre-escuro);
+  box-shadow: var(--karu-sombra-md);
+}
+
+.karu-aviso-acao-texto {
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-aviso-acao-botao {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--karu-cor-destaque);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------- editor de nota */
+
+.karu-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-editor-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-editor-titulo {
+  font-size: var(--karu-texto-lg);
+}
+
+.karu-editor-ajuda {
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-editor-area {
+  width: 100%;
+  min-height: 360px;
+  padding: var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.karu-editor-area:focus {
+  outline: none;
+  border-color: var(--karu-cor-secundaria);
+  box-shadow: var(--karu-sombra-foco);
+}
+
+.karu-editor-area:disabled {
+  opacity: 0.7;
+}
+
+.karu-editor-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-editor-conflito {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+  padding: var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-alerta);
+  border-left: 5px solid var(--karu-cor-alerta);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-cartao);
+}
+
+.karu-editor-conflito-titulo {
+  font-size: var(--karu-texto-md);
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+/* ------------------------------------------------ últimas alterações */
+
+.karu-alteracoes-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.karu-alteracoes-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  padding: var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo);
+}
+
+.karu-alteracoes-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.karu-alteracoes-acao {
+  font-size: var(--karu-texto-sm);
+  color: var(--karu-cor-texto);
+}
+
+.karu-alteracoes-detalhe {
+  font-size: var(--karu-texto-xs);
+  color: var(--karu-cor-texto-sutil);
+  word-break: break-all;
+}
+
+.karu-alteracoes-selo {
+  flex-shrink: 0;
+  font-size: var(--karu-texto-xs);
+  font-weight: 600;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-alteracoes-desfazer {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------- nova nota (lateral) */
+
+.karu-nova-nota {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  margin: 0 var(--karu-espaco-3) var(--karu-espaco-2);
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border: 1px dashed var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-secundaria);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.karu-nova-nota:hover {
+  border-color: var(--karu-cor-secundaria);
+  background-color: var(--karu-cor-cartao-hover);
+}
+
+/* --------------------------------------------- editar nota (cabeçalho) */
+
+.karu-nota-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  margin-bottom: var(--karu-espaco-3);
+}
+
+.karu-nota-linha .karu-nota-selo {
+  margin-bottom: 0;
+}
+
+.karu-nota-editar {
+  padding: var(--karu-espaco-1) var(--karu-espaco-3);
+  font-size: var(--karu-texto-xs);
+}
+
+/* ------------------------------------------------- conversa com o Karu */
+
+.karu-conversa {
+  display: flex;
+  gap: var(--karu-espaco-5);
+  min-height: 100%;
+}
+
+.karu-conversa-lista {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-conversa-nova {
+  justify-content: center;
+}
+
+.karu-conversa-lista-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-conversa-lista-vazia {
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-conversa-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  padding: var(--karu-espaco-1);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo);
+}
+
+.karu-conversa-item[aria-current="true"] {
+  background-color: var(--karu-cor-fundo-secundario);
+}
+
+.karu-conversa-item-abrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  padding: var(--karu-espaco-2);
+  border: none;
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-texto-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.karu-conversa-item-titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.karu-conversa-confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  width: 100%;
+  padding: var(--karu-espaco-2);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+}
+
+.karu-conversa-principal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-conversa-mensagens {
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-4);
+}
+
+.karu-mensagem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-mensagem--user {
+  align-items: flex-end;
+}
+
+.karu-mensagem-rotulo {
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.karu-mensagem-corpo {
+  max-width: 100%;
+  padding: var(--karu-espaco-3) var(--karu-espaco-4);
+  border-radius: var(--karu-raio-md);
+}
+
+.karu-mensagem-corpo--user {
+  background-color: var(--karu-cor-secundaria);
+  color: #ffffff;
+}
+
+.karu-mensagem-corpo--assistant {
+  border: 1px solid var(--karu-cor-borda);
+  background-color: var(--karu-cor-cartao);
+}
+
+.karu-mensagem-corpo--assistant > :first-child {
+  margin-top: 0;
+}
+
+.karu-mensagem-corpo--assistant > :last-child {
+  margin-bottom: 0;
+}
+
+.karu-mensagem-acoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+}
+
+.karu-mensagem-acoes li::before {
+  content: "· ";
+}
+
+.karu-conversa-procurando {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-conversa-sem-mensagens {
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-conversa-aviso {
+  margin: 0;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-conversa-aviso--erro {
+  border-left: 3px solid var(--karu-cor-alerta);
+}
+
+.karu-conversa-barra {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-conversa-campo {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--karu-altura-controle-topo);
+  max-height: 140px;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font-family: inherit;
+  font-size: var(--karu-fonte-controle);
+  resize: vertical;
+}
+
+.karu-conversa-campo:focus {
+  outline: none;
+  border-color: var(--karu-cor-secundaria);
+  box-shadow: var(--karu-sombra-foco);
+}
+
+.karu-conversa-parar {
+  border-color: var(--karu-cor-alerta);
+  background-color: var(--karu-cor-alerta);
+  color: var(--karu-cor-primaria);
+}
+
+/* --------------------------------------------------------------- proposta */
+
+.karu-proposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+  padding: var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-borda);
+  border-left: 5px solid var(--karu-cor-destaque);
+  border-radius: var(--karu-raio-md);
+  background-color: var(--karu-cor-cartao);
+}
+
+.karu-proposta-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-proposta-titulo {
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-proposta-arquivo {
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+  word-break: break-all;
+}
+
+.karu-proposta-tag {
+  font-size: var(--karu-texto-xs);
+  font-weight: 600;
+  color: var(--karu-cor-texto-sutil);
+}
+
+.karu-proposta-titulo {
+  margin: 0;
+}
+
+.karu-proposta-diff-container {
+  margin: var(--karu-espaco-3) 0;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo);
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.karu-proposta-diff-container[hidden] {
+  display: none;
+}
+
+.karu-diff-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--karu-texto-sm);
+  user-select: none;
+}
+
+.karu-diff-badge {
+  font-family: var(--karu-fonte-mono);
+  font-size: var(--karu-texto-xs);
+  opacity: 0.8;
+}
+
+.karu-diff-code {
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  padding: var(--karu-espaco-1) 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.diff-line {
+  padding: 1px var(--karu-espaco-3);
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+.diff-line-add {
+  background-color: var(--karu-chat-diff-mais-fundo);
+  color: var(--karu-cor-verde);
+}
+
+.diff-line-del {
+  background-color: var(--karu-chat-diff-menos-fundo);
+  color: var(--karu-cor-laranja);
+}
+
+.diff-line-hunk {
+  color: var(--karu-cor-ceu);
+  font-weight: 600;
+}
+
+.karu-diff-vazio {
+  padding: var(--karu-espaco-3);
+  font-size: var(--karu-texto-sm);
+  color: var(--karu-cor-texto-sutil);
+  font-style: italic;
+}
+
+.karu-proposta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-proposta-aviso {
+  margin: 0;
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border-left: 3px solid var(--karu-cor-alerta);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-cor-fundo-secundario);
+  font-size: var(--karu-texto-sm);
+}
+
+/* ---------------------------------------- barra do Karu com a conversa */
+
+.karu-barra-karu[data-estado="pronto"] .karu-barra-karu-parar {
+  flex-shrink: 0;
+}
+
+/* O "pensando" da v1 (.ws-chat-status-indicator): pílula azul com um ponto pulsando. */
+.karu-barra-karu-pensando {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid rgba(25, 92, 160, 0.25);
+  border-radius: 12px;
+  background: rgba(25, 92, 160, 0.12);
+  color: var(--karu-cor-secundaria);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.karu-barra-karu-pensando.karu-oculto {
+  display: none;
+}
+
+.karu-barra-karu-pulso {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--karu-cor-secundaria);
+  animation: karu-pulso 1.4s infinite;
+}
+
+@keyframes karu-pulso {
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(25, 92, 160, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(25, 92, 160, 0); }
+  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(25, 92, 160, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karu-barra-karu-pulso { animation: none; }
+}
+
+@media (max-width: 900px) {
+  .karu-conversa {
+    flex-direction: column;
+  }
+
+  .karu-conversa-lista {
+    width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------- telegram */
+/* Sugestões do Pi-Karu (19/11), com a paleta A (v1): o painel lê a mesma paleta da moldura
+   (ver moldura.css) e segue o ritmo da conversa e dos cartões de proposta. */
+
+.karu-telegram-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+  margin: 0;
+}
+
+.karu-dialogo--telegram .karu-dialogo-texto {
+  font-size: 0.9rem;
+}
+
+.karu-telegram-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+/* O verde só pontual: um ponto antes do "Vinculado", o mesmo verde do Aprovar da conversa. */
+.karu-telegram-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+  align-self: flex-start;
+  padding: var(--karu-espaco-1) var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto-sutil);
+  font-size: var(--karu-texto-xs);
+  font-weight: 700;
+}
+
+.karu-telegram-selo::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--karu-chat-proposta-aprovar);
+}
+
+.karu-telegram-passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+  margin: 0;
+  padding-left: var(--karu-espaco-5);
+  color: var(--karu-cor-texto-sutil);
+  font-size: 0.86rem;
+}
+
+.karu-telegram-comando {
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--karu-raio-xs);
+  background-color: var(--karu-cor-codigo-fundo);
+  color: var(--karu-cor-codigo-texto);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.86em;
+  word-break: break-all;
+}
+
+.karu-telegram-codigo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-telegram-codigo-valor {
+  flex: 1;
+  min-width: 0;
+  padding: var(--karu-espaco-3);
+  border: 1px dashed var(--karu-cor-borda);
+  border-radius: var(--karu-tarefas-raio-item);
+  background-color: var(--karu-cor-fundo-secundario);
+  font-family: var(--karu-fonte-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  word-break: break-all;
+}
+
+.karu-telegram-tempo {
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--karu-raio-pill);
+  background-color: var(--karu-cor-borda);
+}
+
+.karu-telegram-tempo-preenchimento {
+  width: 100%;
+  height: 100%;
+  background-color: var(--karu-cor-destaque);
+  transition: width 1s linear;
+}
+
+.karu-telegram-instrucao {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: 0.86rem;
+}
+
+.karu-telegram-validade {
+  margin: 0;
+  color: var(--karu-cor-texto-sutil);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* Botões: primário à direita, por último; secundários finos, como na v1. */
+.karu-dialogo--telegram .karu-dialogo-acoes {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.karu-telegram-tentar,
+.karu-telegram-desvincular,
+.karu-telegram-cancelar,
+.karu-telegram-copiar {
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background-color: transparent;
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: 0.76rem;
+  box-shadow: none;
+}
+
+.karu-telegram-tentar:hover:not(:disabled),
+.karu-telegram-desvincular:hover:not(:disabled),
+.karu-telegram-cancelar:hover:not(:disabled),
+.karu-telegram-copiar:hover:not(:disabled) {
+  border-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-texto);
+}
+
+.karu-telegram-gerar,
+.karu-telegram-desvincular-confirmar {
+  justify-content: center;
+  min-height: 44px;
+  border-radius: var(--karu-tarefas-raio-item);
+}
+
+/* Erro como faixa com borda à esquerda (o `.karu-proposta-aviso` da v1), não como cartão. */
+.karu-dialogo--telegram .karu-aviso {
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  border: none;
+  border-left: 3px solid var(--karu-cor-alerta);
+  border-radius: 0;
+  background-color: var(--karu-cor-fundo-secundario);
+  box-shadow: none;
+}
+
+/* No celular, o painel vira folha inferior, como o histórico de conversas da v1. */
+@media (max-width: 700px) {
+  .karu-dialogo-fundo:has(.karu-dialogo--telegram) {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .karu-dialogo--telegram {
+    max-width: none;
+    max-height: 90dvh;
+    border-bottom: none;
+    border-radius: var(--karu-raio-md) var(--karu-raio-md) 0 0;
+  }
+}
+
+/* ------------------------------------------------------- lateral recolhida */
+
+.karu-layout--lateral-recolhida .karu-barra-lateral {
+  display: none;
+}
+
+.karu-layout--lateral-recolhida .karu-marca-compacta {
+  display: inline-flex;
+}
+
+.karu-layout--lateral-recolhida .karu-botao-expandir {
+  display: inline-flex;
+}
+
+/* ----------------------------------------------------------- responsivo */
+
+@media (max-width: 768px) {
+  .karu-layout {
+    flex-direction: column;
+  }
+
+  .karu-barra-lateral {
+    width: 100%;
+    min-width: 0;
+    max-height: 45%;
+    border-right: none;
+    border-bottom: 1px solid var(--karu-cor-borda);
+  }
+
+  /* Sem quebra de linha: a barra de controle mantém a altura do token em qualquer tela. */
+  .karu-barra-controle {
+    padding: 0 var(--karu-espaco-3);
+    gap: var(--karu-espaco-2);
+  }
+
+  .karu-leitura {
+    padding: var(--karu-espaco-6) var(--karu-espaco-4);
+  }
+
+  .karu-boas-vindas {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* No celular o item quebra e o "Abrir nota" desce alinhado ao texto. */
+  .karu-tarefas-item {
+    flex-wrap: wrap;
+  }
+
+  .karu-tarefas-item-nota {
+    margin-left: calc(var(--karu-espaco-4) + var(--karu-espaco-3));
+  }
+}
+
+@media (max-width: 900px) {
+  /* A busca encolhe, mas continua alcançável. */
+  .karu-busca-slot {
+    flex: 1 1 auto;
+    min-width: 90px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* No celular a caixa vira um botão; tocar abre a busca em tela cheia. */
+  .karu-busca-slot {
+    position: static;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .karu-busca-topo:not(.karu-busca--aberta) .karu-busca-entrada,
+  .karu-busca-topo:not(.karu-busca--aberta) .karu-busca-icone {
+    display: none;
+  }
+
+  .karu-busca-abrir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .karu-busca--aberta {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--karu-espaco-3);
+    padding: var(--karu-espaco-4);
+    background-color: var(--karu-cor-fundo);
+  }
+
+  .karu-busca--aberta .karu-busca-voltar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+  }
+
+  .karu-busca--aberta .karu-busca-icone {
+    display: none;
+  }
+
+  .karu-busca--aberta .karu-busca-painel {
+    position: static;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-height: none;
+    box-shadow: none;
+    border: none;
+    background-color: transparent;
+    padding: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .karu-historico {
+    display: none;
+  }
+
+  .karu-pessoa-nome-curto {
+    display: none;
+  }
+
+  .karu-acesso-cartao {
+    padding: var(--karu-espaco-6) var(--karu-espaco-4);
+  }
+
+  .karu-dialogo-cabecalho,
+  .karu-dialogo-corpo {
+    padding-left: var(--karu-espaco-4);
+    padding-right: var(--karu-espaco-4);
+  }
+
+  .karu-aviso-convite {
+    flex-direction: column;
+  }
+
+  .karu-aviso-convite-ok {
+    align-self: flex-start;
+  }
+
+  .karu-dialogo-cabecalho,
+  .karu-dialogo-corpo {
+    padding-left: var(--karu-espaco-4);
+    padding-right: var(--karu-espaco-4);
+  }
+}
+
+.karu-diagrama {
+  margin: var(--karu-espaco-3) 0;
+  overflow-x: auto;
+}
+
+.karu-diagrama svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.karu-diagrama-erro {
+  color: var(--karu-cor-texto-sutil);
+  font-size: 0.82rem;
+}
+
+.org-propostas-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  padding: var(--karu-espaco-2) var(--karu-espaco-3);
+  margin-bottom: var(--karu-espaco-3);
+  border-radius: var(--karu-raio-sm);
+  background-color: var(--karu-chat-diff-mais-fundo);
+  border: 1px solid var(--karu-cor-borda);
+  font-size: var(--karu-texto-sm);
+}
+
+.org-propostas-banner-link {
+  border: none;
+  background-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-primaria);
+  padding: var(--karu-espaco-1) var(--karu-espaco-3);
+  border-radius: var(--karu-raio-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.karu-propostas-historico {
+  margin-top: var(--karu-espaco-4);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  padding: var(--karu-espaco-3);
+}
+
+.karu-propostas-historico-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.karu-propostas-filtro-estado {
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  border-radius: var(--karu-raio-sm);
+  border: 1px solid var(--karu-cor-borda);
+  background-color: transparent;
+  color: inherit;
+  font-size: var(--karu-texto-sm);
+}
+
+.karu-propostas-historico-lista {
+  margin-top: var(--karu-espaco-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-3);
+}
+
+.karu-proposta-historico-vazio {
+  font-size: var(--karu-texto-sm);
+  color: var(--karu-cor-texto-sutil);
+}

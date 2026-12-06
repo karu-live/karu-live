@@ -1,0 +1,49 @@
+{
+  "recibos": [
+    {
+      "caminho": "usuario1/tarefas.md",
+      "como": "humano",
+      "desfeito": false,
+      "id": "0000000000000000000000000000000d",
+      "quando": "2026-11-19T12:00:00+00:00",
+      "quem": "usuario1",
+      "tipo": "desfazer"
+    },
+    {
+      "caminho": "usuario1/tarefas.md",
+      "como": "humano",
+      "desfeito": true,
+      "id": "0000000000000000000000000000000a",
+      "quando": "2026-11-19T12:00:00+00:00",
+      "quem": "usuario1",
+      "tipo": "marcar"
+    },
+    {
+      "caminho": "usuario1/notas/pao-de-queijo-2.md",
+      "como": "humano",
+      "desfeito": false,
+      "id": "00000000000000000000000000000007",
+      "quando": "2026-11-19T12:00:00+00:00",
+      "quem": "usuario1",
+      "tipo": "criar"
+    },
+    {
+      "caminho": "usuario1/notas/pao-de-queijo.md",
+      "como": "humano",
+      "desfeito": false,
+      "id": "00000000000000000000000000000004",
+      "quando": "2026-11-19T12:00:00+00:00",
+      "quem": "usuario1",
+      "tipo": "criar"
+    },
+    {
+      "caminho": "usuario1/notas/Fermentação natural.md",
+      "como": "humano",
+      "desfeito": false,
+      "id": "00000000000000000000000000000001",
+      "quando": "2026-11-19T12:00:00+00:00",
+      "quem": "usuario1",
+      "tipo": "editar"
+    }
+  ]
+}

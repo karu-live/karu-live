@@ -1,0 +1,11 @@
+versao: 1
+pessoas:
+- id: helena
+  ambiente: helena
+  nome: Helena
+- id: marcos
+  ambiente: marcos
+  nome: Marcos
+- id: lucas
+  ambiente: lucas
+  nome: Lucas

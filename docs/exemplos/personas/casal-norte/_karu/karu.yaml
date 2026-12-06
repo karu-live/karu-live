@@ -1,0 +1,8 @@
+versao: 1
+pessoas:
+- id: clara
+  ambiente: clara
+  nome: Clara
+- id: diego
+  ambiente: diego
+  nome: Diego

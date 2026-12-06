@@ -1,0 +1,12 @@
+{
+  "ambiente": "usuario2",
+  "aviso_convite": {
+    "em": "2026-11-19T12:00:00Z",
+    "expira": "2026-11-26T12:00:00Z",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "por": "usuario1",
+    "por_nome": "Usuário 1"
+  },
+  "id": "usuario2",
+  "nome": "Usuário 2"
+}

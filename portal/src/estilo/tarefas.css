@@ -1,0 +1,147 @@
+/* Disposição e medidas de .org-panel/.org-card/.org-item da v1. */
+.karu-leitura.karu-leitura--tarefas {
+  padding-top: var(--karu-espaco-2);
+}
+.karu-tarefas-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+  margin-bottom: var(--karu-espaco-4);
+}
+.karu-tarefas-controles {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  flex-wrap: nowrap;
+}
+.karu-tarefas-bloco-controle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.karu-tarefas-controle-rotulo {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--karu-cor-texto-suave);
+  padding-left: 6px;
+}
+.karu-tarefas-abas,
+.karu-tarefas-filtros {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  flex-wrap: nowrap;
+  width: fit-content;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  background: var(--karu-cor-superficie);
+}
+.karu-tarefas-aba {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-pill);
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.karu-tarefas-aba[aria-selected="true"] { background: var(--karu-cor-destaque); color: var(--karu-tarefas-abas-cor); border-color: transparent; }
+.karu-tarefas-aba:hover:not([aria-selected="true"]) { border-color: var(--karu-cor-destaque); }
+.karu-tarefas-filtro {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-pill);
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.karu-tarefas-filtro[aria-pressed="true"] { background: var(--karu-cor-secundaria); border-color: var(--karu-cor-secundaria); color: var(--karu-tarefas-abas-cor); }
+.karu-tarefas-filtro:hover:not([aria-pressed="true"]) { border-color: var(--karu-cor-destaque); }
+.karu-tarefas-explicacao {
+  display: flex;
+  align-items: baseline;
+  gap: var(--karu-espaco-2);
+  flex-wrap: nowrap;
+  margin: 0;
+}
+.karu-tarefas-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.karu-tarefas-descricao {
+  margin: 0;
+  color: var(--karu-cor-texto-suave);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.karu-tarefas-resumo { margin-bottom: 0; }
+.karu-tarefas-grade { gap: var(--karu-espaco-5); grid-template-columns: minmax(0, 1fr); }
+.karu-tarefas-grade:not([hidden]) { display: grid; }
+.karu-tarefas-grade[hidden] { display: none; }
+.karu-tarefas-grupo, .karu-tarefas-aviso { padding: var(--karu-tarefas-cartao-padding); background: var(--karu-cor-superficie); min-width: 0; }
+.karu-tarefas-grupo--atrasadas { background: var(--karu-tarefas-atrasadas-fundo); }
+.karu-tarefas-grupo-cabecalho { margin-bottom: var(--karu-espaco-4); }
+.karu-tarefas-grupo-titulo { font-size: 1.2rem; }
+.karu-tarefas-grupo-contagem { background: var(--karu-cor-destaque); color: var(--karu-cor-primaria); font-size: 0.72rem; padding: 2px 7px; line-height: normal; }
+.karu-tarefas-grupo--atrasadas .karu-tarefas-grupo-titulo { color: var(--karu-cor-alerta); }
+.karu-tarefas-grupo--atrasadas .karu-tarefas-grupo-contagem { background: var(--karu-cor-alerta); color: var(--karu-tarefas-abas-cor); }
+.karu-tarefas-cronograma-dia + .karu-tarefas-cronograma-dia { margin-top: var(--karu-espaco-4); }
+.karu-tarefas-cronograma-dia > h3 { margin-bottom: var(--karu-espaco-2); color: var(--karu-cor-secundaria); }
+.karu-tarefas-grupo--avulsas .karu-tarefas-grupo-contagem { background: var(--karu-cor-ceu); }
+.karu-tarefas-lista { gap: var(--karu-moldura-espaco); }
+.karu-tarefas-item { justify-content: space-between; padding: var(--karu-moldura-espaco) var(--karu-moldura-mobile-padding); border-radius: var(--karu-tarefas-raio-item); }
+.karu-tarefas-item:hover { box-shadow: var(--karu-tarefas-item-sombra); }
+.karu-tarefas-item-caixa { width: var(--karu-espaco-4); height: var(--karu-espaco-4); accent-color: var(--karu-cor-destaque); cursor: pointer; }
+.karu-tarefas-item--concluido .karu-tarefas-item-texto { text-decoration: line-through; opacity: 0.65; }
+.karu-tarefas-item-texto { overflow-wrap: anywhere; }
+.karu-tarefas-item-meta { gap: var(--karu-moldura-espaco); font-size: 0.78rem; }
+.karu-tarefas-item-horario { color: var(--karu-cor-destaque); font-weight: 700; }
+.karu-tarefas-item-nota { padding: var(--karu-moldura-espaco-miudo) var(--karu-espaco-2); border-radius: var(--karu-raio-pill); font-size: 0.78rem; }
+.karu-tarefas-projeto { padding: var(--karu-espaco-3) var(--karu-moldura-mobile-padding); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-md); margin-top: 0; background: var(--karu-tarefas-projeto-fundo); }
+.karu-tarefas-projeto summary { cursor: pointer; }
+.karu-tarefas-projeto-meta { display: block; color: var(--karu-cor-texto-sutil); font-size: 0.78rem; }
+.karu-tarefas-projeto .karu-tarefas-lista { margin-top: var(--karu-espaco-3); }
+.karu-tarefas-total[hidden] { display: none; }
+@media (max-width: 1024px) {
+  .karu-tarefas-controles { flex-wrap: wrap; }
+  .karu-tarefas-abas, .karu-tarefas-filtros { flex-wrap: wrap; border-radius: var(--karu-raio-md); }
+  .karu-tarefas-explicacao { flex-wrap: wrap; }
+}
+@media (max-width: 768px) {
+  .karu-tarefas-filtros { width: 100%; border-radius: var(--karu-raio-md); }
+  .karu-tarefas-filtro { flex: 1 1 auto; }
+  .karu-tarefas-item { flex-wrap: wrap; }
+  .karu-tarefas-item-conteudo { flex-basis: calc(100% - 40px); }
+  .karu-tarefas-item-nota { margin-left: calc(var(--karu-espaco-4) + var(--karu-espaco-3)); }
+}
+
+.karu-tarefas-grupo--projetos, .karu-tarefas-grupo--areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--karu-espaco-3);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.karu-tarefas-grupo--projetos > h2, .karu-tarefas-grupo--areas > h2,
+.karu-tarefas-grupo--projetos > .karu-tarefas-grupo-vazio,
+.karu-tarefas-grupo--areas > .karu-tarefas-grupo-vazio { grid-column: 1 / -1; }
+@media (max-width: 768px) {
+  .karu-tarefas-grupo--projetos, .karu-tarefas-grupo--areas { grid-template-columns: minmax(0, 1fr); }
+}

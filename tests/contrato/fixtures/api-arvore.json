@@ -1,0 +1,216 @@
+{
+  "ambientes": [
+    {
+      "estado": "pessoa",
+      "nome": "usuario1",
+      "notas": [
+        {
+          "caminho": "usuario1/tarefas.md",
+          "titulo": "Tarefas"
+        }
+      ],
+      "pastas": [
+        {
+          "caminho": "usuario1/areas",
+          "nome": "areas",
+          "notas": [
+            {
+              "caminho": "usuario1/areas/Cozinha.md",
+              "titulo": "Cozinha"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "usuario1/notas",
+          "nome": "notas",
+          "notas": [
+            {
+              "caminho": "usuario1/notas/Farinhas.md",
+              "titulo": "Farinhas"
+            },
+            {
+              "caminho": "usuario1/notas/Fermentação natural.md",
+              "titulo": "Fermentação natural"
+            },
+            {
+              "caminho": "usuario1/notas/Leituras do mês.md",
+              "titulo": "Leituras do mês"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "usuario1/projetos",
+          "nome": "projetos",
+          "notas": [
+            {
+              "caminho": "usuario1/projetos/Padaria de sábado.md",
+              "titulo": "Padaria de sábado"
+            }
+          ],
+          "pastas": []
+        }
+      ],
+      "pessoa": {
+        "ambiente": "usuario1",
+        "id": "usuario1",
+        "nome": "Usuário 1"
+      }
+    },
+    {
+      "estado": "pessoa",
+      "nome": "usuario2",
+      "notas": [
+        {
+          "caminho": "usuario2/tarefas.md",
+          "titulo": "Tarefas"
+        }
+      ],
+      "pastas": [
+        {
+          "caminho": "usuario2/areas",
+          "nome": "areas",
+          "notas": [
+            {
+              "caminho": "usuario2/areas/Saúde.md",
+              "titulo": "Saúde"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "usuario2/notas",
+          "nome": "notas",
+          "notas": [
+            {
+              "caminho": "usuario2/notas/Hábitos pequenos.md",
+              "titulo": "Hábitos pequenos"
+            },
+            {
+              "caminho": "usuario2/notas/Planilha de gastos.md",
+              "titulo": "Planilha de gastos"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "usuario2/projetos",
+          "nome": "projetos",
+          "notas": [
+            {
+              "caminho": "usuario2/projetos/Corrida de 10 km.md",
+              "titulo": "Corrida de 10 km"
+            }
+          ],
+          "pastas": []
+        }
+      ],
+      "pessoa": {
+        "ambiente": "usuario2",
+        "id": "usuario2",
+        "nome": "Usuário 2"
+      }
+    },
+    {
+      "estado": "pessoa",
+      "nome": "usuario3",
+      "notas": [
+        {
+          "caminho": "usuario3/tarefas.md",
+          "titulo": "Tarefas"
+        }
+      ],
+      "pastas": [
+        {
+          "caminho": "usuario3/areas",
+          "nome": "areas",
+          "notas": [
+            {
+              "caminho": "usuario3/areas/Jardinagem.md",
+              "titulo": "Jardinagem"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "usuario3/notas",
+          "nome": "notas",
+          "notas": [
+            {
+              "caminho": "usuario3/notas/Plantas de sombra.md",
+              "titulo": "Plantas de sombra"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "usuario3/projetos",
+          "nome": "projetos",
+          "notas": [
+            {
+              "caminho": "usuario3/projetos/Horta na varanda.md",
+              "titulo": "Horta na varanda"
+            }
+          ],
+          "pastas": []
+        }
+      ],
+      "pessoa": {
+        "ambiente": "usuario3",
+        "id": "usuario3",
+        "nome": "Usuário 3"
+      }
+    },
+    {
+      "estado": "compartilhado",
+      "nome": "compartilhado",
+      "notas": [
+        {
+          "caminho": "compartilhado/Lista de compras.md",
+          "titulo": "Lista de compras"
+        },
+        {
+          "caminho": "compartilhado/tarefas-comuns.md",
+          "titulo": "Tarefas comuns"
+        }
+      ],
+      "pastas": [
+        {
+          "caminho": "compartilhado/areas",
+          "nome": "areas",
+          "notas": [
+            {
+              "caminho": "compartilhado/areas/Orçamento da casa.md",
+              "titulo": "Orçamento da casa"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "compartilhado/notas",
+          "nome": "notas",
+          "notas": [
+            {
+              "caminho": "compartilhado/notas/Combinados da casa.md",
+              "titulo": "Combinados da casa"
+            }
+          ],
+          "pastas": []
+        },
+        {
+          "caminho": "compartilhado/projetos",
+          "nome": "projetos",
+          "notas": [
+            {
+              "caminho": "compartilhado/projetos/Viagem de julho.md",
+              "titulo": "Viagem de julho"
+            }
+          ],
+          "pastas": []
+        }
+      ],
+      "pessoa": null
+    }
+  ]
+}

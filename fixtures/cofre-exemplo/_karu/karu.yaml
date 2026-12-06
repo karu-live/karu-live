@@ -1,0 +1,11 @@
+versao: 1
+pessoas:
+- id: usuario1
+  ambiente: usuario1
+  nome: Usuário 1
+- id: usuario2
+  ambiente: usuario2
+  nome: Usuário 2
+- id: usuario3
+  ambiente: usuario3
+  nome: Usuário 3

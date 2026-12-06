@@ -1,0 +1,367 @@
+/* Painel de apoio reutilizável abaixo da conversa (UX-5), usando tokens da v1 e da moldura. */
+.karu-painel-apoio-envoltorio {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: max(220px, 40vh);
+  border-top: 1px solid var(--karu-cor-borda);
+  background: var(--karu-cor-barra-lateral);
+}
+
+.karu-painel-apoio-envoltorio[hidden] {
+  display: none;
+}
+
+.karu-barra-karu-entrada .karu-barra-karu-apoio {
+  flex-shrink: 0;
+  width: var(--karu-moldura-botao-enviar);
+  min-width: var(--karu-moldura-botao-enviar);
+  height: var(--karu-moldura-botao-enviar);
+  padding: 0;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: 50%;
+  background: var(--karu-cor-barra-lateral);
+  color: var(--karu-cor-texto);
+  font-size: 0.85rem;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.karu-barra-karu-entrada .karu-barra-karu-apoio:hover {
+  border-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-destaque);
+}
+
+.karu-barra-karu-entrada .karu-barra-karu-apoio[aria-expanded="true"] {
+  background: var(--karu-cor-destaque);
+  border-color: transparent;
+  color: var(--karu-tarefas-abas-cor);
+}
+
+.karu-painel-apoio-sair {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-pill);
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.karu-painel-apoio-sair:hover:not(:disabled) {
+  border-color: var(--karu-cor-borda);
+  background: var(--karu-cor-superficie);
+}
+
+.karu-painel-apoio-divisor {
+  width: 1px;
+  height: 16px;
+  background: var(--karu-cor-borda);
+  flex-shrink: 0;
+}
+
+.karu-painel-apoio {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--karu-cor-superficie);
+}
+
+.karu-painel-apoio[hidden] {
+  display: none;
+}
+
+.karu-painel-apoio-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: var(--karu-espaco-2);
+  padding: var(--karu-espaco-2) var(--karu-espaco-4);
+  border-bottom: 1px solid var(--karu-cor-borda);
+  background: var(--karu-cor-superficie);
+}
+
+.karu-painel-apoio-titulo {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+.karu-painel-apoio-corpo {
+  flex: 1;
+  padding: var(--karu-espaco-3) var(--karu-espaco-4);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.karu-painel-apoio-barra {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--karu-espaco-2);
+  flex-wrap: wrap;
+  padding: var(--karu-espaco-1) var(--karu-espaco-4);
+  border-bottom: 1px solid var(--karu-cor-borda);
+  background: var(--karu-cor-barra-lateral);
+}
+
+.karu-painel-apoio-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-pill);
+  background: transparent;
+  color: var(--karu-cor-texto-suave);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.karu-painel-apoio-aba:hover:not(:disabled) {
+  border-color: var(--karu-cor-borda);
+  background: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+}
+
+.karu-painel-apoio-aba[aria-pressed="true"] {
+  background: var(--karu-cor-destaque);
+  border-color: var(--karu-cor-destaque);
+  color: var(--karu-tarefas-abas-cor);
+}
+
+.karu-painel-apoio-aba:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.karu-painel-apoio-selo {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+}
+
+.karu-painel-apoio-atalhos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--karu-espaco-2) var(--karu-espaco-4);
+  margin: 0;
+}
+
+.karu-painel-apoio-atalho {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--karu-espaco-2);
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.karu-painel-apoio-atalho dt,
+.karu-painel-apoio-atalho dd {
+  margin: 0;
+}
+
+.karu-painel-apoio-atalho dd {
+  overflow-wrap: anywhere;
+  color: var(--karu-cor-texto-suave);
+}
+
+.karu-painel-apoio-tecla {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background: var(--karu-cor-barra-lateral);
+  color: var(--karu-cor-texto);
+  font-family: var(--karu-fonte-mono);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.karu-painel-apoio-ajuda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-2);
+  font-size: 0.85rem;
+  color: var(--karu-cor-texto);
+}
+
+.karu-painel-apoio-ajuda-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.karu-painel-apoio-ajuda-titulo {
+  font-weight: 700;
+  color: var(--karu-cor-texto);
+}
+
+.karu-painel-apoio-ajuda-texto {
+  color: var(--karu-cor-texto-suave);
+}
+
+.karu-painel-apoio-tarefa-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--karu-espaco-2);
+}
+
+.karu-painel-apoio-tarefa-campo {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.karu-painel-apoio-tarefa-form {
+  position: relative;
+}
+
+.karu-painel-apoio-tarefa-sugestoes {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  width: min(100%, 320px);
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--karu-ac-fundo);
+  color: var(--karu-ac-texto);
+  border: 1px solid var(--karu-ac-borda);
+  border-radius: var(--karu-raio-sm);
+  box-shadow: var(--karu-ac-sombra);
+}
+
+.karu-painel-apoio-tarefa-sugestao {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--karu-espaco-2);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.karu-painel-apoio-tarefa-sugestao[aria-selected="true"] {
+  background: var(--karu-ac-ativo);
+}
+
+.karu-painel-apoio-tarefa-sugestao span {
+  opacity: 0.65;
+}
+
+.karu-painel-apoio-tarefa-status {
+  margin: var(--karu-espaco-2) 0 0;
+  font-size: 0.82rem;
+  color: var(--karu-cor-texto-suave);
+}
+
+.karu-painel-apoio-tarefa-status--erro {
+  color: var(--karu-cor-alerta);
+}
+
+.karu-painel-apoio-recentes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-painel-apoio-recente {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--karu-espaco-3);
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.karu-painel-apoio-recente:hover {
+  border-color: var(--karu-cor-borda);
+  background: var(--karu-cor-barra-lateral);
+}
+
+.karu-painel-apoio-recente-titulo {
+  font-weight: 600;
+}
+
+.karu-painel-apoio-recente-caminho {
+  color: var(--karu-cor-texto-suave);
+  font-size: 0.76rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.karu-painel-apoio-vazio {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--karu-cor-texto-suave);
+}
+
+@media (max-width: 768px) {
+  .karu-painel-apoio-envoltorio {
+    height: max(200px, 40vh);
+  }
+
+  .karu-painel-apoio-cabecalho,
+  .karu-painel-apoio-corpo,
+  .karu-painel-apoio-barra {
+    padding-left: var(--karu-espaco-3);
+    padding-right: var(--karu-espaco-3);
+  }
+
+  .karu-painel-apoio-recente {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* Apenas a aba Atalhos muda de grade conforme a largura da tela. */
+@media (max-width: 1200px) {
+  .karu-painel-apoio-atalhos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .karu-painel-apoio-atalhos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.karu-tarefas-barra-rapida {
+  margin: 0 0 var(--karu-espaco-3);
+}

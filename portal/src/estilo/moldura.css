@@ -1,0 +1,243 @@
+/* Moldura do workspace. Medidas e estados de karu-workspace.css da v1;
+   UX-2 e as exceções de acesso da v2 permanecem. */
+.karu-layout {
+  position: relative;
+  --karu-cor-fundo: var(--karu-v1-fundo);
+  --karu-cor-superficie: var(--karu-v1-superficie);
+  --karu-cor-fundo-secundario: var(--karu-v1-fundo-secundario);
+  --karu-cor-borda: var(--karu-v1-borda);
+  --karu-cor-texto: var(--karu-v1-texto);
+  --karu-cor-texto-suave: var(--karu-v1-texto-suave);
+  --karu-cor-texto-sutil: var(--karu-v1-texto-sutil);
+  --karu-cor-secundaria: var(--karu-v1-secundaria);
+}
+
+/* Os diálogos (convite, Telegram, escrita) abrem fora do `.karu-layout`; leem a mesma paleta. */
+.karu-dialogo-fundo {
+  --karu-cor-fundo: var(--karu-v1-fundo);
+  --karu-cor-superficie: var(--karu-v1-superficie);
+  --karu-cor-fundo-secundario: var(--karu-v1-fundo-secundario);
+  --karu-cor-borda: var(--karu-v1-borda);
+  --karu-cor-texto: var(--karu-v1-texto);
+  --karu-cor-texto-suave: var(--karu-v1-texto-suave);
+  --karu-cor-texto-sutil: var(--karu-v1-texto-sutil);
+  --karu-cor-secundaria: var(--karu-v1-secundaria);
+}
+
+/* Diálogos no ritmo da v1 (sugestão do Pi-Karu, 19/11): fundo leve, raio de 10px e os
+   espaçamentos da moldura. */
+.karu-dialogo-fundo { background-color: rgba(0, 0, 0, 0.2); }
+.karu-dialogo { border-radius: var(--karu-raio-md); }
+.karu-dialogo-cabecalho {
+  padding: var(--karu-moldura-espaco) var(--karu-moldura-mobile-padding);
+}
+.karu-dialogo-corpo {
+  padding: var(--karu-moldura-mobile-padding) var(--karu-espaco-4);
+}
+.karu-dialogo-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.karu-barra-lateral { position: relative; z-index: 20; }
+.karu-busca { min-width: 0; }
+.karu-barra-lateral-cabecalho .karu-icone-botao {
+  width: var(--karu-moldura-botao-sincronizar);
+  height: var(--karu-moldura-botao-sincronizar);
+  min-width: var(--karu-moldura-botao-sincronizar);
+  padding: 0;
+  border-color: transparent;
+}
+.karu-barra-lateral-cabecalho .karu-icone-botao--quadrado,
+.karu-botao-expandir {
+  width: var(--karu-moldura-botao-recolher);
+  height: var(--karu-moldura-botao-recolher);
+  min-width: var(--karu-moldura-botao-recolher);
+  padding: 0;
+}
+.karu-ferramentas {
+  padding: var(--karu-espaco-2) var(--karu-moldura-espaco);
+  gap: var(--karu-moldura-espaco-miudo);
+}
+.karu-ferramenta { gap: var(--karu-moldura-espaco); }
+/* Mesmo respiro vertical das pastas da árvore: A Fazer, Mapa, Criar, Caixa de Entrada e Jardinagem. */
+.karu-ferramentas,
+.karu-lateral-paineis { gap: 0; }
+.karu-ferramenta { padding-top: var(--karu-espaco-1); padding-bottom: var(--karu-espaco-1); }
+/* Lista 1, item 7 (revisto em 21/11): sem borda, alinhada com os itens de cima. */
+.karu-nova-nota {
+  width: 100%;
+  margin: 0;
+  padding: var(--karu-espaco-1) var(--karu-espaco-3);
+  border: none;
+  color: var(--karu-cor-texto);
+}
+.karu-nova-nota:hover { background-color: var(--karu-cor-cartao-hover); }
+.karu-nova-nota .karu-icone,
+.karu-nova-conversa-rodape .karu-icone { color: var(--karu-cor-texto); stroke-width: 2.5; }
+.karu-ferramenta[aria-current="page"] { box-shadow: var(--karu-moldura-sombra-ativa); }
+.karu-arvore-rolagem { padding: var(--karu-moldura-espaco) var(--karu-espaco-2); }
+.karu-arvore-ambiente { margin-bottom: var(--karu-moldura-espaco-curto); }
+.karu-arvore-ambiente-titulo { margin: 0; padding: 0; }
+.karu-arvore-ambiente-botao {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-moldura-espaco-curto);
+  width: 100%;
+  padding: var(--karu-moldura-espaco-curto) var(--karu-espaco-2);
+  border: none;
+  border-radius: var(--karu-raio-sm);
+  background: transparent;
+  color: var(--karu-cor-texto-sutil);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.karu-arvore-ambiente-botao:hover {
+  color: var(--karu-cor-texto);
+  background: var(--karu-cor-cartao-hover);
+}
+.karu-arvore-ambiente-botao[aria-expanded="true"] .karu-arvore-seta { transform: rotate(90deg); }
+.karu-arvore-nota { padding-top: 5px; padding-bottom: 5px; }
+.karu-arvore-pasta-botao { font-weight: 700; }
+.karu-arvore-ambiente-botao { font-weight: 800; }
+.karu-arvore-nota[aria-current="page"] { box-shadow: var(--karu-moldura-sombra-nota); }
+.karu-barra-lateral-rodape {
+  gap: var(--karu-moldura-espaco-curto);
+  padding: 0 var(--karu-moldura-espaco);
+}
+.karu-marca-rodape { gap: var(--karu-moldura-espaco-curto); }
+/* O botão de conversas da v1 (`ws-chat-sessions-btn`), no rodapé da lateral. */
+.karu-conversas-rodape {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: 6px;
+  background: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.karu-conversas-rodape:disabled { cursor: default; opacity: 0.6; }
+.karu-conversas-rodape-seta { font-size: 0.6rem; opacity: 0.7; }
+.karu-conversas-rodape:hover:not(:disabled) {
+  border-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-destaque);
+}
+.karu-trilha { flex: 1; min-width: 0; gap: var(--karu-moldura-espaco-curto); }
+/* Alinha a borda direita da barra superior (botão tema) com a borda direita do '?' no rodapé. */
+.karu-barra-controle {
+  padding-right: calc(var(--karu-moldura-rodape-padding) + var(--karu-moldura-espaco-curto) + 1px);
+}
+.karu-barra-controle-acoes { gap: var(--karu-espaco-2); margin-left: auto; }
+.karu-busca-slot { width: 264px; flex: 0 1 264px; }
+.karu-leitura { padding-top: var(--karu-espaco-8); padding-bottom: var(--karu-espaco-8); }
+.karu-barra-karu { gap: var(--karu-moldura-espaco); padding: 0 var(--karu-moldura-rodape-padding); }
+.karu-barra-karu-entrada {
+  min-width: 0;
+  padding: var(--karu-moldura-espaco-miudo) var(--karu-moldura-espaco-curto)
+    var(--karu-moldura-espaco-miudo) var(--karu-espaco-3);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-moldura-raio-campo);
+  background: var(--karu-cor-superficie);
+}
+.karu-barra-karu-entrada:focus-within { border-color: var(--karu-cor-destaque); box-shadow: var(--karu-sombra-foco); }
+.karu-barra-karu-campo {
+  min-width: 0;
+  height: var(--karu-moldura-botao-enviar);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+}
+.karu-barra-karu-entrada .karu-barra-karu-enviar,
+.karu-barra-karu-entrada > .karu-botao--ambar {
+  flex-shrink: 0;
+  width: var(--karu-moldura-botao-enviar);
+  min-width: var(--karu-moldura-botao-enviar);
+  height: var(--karu-moldura-botao-enviar);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  justify-content: center;
+  color: var(--karu-moldura-cor-envio);
+}
+/* A seta no centro do círculo, como na v1 (14px, traço 2.5). */
+.karu-barra-karu-entrada .karu-barra-karu-enviar .karu-icone,
+.karu-barra-karu-entrada > .karu-botao--ambar .karu-icone {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+.karu-barra-karu-enviar:hover:not(:disabled) { transform: scale(1.08); filter: brightness(1.12); }
+.karu-fundo-lateral { display: none; }
+
+@media (max-width: 768px) {
+  .karu-layout { flex-direction: row; }
+  .karu-barra-lateral {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(310px, 100%);
+    min-width: 0;
+    max-height: none;
+    border-right: 1px solid var(--karu-cor-borda);
+    border-bottom: none;
+    box-shadow: var(--karu-moldura-sombra-lateral);
+  }
+  .karu-fundo-lateral:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border: none;
+    background: var(--karu-moldura-fundo-sobreposicao);
+  }
+  .karu-leitura { padding: var(--karu-espaco-5) var(--karu-moldura-mobile-padding); }
+  .karu-barra-controle {
+    gap: var(--karu-moldura-espaco-curto);
+    padding-right: calc(var(--karu-moldura-espaco) + var(--karu-moldura-espaco-curto) + 1px);
+  }
+  .karu-barra-karu { padding: 0 var(--karu-moldura-espaco); }
+  .karu-trilha { flex: 1 1 0; }
+  .karu-barra-controle-acoes { gap: var(--karu-espaco-1); }
+}
+@media (max-width: 900px) {
+  .karu-busca-slot { width: auto; flex: 1 1 auto; }
+}
+@media (max-width: 700px) {
+  .karu-busca-slot { width: auto; flex: 0 0 auto; }
+}
+
+.karu-lateral-acesso {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--karu-espaco-2);
+  flex-shrink: 0; padding: var(--karu-espaco-2) var(--karu-moldura-espaco);
+  border-top: 1px solid var(--karu-cor-borda); font-size: 0.76rem;
+}
+.karu-lateral-acesso a { color: var(--karu-cor-texto); text-decoration: none; }
+.karu-lateral-acesso a:hover { color: var(--karu-cor-destaque); text-decoration: underline; }
+.karu-lateral-sair { margin-left: auto; font: inherit; padding: 4px 8px; border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-sm); background: var(--karu-cor-superficie); color: var(--karu-cor-texto); cursor: pointer; }
+.karu-lateral-sair:hover { border-color: var(--karu-cor-destaque); }
+
+.karu-lateral-puxador {
+  position: absolute; z-index: 31; top: 0; bottom: 0;
+  left: calc(var(--karu-largura-barra-lateral) - 5px); width: 10px;
+  padding: 0; border: none; background: transparent;
+  cursor: col-resize; touch-action: none;
+}
+/* Lista 1, item 4 (revisto em 21/11): sem marcador fixo; só uma linha fina ao passar o mouse. */
+.karu-lateral-puxador:hover,
+.karu-lateral-puxador:focus-visible {
+  background: linear-gradient(to right, transparent 4px, var(--karu-cor-destaque) 4px, var(--karu-cor-destaque) 6px, transparent 6px);
+}
+.karu-lateral-puxador[hidden] { display: none; }
+.karu-layout--redimensionando,
+.karu-layout--redimensionando * { user-select: none; cursor: col-resize; }

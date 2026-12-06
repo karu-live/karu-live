@@ -1,0 +1,24 @@
+# Segredos e dados: nunca versionar
+.env
+.env.*
+!.env.example
+data/
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Portal
+node_modules/
+dist/
+portal/coverage/
+
+# Material de orquestração local (não vai ao GitHub)
+interno/

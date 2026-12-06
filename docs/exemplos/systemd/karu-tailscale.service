@@ -1,0 +1,30 @@
+# Modelo de unidade systemd de usuário para o Portal e API via Tailscale de Karu.
+# Ajuste os caminhos depois de copiar a unidade a partir da pasta de instalação.
+#   mkdir -p ~/.config/systemd/user
+#   cp docs/exemplos/systemd/karu-tailscale.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now karu-tailscale.service
+#   systemctl --user status karu-tailscale.service
+#
+# Antes de ativar esta unidade, faça o primeiro acesso em modo local: com --rede, o Karu recusa
+# subir enquanto ninguém tiver senha (veja o README). Para subir no boot sem sessão aberta, rode
+# `loginctl enable-linger "$USER"`.
+
+[Unit]
+Description=Karu — Portal e API via Tailscale
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/karu
+ExecStart=%h/karu/.venv/bin/karu servir \
+  --cofre %h/meu-cofre \
+  --estado %h/.local/state/karu \
+  --portal %h/karu/portal/dist \
+  --rede tailscale
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

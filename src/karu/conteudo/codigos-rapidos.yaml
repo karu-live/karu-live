@@ -1,0 +1,14 @@
+versao: 1
+codigos:
+  "#":
+    acao: tarefa
+    descricao: "Criar tarefa sem IA"
+  "$":
+    acao: compra
+    descricao: "Adicionar item à lista de compras sem IA"
+  "@":
+    acao: anotar
+    descricao: "Propor anotação em projeto, área ou arquivo"
+  "%":
+    acao: avancado
+    descricao: "Modo avançado"

@@ -1,0 +1,61 @@
+/* Port de karu-workspace.css (reconciliação). Geometria da v1; cores dos tokens da v2. */
+.karu-reconciliacao-lateral { margin: 12px 0 6px; padding-top: 10px; border-top: 1px dashed var(--karu-cor-borda); }
+#btn-sidebar-reconciliacao { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; cursor: pointer; user-select: none; font-size: .88rem; font-weight: 500; color: var(--karu-cor-texto); transition: background .15s ease, border-color .15s ease; }
+#btn-sidebar-reconciliacao:hover { background: var(--karu-cor-cartao-hover); }
+#btn-sidebar-reconciliacao.active { background: var(--karu-cor-cartao-hover); color: var(--karu-vinculos-link); font-weight: 600; }
+#btn-sidebar-reconciliacao svg { width: 1.05rem; height: 1.05rem; }
+#btn-sidebar-reconciliacao:focus-visible { outline: 2px solid var(--karu-cor-info); outline-offset: 2px; }
+.karu-reconciliacao-v1 { box-sizing: border-box; padding: calc(32px + var(--karu-espaco-6)) calc(60px + var(--karu-espaco-6)); color: var(--karu-cor-texto); }
+.karu-reconciliacao-v1 .karu-inbox-header-box { margin-bottom: 24px; }
+.karu-reconciliacao-v1 .reconciliacao-header-linha { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.karu-reconciliacao-v1 .reconciliacao-titulo { margin: 0; font-size: 1.35rem; color: var(--karu-cor-texto); display: flex; align-items: center; gap: 8px; }
+.karu-reconciliacao-v1 .reconciliacao-descricao { margin: 4px 0 0; font-size: .88rem; color: var(--karu-cor-texto-suave); }
+.karu-reconciliacao-v1 .btn-inbox-card-action { font-family: inherit; font-size: .8rem; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--karu-cor-borda); background: var(--karu-cor-fundo-secundario); color: var(--karu-cor-texto); cursor: pointer; transition: all .15s ease; }
+.karu-reconciliacao-v1 .btn-inbox-card-action:hover:not(:disabled) { background: var(--karu-cor-cartao-hover); border-color: var(--karu-cor-ceu); color: var(--karu-cor-texto); }
+.karu-reconciliacao-v1 button:disabled { opacity: .5; cursor: not-allowed; }
+.karu-reconciliacao-v1 button:focus-visible,
+.karu-reconciliacao-v1 summary:focus-visible,
+.karu-reconciliacao-v1 a:focus-visible { outline: 2px solid var(--karu-cor-info); outline-offset: 2px; }
+.karu-reconciliacao-v1 svg { width: 1em; height: 1em; vertical-align: middle; }
+.karu-reconciliacao-v1 button > span { display: inline-flex; align-items: center; margin-right: 4px; }
+.karu-reconciliacao-v1 #btn-recarregar-reconciliacao { padding: 6px 14px; }
+.karu-reconciliacao-v1 .reconciliacao-lista { display: flex; flex-direction: column; gap: 20px; }
+.karu-reconciliacao-v1 .karu-destilacao-card { background: var(--karu-cor-cartao); border: 1px solid var(--karu-cor-borda); border-left: 4px solid var(--karu-cor-secundaria); border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; box-shadow: var(--karu-sombra-sm); transition: all .25s ease; }
+.karu-reconciliacao-v1 .card-prop-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--karu-cor-borda); }
+.karu-reconciliacao-v1 .tag-tipo { font-size: .75rem; text-transform: uppercase; }
+.karu-reconciliacao-v1 .card-prop-header h3 { margin: 6px 0 4px; font-size: 1.15rem; color: var(--karu-cor-texto); }
+.karu-reconciliacao-v1 .link-alvo-doc { color: inherit; text-decoration: none; }
+.karu-reconciliacao-v1 .reconciliacao-meta { font-size: .82rem; color: var(--karu-cor-texto-suave); overflow-wrap: anywhere; }
+.karu-reconciliacao-v1 code { font-size: inherit; color: inherit; background: transparent; padding: 0; }
+.karu-reconciliacao-v1 .btn-adicionar-todos-alvo { padding: 6px 12px; font-weight: 600; white-space: nowrap; }
+.karu-reconciliacao-v1 .card-prop-body { margin-top: 14px; }
+.karu-reconciliacao-v1 .reconciliacao-notas-rotulo { font-size: .85rem; font-weight: 600; margin-bottom: 8px; color: var(--karu-cor-texto); }
+.karu-reconciliacao-v1 .reconciliacao-pendencias { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--karu-cor-fundo); border-radius: 6px; gap: 12px; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-info { min-width: 0; flex: 1; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-titulo { font-weight: 500; font-size: .92rem; color: var(--karu-cor-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-caminho { font-size: .78rem; color: var(--karu-cor-texto-suave); overflow: hidden; text-overflow: ellipsis; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-acoes .btn-inbox-card-action { padding: 4px 10px; font-size: .8rem; }
+.karu-reconciliacao-v1 .reconciliacao-descartados-box { margin-top: 24px; border: 1px solid var(--karu-cor-borda); border-radius: 10px; padding: 10px 14px; }
+.karu-reconciliacao-v1 .reconciliacao-descartados-summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+.karu-reconciliacao-v1 .reconciliacao-descartados-lista { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.karu-reconciliacao-v1 .reconciliacao-descartado-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; background: var(--karu-cor-fundo); font-size: .85rem; }
+.karu-reconciliacao-v1 .reconciliacao-descartado-info { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.karu-reconciliacao-v1 .reconciliacao-descartado-info small { color: var(--karu-cor-texto-suave); }
+.karu-reconciliacao-v1 .karu-proposta-historico-vazio { color: var(--karu-cor-texto-suave); padding: 12px 0; }
+.karu-reconciliacao-v1 .org-card { background: var(--karu-cor-cartao); border: 1px solid var(--karu-cor-borda); border-radius: 12px; padding: 20px; }
+.karu-reconciliacao-v1 .reconciliacao-vazio { text-align: center; padding: 36px 20px; }
+.karu-reconciliacao-v1 .reconciliacao-vazio h3 { margin-top: 0; color: var(--karu-cor-texto); }
+.karu-reconciliacao-v1 .reconciliacao-vazio p { color: var(--karu-cor-texto-suave); margin-bottom: 0; }
+.karu-reconciliacao-v1 .reconciliacao-carregando { text-align: center; padding: 40px; color: var(--karu-cor-texto-suave); }
+@media (max-width: 768px) {
+  .karu-reconciliacao-v1 .reconciliacao-pendencia-item,
+  .karu-reconciliacao-v1 .reconciliacao-descartado-item { flex-direction: column; align-items: stretch; }
+  .karu-reconciliacao-v1 .reconciliacao-pendencia-acoes { justify-content: flex-end; }
+}
+.karu-reconciliacao-v1 .reconciliacao-acoes { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.karu-reconciliacao-v1 .reconciliacao-recibos:not(:empty) { margin-bottom: 16px; }
+.karu-reconciliacao-v1 .reconciliacao-pendencia-caminho { overflow-wrap: anywhere; }
+.reconciliacao-carregando:empty, .karu-reconciliacao-v1 [role="alert"]:empty { display: none; }
+@media (max-width: 768px) { .karu-reconciliacao-v1 { padding: var(--karu-espaco-4); } }

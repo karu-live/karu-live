@@ -1,0 +1,24 @@
+{
+  "atualizada": "2026-11-19T12:00:00+00:00",
+  "criada": "2026-11-19T12:00:00+00:00",
+  "id": "00000000000000000000000000001001",
+  "mensagens": [
+    {
+      "acoes": [],
+      "conteudo": "O que é fermentação natural?",
+      "id": 1,
+      "papel": "user",
+      "quando": "2026-11-19T12:00:00+00:00"
+    },
+    {
+      "acoes": [
+        "buscar: buscando “fermentacao”"
+      ],
+      "conteudo": "A fermentação natural usa leveduras e bactérias. 🦜",
+      "id": 2,
+      "papel": "assistant",
+      "quando": "2026-11-19T12:00:00+00:00"
+    }
+  ],
+  "titulo": "Fermentação natural"
+}

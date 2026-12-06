@@ -1,0 +1,13 @@
+{
+  "caminho": "usuario1/notas/Fermentação natural.md",
+  "conteudo": "---\ntipo: nota\nambiente: usuario1\nautor: usuario1\ncriado: 2026-03-02T09:10\norigem: obsidian\n---\n\n# Fermentação natural\n\n## Nas minhas palavras\n\nMeu primeiro fermento ficou ativo em cinco dias. Quero entender a hidratação ideal.\n\n## Complemento da IA\n\nFermento natural é uma cultura de leveduras e bactérias. Alimentar em intervalos regulares mantém a atividade previsível.\n\n### Vínculos no cofre\n- [[Padaria de sábado]]\n- [[Farinhas]]\n",
+  "corpo": "\n# Fermentação natural\n\n## Nas minhas palavras\n\nMeu primeiro fermento ficou ativo em cinco dias. Quero entender a hidratação ideal.\n\n## Complemento da IA\n\nFermento natural é uma cultura de leveduras e bactérias. Alimentar em intervalos regulares mantém a atividade previsível.\n\n### Vínculos no cofre\n- [[Padaria de sábado]]\n- [[Farinhas]]\n",
+  "frontmatter": {
+    "ambiente": "usuario1",
+    "autor": "usuario1",
+    "criado": "2026-03-02T09:10",
+    "origem": "obsidian",
+    "tipo": "nota"
+  },
+  "versao": "a021d1c72fafbf722bfc455414a93437a40e2990666e620b66a668bae3f8d7f0"
+}

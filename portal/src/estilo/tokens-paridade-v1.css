@@ -1,0 +1,222 @@
+/* Referência: karu-workspace.css da v1. Só o workspace usa esta paleta;
+   os valores ficam isolados para a comparação posterior com as cores da marca. */
+:root,
+[data-theme="light"] {
+  --karu-v1-fundo: #f8fafc;
+  --karu-v1-superficie: #ffffff;
+  --karu-v1-fundo-secundario: #f1f5f9;
+  --karu-v1-borda: #cbd5e1;
+  --karu-v1-texto: #0f172a;
+  --karu-v1-texto-suave: #334155;
+  --karu-v1-texto-sutil: #64748b;
+  --karu-v1-secundaria: #195ca0;
+  --karu-v1-tag-patch: #b45309;
+  --karu-v1-tag-projeto: #7c3aed;
+  --karu-v1-tag-conhecimento: #0369a1;
+  --karu-v1-aprovar: #10b981;
+  --karu-v1-aprovar-hover: #059669;
+  --karu-v1-descartar: #ef4444;
+  --karu-v1-branco: #ffffff;
+  --karu-moldura-cor-envio: #ffffff;
+  --karu-moldura-sombra-ativa: 0 1px 4px rgba(16, 27, 56, 0.08);
+  --karu-moldura-sombra-nota: 0 1px 3px rgba(16, 27, 56, 0.06);
+  --karu-moldura-sombra-lateral: 4px 0 20px rgba(0, 0, 0, 0.2);
+  --karu-moldura-fundo-sobreposicao: rgba(0, 0, 0, 0.2);
+  --karu-moldura-espaco-miudo: 3px;
+  --karu-moldura-espaco-curto: 6px;
+  --karu-moldura-espaco: 10px;
+  --karu-moldura-rodape-padding: 18px;
+  --karu-moldura-botao-enviar: 26px;
+  --karu-moldura-botao-sincronizar: 28px;
+  --karu-moldura-botao-recolher: 22px;
+  --karu-moldura-mobile-padding: 14px;
+  --karu-moldura-raio-campo: 20px;
+}
+
+[data-theme="dark"] {
+  --karu-v1-fundo: #0b1120;
+  --karu-v1-superficie: #0f172a;
+  --karu-v1-fundo-secundario: #1e293b;
+  --karu-v1-borda: #1e293b;
+  --karu-v1-texto: #f8fafc;
+  --karu-v1-texto-suave: #94a3b8;
+  --karu-v1-texto-sutil: #64748b;
+  --karu-v1-secundaria: #38bdf8;
+}
+
+/* Leitura da nota: medidas e cores copiadas da referência da v1. */
+:root {
+  --karu-nota-titulo: 2.2rem;
+  --karu-nota-linha-texto: 1.6rem;
+  --karu-nota-margem-h2: 1.8rem;
+  --karu-nota-margem-h3: 1.4rem;
+  --karu-nota-margem-rodape: 40px;
+  --karu-nota-cor-codigo-fundo: #0b1327;
+  --karu-nota-cor-codigo-texto: #e8eff6;
+  --karu-nota-tabela-cabecalho: rgba(128, 128, 128, 0.14);
+  --karu-nota-tabela-alternada: rgba(128, 128, 128, 0.06);
+  --karu-nota-raio-tabela: 8px;
+  --karu-nota-tamanho-acao: 20px;
+  --karu-nota-sombra-acoes: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --karu-nota-fundo-acoes: rgba(255, 255, 255, 0.95);
+  --karu-nota-botao-fundo: rgba(255, 255, 255, 0.05);
+  --karu-nota-botao-borda: rgba(255, 255, 255, 0.12);
+}
+[data-theme="dark"] {
+  --karu-nota-fundo-acoes: rgba(30, 41, 59, 0.85);
+}
+
+/* Organizador da v1: cartões, itens e filtros. */
+:root {
+  --karu-tarefas-cartao-padding: 22px;
+  --karu-tarefas-raio-item: 8px;
+  --karu-tarefas-atrasadas-fundo: rgba(211, 109, 13, 0.04);
+  --karu-tarefas-projeto-fundo: rgba(128, 128, 128, 0.05);
+  --karu-tarefas-item-sombra: 0 2px 6px rgba(0, 0, 0, 0.05);
+  --karu-tarefas-abas-cor: #ffffff;
+}
+
+/* Editor da v1; o conflito de versão é uma garantia adicional da v2. */
+:root {
+  --karu-editor-largura: 980px;
+  --karu-editor-corpo-minimo: 480px;
+  --karu-editor-area-minima: 520px;
+  --karu-editor-raio: 8px;
+  --karu-editor-selo-fundo: rgba(241, 158, 25, 0.18);
+  --karu-editor-salvar-hover: #e08f10;
+  --karu-editor-texto-salvar: #ffffff;
+  --karu-editor-atalho-fundo: rgba(0, 0, 0, 0.22);
+  --karu-editor-area-fundo: rgba(255, 255, 255, 0.95);
+}
+[data-theme="dark"] {
+  --karu-editor-area-fundo: rgba(30, 41, 59, 0.85);
+}
+
+/* Conversa e histórico: cores da v1, isoladas para a comparação de marca. */
+:root {
+  --karu-chat-usuario-fundo: rgba(25, 92, 160, 0.14);
+  --karu-chat-usuario-borda: rgba(25, 92, 160, 0.25);
+  --karu-chat-atividade-fundo: rgba(25, 92, 160, 0.08);
+  --karu-chat-atividade-borda: rgba(25, 92, 160, 0.35);
+  --karu-chat-historico-ativo: rgba(25, 92, 160, 0.12);
+  --karu-chat-historico-sombra: 0 -8px 24px rgba(0, 0, 0, 0.25);
+  --karu-chat-historico-altura: 440px;
+  --karu-chat-diff-mais-fundo: rgba(46, 160, 67, 0.15);
+  --karu-chat-diff-menos-fundo: rgba(248, 81, 73, 0.15);
+  --karu-chat-diff-menos-texto: #cf222e;
+  --karu-chat-proposta-aprovar: #2ea043;
+  --karu-chat-proposta-aprovar-hover: #2c974b;
+  --karu-chat-texto-acao: #ffffff;
+}
+
+/* Toast da v1: karu-workspace.css, .karu-toast-*. */
+:root {
+  --karu-toast-sucesso: #10b981;
+  --karu-toast-erro: #d36d0d;
+  --karu-toast-sombra: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* Mapa de Conexões da v1: karu-portal.js e karu-workspace.css. */
+:root {
+  --karu-grafo-cor-compartilhado: #195ca0;
+  --karu-grafo-cor-1: #5fa34a;
+  --karu-grafo-cor-2: #f19e19;
+  --karu-grafo-cor-3: #3aa6d0;
+  --karu-grafo-cor-4: #8b5cf6;
+  --karu-grafo-linha: rgba(25, 92, 160, 0.16);
+  --karu-grafo-linha-destaque: rgba(16, 27, 56, 0.85);
+  --karu-grafo-linha-suave: rgba(100, 120, 150, 0.05);
+  --karu-grafo-halo-ativo: rgba(241, 158, 25, 0.35);
+  --karu-grafo-halo-vizinho: rgba(58, 166, 208, 0.25);
+  --karu-grafo-borda-no: #ffffff;
+  --karu-grafo-tooltip-fundo: #ffffff;
+  --karu-grafo-sombra: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --karu-grafo-sombra-controle: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+[data-theme="dark"] {
+  --karu-grafo-linha: rgba(150, 180, 220, 0.18);
+  --karu-grafo-linha-destaque: rgba(255, 255, 255, 0.85);
+  --karu-grafo-borda-no: #0e1730;
+  --karu-grafo-tooltip-fundo: #090f1f;
+}
+
+/* Menu de wikilinks da v1. */
+:root,
+[data-theme="light"] {
+  --karu-ac-fundo: rgb(255 255 255 / 95%);
+  --karu-ac-ativo: rgb(241 245 249 / 95%);
+  --karu-ac-texto: var(--karu-v1-texto);
+  --karu-ac-borda: var(--karu-v1-borda);
+  --karu-ac-sombra: 0 8px 24px rgb(0 0 0 / 35%);
+}
+[data-theme="dark"] {
+  --karu-ac-fundo: rgb(30 41 59 / 85%);
+  --karu-ac-ativo: rgb(51 65 85 / 90%);
+}
+
+/* Leitor em voz alta da v1. */
+:root,
+[data-theme="light"] {
+  --karu-audio-dock-fundo: rgba(255, 255, 255, 0.95);
+}
+[data-theme="dark"] {
+  --karu-audio-dock-fundo: rgba(30, 41, 59, 0.85);
+}
+:root {
+  --karu-audio-cor-1: rgba(56, 189, 248, 0.16);
+  --karu-audio-cor-2: rgb(56, 189, 248);
+  --karu-audio-cor-3: rgba(99, 102, 241, 0.05);
+  --karu-audio-cor-4: rgba(0, 0, 0, 0.5);
+  --karu-audio-cor-5: rgba(99, 102, 241, 0.3);
+  --karu-audio-cor-6: rgba(0, 0, 0, 0.3);
+  --karu-audio-cor-7: rgba(255, 255, 255, 0.2);
+  --karu-audio-cor-8: rgba(255, 255, 255, 0.35);
+  --karu-audio-cor-9: rgba(56, 189, 248, 0.8);
+  --karu-audio-cor-10: rgba(255, 255, 255, 0.08);
+  --karu-audio-cor-11: rgba(255, 255, 255, 0.12);
+  --karu-audio-cor-12: rgba(56, 189, 248, 0.2);
+  --karu-audio-cor-13: #6366f1;
+  --karu-audio-cor-14: #ffffff;
+  --karu-audio-cor-15: rgba(56, 189, 248, 0.4);
+  --karu-audio-cor-16: rgba(56, 189, 248, 0.25);
+  --karu-audio-cor-17: rgba(56, 189, 248, 0.5);
+  --karu-audio-cor-18: rgba(56, 189, 248, 0.6);
+  --karu-audio-cor-19: rgba(239, 68, 68, 0.25);
+  --karu-audio-cor-20: #ef4444;
+  --karu-audio-cor-21: rgba(239, 68, 68, 0.5);
+  --karu-editor-arquivar-fundo: rgba(239, 68, 68, 0.1);
+  --karu-editor-arquivar-borda: rgba(239, 68, 68, 0.3);
+  --karu-editor-arquivar-cor: #ef4444;
+  --karu-editor-arquivar-texto-hover: #ffffff;
+}
+
+/* Modal de injeção de nota: cores da v1. */
+:root {
+  --karu-injecao-cor-1: rgba(0, 0, 0, 0.65);
+  --karu-injecao-cor-2: rgb(15, 23, 42);
+  --karu-injecao-cor-3: rgba(255, 255, 255, 0.18);
+  --karu-injecao-cor-4: rgba(0, 0, 0, 0.6);
+  --karu-injecao-cor-5: rgba(168, 85, 247, 0.2);
+  --karu-injecao-cor-6: rgba(255, 255, 255, 0.1);
+  --karu-injecao-cor-7: rgb(248, 250, 252);
+  --karu-injecao-cor-8: rgb(148, 163, 184);
+  --karu-injecao-cor-9: #ffffff;
+  --karu-injecao-cor-10: rgba(255, 255, 255, 0.04);
+  --karu-injecao-cor-11: rgba(255, 255, 255, 0.08);
+  --karu-injecao-cor-12: rgba(255, 255, 255, 0.07);
+  --karu-injecao-cor-13: rgba(168, 85, 247, 0.4);
+  --karu-injecao-cor-14: rgba(168, 85, 247, 0.12);
+  --karu-injecao-cor-15: #a855f7;
+  --karu-injecao-cor-16: rgba(0, 0, 0, 0.25);
+  --karu-injecao-cor-17: rgba(255, 255, 255, 0.06);
+  --karu-injecao-cor-18: rgba(255, 255, 255, 0.12);
+  --karu-injecao-cor-19: #6366f1;
+  --karu-injecao-cor-20: rgba(168, 85, 247, 0.6);
+  --karu-injecao-cor-21: rgba(168, 85, 247, 0.25);
+  --karu-injecao-cor-22: rgba(168, 85, 247, 0.5);
+}
+
+:root {
+  --karu-injecao-selo-borda: rgba(22, 128, 61, 0.45);
+  --karu-injecao-selo-fundo: rgba(22, 128, 61, 0.1);
+}

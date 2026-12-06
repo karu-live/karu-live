@@ -1,0 +1,22 @@
+/* Fontes da marca Karu, servidas localmente (a CSP e a regra "sem CDN" proíbem fontes remotas).
+ *
+ * Arquivos em `portal/public/fontes/`, gerados dos tipos oficiais da marca (Inter e
+ * JetBrains Mono, licença SIL Open Font License 1.1). São fontes variáveis: um arquivo cobre
+ * toda a faixa de pesos usada pelo Portal.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fontes/inter.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fontes/jetbrains-mono.woff2") format("woff2");
+}

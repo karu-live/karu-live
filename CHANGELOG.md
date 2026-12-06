@@ -1,0 +1,111 @@
+# Changelog
+
+Todas as mudanças relevantes de Karu serão registradas neste arquivo.
+
+O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue
+[Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [Não lançado]
+
+### Alterado
+
+- A análise da destilação enviava o índice inteiro do cofre e falhava em cofres de algumas centenas
+  de notas ("Divida o lote"); agora envia só projetos e áreas como destinos.
+- O público-alvo passa a ser de casais, famílias e grupos de **até 5 pessoas** (era "2 a 15").
+- O relatório da Jardinagem passa a ser uma nota comum em `<ambiente>/notas/relatorio-jardinagem.md`
+  (antes ia para `_sistema/`), e o curador da Caixa de Entrada deixa de ler `_sistema/index.md`.
+- O material interno de coordenação saiu do repositório (relatórios de pacote, escopo interno,
+  sondas de auditoria e o script de exportação).
+
+### Adicionado
+
+- `karu armazenamento PASTA`: servidor local, só de leitura, para os originais guardados fora do
+  cofre. O Portal troca links `armazenamento:<caminho>` por `http://127.0.0.1:8787/<caminho>`.
+  Pastas viram uma lista navegável; links simbólicos só valem se o destino fica dentro da pasta.
+  Não testado: arquivos muito grandes (sem Range) e uso fora do Linux.
+- Links de original abrem dentro da área de leitura do Portal (`#/originais/...`), com a lista de
+  pastas no estilo do Karu, exibida num quadro servido pelo computador de quem navega. A opção
+  `--portal` diz qual Portal pode exibir o quadro; sem ela, nenhum. Sem o servidor local, o Portal
+  avisa que o arquivo está no computador do usuário. A CSP do Portal passou a liberar
+  `connect-src` e `frame-src` só para `127.0.0.1:8787` e `localhost:8787` (ADR 013).
+  O Portal lembra, só no navegador, que já falou com o servidor local: se depois ele não responde,
+  o aviso diz que está desligado. Modelo de serviço em `docs/exemplos/systemd/karu-armazenamento.service`.
+  Não testado: Safari e Firefox, e as regras de acesso à rede local do Chrome com o Portal em
+  endereço privado ou público.
+- ADRs recomeçados do zero (`docs/adr/001` a `012`), para leitor externo; `AGENTS.md` enxuto;
+  `CODE_OF_CONDUCT.md`.
+- `CONTRIBUTING.md` e modelos de PR e de issue em `.github/`.
+- Guarda de material interno em `scripts/verificar.sh` (`scripts/guarda_material_interno.sh`):
+  barra pasta `interno/`, relatórios internos e caminhos de máquina nos arquivos versionados.
+
+## [0.1.0] — 2026-11-28
+
+Primeira versão pública de Karu (Linux).
+
+### Alterado
+
+- **A Fazer:** as abas Projetos e Áreas mostram todos os itens ativos, inclusive sem tarefas
+  abertas, e incluem as pendências de qualquer data.
+
+### Adicionado
+
+- **Cofre em Markdown colaborativo (`karu init`, `karu convite`):** criação de ambientes por
+  pessoa e `compartilhado/`, frontmatter padronizado com 5 campos, nomes portáveis em ASCII
+  minúsculo com hífen, escrita atômica com trava, proteção byte a byte da seção
+  `## Nas minhas palavras` e recibos com desfazer em `_karu/recibos/`.
+- **Autenticação por pessoa:** cadastro por convite de uso único (7 dias), hash Argon2, sessões
+  HTTP-only e acesso local (`127.0.0.1`), via Tailscale (`--rede tailscale`) ou HTTPS próprio
+  (`--rede https`).
+- **Portal web leve (TypeScript puro + Vite, sem framework):**
+  - **A Fazer:** tarefas de hoje, atrasadas, rapidinhas, compras, projetos (com prazos vencidos),
+    áreas, próximos 14 dias e barra de tarefa rápida com destino `Auto`, `@tags`, datas e horários
+    naturais (`⏰ HH:MM`) e extração de várias tarefas numa mesma fala/texto.
+  - **Leitura e edição de notas:** templates de `nota`, `projeto`, `área`, `fonte` e `registro`
+    (diário), autocomplete de `[[wikilinks]]`, diagramas Mermaid, arquivamento com desfazer,
+    leitura em voz alta (TTS neural com reserva local do navegador) e injeção de nota na conversa.
+  - **Caixa de Entrada (Inbox):** listagem, edição, descarte, curadoria e refino com aprovação.
+  - **Mapa de Conexões e Jardinagem:** grafo interativo Canvas 2D, reconciliação de vínculos de
+    volta, detecção de notas órfãs, links quebrados, apelidos repetidos e enriquecimento sob
+    escolha.
+  - **Busca instantânea (FTS5):** pesquisa textual com filtros por ambiente e tipo (`/`, `Ctrl+K`)
+    e filtro rápido na árvore de arquivos.
+  - **Conversa com IA e teto de custo:** streaming SSE, histórico com busca, renomear, arquivar e
+    restaurar, códigos rápidos (`#`, `$`, `@`), propostas com aprovação explícita (incluindo
+    `propor_projeto`) e orçamento compartilhado por resposta e por dia.
+  - **Painel de apoio (`?`) e guia interno (`Sobre Karu`):** ajuda, atalhos, recentes e tarefa
+    rápida sem sair da nota atual.
+- **Bot do Telegram opcional (`karu telegram`):** vínculo por código temporário gerado no Portal,
+  captura de texto/link, áudio/voz com transcrição local (`whisper.cpp` + `ffmpeg`), foto,
+  documento e PDF com ficha em `fontes/`, marcação de mensagem recebida, `/hoje`, `/hoje N`,
+  `/feito N`, `/tarefa`, `/compra`, `/apagar`, `/buscar` + abertura por número, `/open`,
+  `/status`, `/portal`, `/email`, `/pergunta`/`?`, `/conversas` e botão inline **Desfazer**.
+- **Diagnóstico (`karu doctor`):** checagem somente leitura de permissões, cofre, estado, busca,
+  Portal, IA, Telegram e registro de backup.
+- **Distribuição em Linux:** `scripts/instalar.sh`, `scripts/atualizar.sh`,
+  `scripts/exportar_publico.sh`, modelos `systemd` de usuário, 3 cofres de personas fictícias e
+  importador externo de documentos (`scripts/importar_documentos.py`).
+
+### Testado em máquina real
+
+Instalação limpa a partir do pacote da versão, em máquinas virtuais:
+
+- **Ubuntu 26.04 e Fedora 45** (SELinux ativo): instalação com a voz neural, criação do cofre,
+  Portal como serviço `systemd` de usuário com reinício automático depois de `kill -9`, e subida
+  no boot **sem sessão aberta** com `loginctl enable-linger`.
+- **Fedora 45 sem compilador:** a instalação com a voz neural fecha sem `gcc`, porque o `uv.lock`
+  traz wheels da voz.
+- **Acesso pelo Tailscale** (`--rede tailscale`) a partir de um computador e de um celular, com o
+  servidor escutando só no IP da rede privada.
+- **Telegram** (Ubuntu): configurar, serviço, vínculo por código e captura na inbox.
+- **IA real e controle de custo** (Fedora): configurar, conversar pelo Portal e conferir o gasto
+  do dia.
+
+### Ainda não testado em máquina real
+
+- Instalação a partir de um `git clone` do repositório público e `scripts/atualizar.sh` numa cópia
+  com `.git`.
+- Desinstalação seguindo o README da versão final.
+- Telegram no Fedora e IA no Ubuntu (o código é o mesmo nos dois sistemas).
+- Manjaro e outras distribuições na versão final.
+- `--rede https` com certificado próprio.
+- Transcrição de áudio no Telegram (`whisper.cpp`) e coleta de e-mails (`/email`).

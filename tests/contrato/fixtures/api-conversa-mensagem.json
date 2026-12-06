@@ -1,0 +1,47 @@
+{
+  "eventos": [
+    {
+      "dados": {
+        "fase": "chamada",
+        "nome": "buscar",
+        "resumo": "buscando “fermentacao”"
+      },
+      "evento": "ferramenta"
+    },
+    {
+      "dados": {
+        "fase": "resultado",
+        "nome": "buscar",
+        "sucesso": true
+      },
+      "evento": "ferramenta"
+    },
+    {
+      "dados": {
+        "delta": "A fermentação natural usa leveduras e bactérias. 🦜"
+      },
+      "evento": "texto"
+    },
+    {
+      "dados": {
+        "parada": null,
+        "rodadas": 2,
+        "uso": {
+          "cache": 800,
+          "custo_usd": 0.0028,
+          "entrada": 3000,
+          "saida": 100,
+          "tempo_primeiro_token": 0.0,
+          "tempo_total": 0.0
+        }
+      },
+      "evento": "fim"
+    },
+    {
+      "dados": {
+        "titulo": "Fermentação natural"
+      },
+      "evento": "titulo"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Modelo de unidade systemd de usuário para o bot de Telegram de Karu.
+# Ajuste os caminhos depois de copiar a unidade a partir da pasta de instalação.
+#   mkdir -p ~/.config/systemd/user
+#   cp docs/exemplos/systemd/karu-telegram.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now karu-telegram.service
+#   systemctl --user status karu-telegram.service
+
+[Unit]
+Description=Karu — Bot do Telegram (long polling)
+After=network-online.target karu.service karu-tailscale.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/karu
+# Opcionais:
+#   --portal-url https://seu-portal            (para responder /portal)
+ExecStart=%h/karu/.venv/bin/karu telegram \
+  --cofre %h/meu-cofre \
+  --estado %h/.local/state/karu
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

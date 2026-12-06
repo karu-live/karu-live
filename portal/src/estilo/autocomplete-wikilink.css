@@ -1,0 +1,17 @@
+.karu-ac-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 280px;
+  max-width: 480px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--karu-ac-fundo);
+  color: var(--karu-ac-texto);
+  border: 1px solid var(--karu-ac-borda);
+  border-radius: 8px;
+  box-shadow: var(--karu-ac-sombra);
+}
+.karu-ac-item { padding: 6px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+.karu-ac-item.ativo, .karu-ac-item:hover { background: var(--karu-ac-ativo); }
+.karu-ac-titulo { font-weight: 600; font-size: 0.88rem; }
+.karu-ac-caminho { font-size: 0.72rem; opacity: 0.65; }

@@ -1,0 +1,89 @@
+/* Bolhas/banner/rodapé e histórico baseados nos seletores ws-chat-* da v1. */
+.karu-leitura--conversa { padding: 0; overflow: hidden; }
+.karu-conversa { height: 100%; min-height: 0; gap: 0; }
+.karu-conversa-principal { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; gap: 0; }
+.karu-conversa-cabecalho { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--karu-espaco-3); margin: var(--karu-espaco-4) var(--karu-espaco-5) var(--karu-espaco-5); padding: var(--karu-espaco-3) var(--karu-espaco-4); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-md); background: var(--karu-cor-superficie); }
+.karu-conversa-titulo { margin: 0; font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
+.karu-conversa-cabecalho-acoes { display: flex; gap: var(--karu-espaco-2); }
+.karu-conversa-cabecalho button { font: inherit; font-size: 0.76rem; padding: 5px var(--karu-moldura-espaco); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-sm); background: var(--karu-cor-barra-lateral); color: var(--karu-cor-texto); cursor: pointer; }
+.karu-conversa-cabecalho button:hover { border-color: var(--karu-cor-destaque); color: var(--karu-cor-destaque); }
+.karu-conversa-fluxo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--karu-espaco-5) 48px; }
+.karu-conversa-mensagens { min-height: 0; gap: var(--karu-espaco-4); }
+.karu-mensagem { gap: var(--karu-moldura-espaco-curto); padding: var(--karu-espaco-4) var(--karu-tarefas-cartao-padding); border-radius: 12px; font-size: 0.94rem; line-height: 1.6; box-sizing: border-box; }
+.karu-mensagem--user { align-self: flex-end; align-items: stretch; width: auto; max-width: 92%; background: var(--karu-chat-usuario-fundo); border: 1px solid var(--karu-chat-usuario-borda); }
+.karu-mensagem--assistant, .karu-mensagem--system { align-self: stretch; width: 100%; background: var(--karu-cor-superficie); border: 1px solid var(--karu-cor-borda); }
+.karu-mensagem-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--karu-espaco-2); border-bottom: 1px solid var(--karu-cor-borda); padding-bottom: var(--karu-espaco-1); margin-bottom: var(--karu-espaco-1); color: var(--karu-cor-texto-sutil); font-size: 0.74rem; }
+.karu-mensagem-rotulo { font-size: inherit; color: var(--karu-cor-destaque); font-weight: 600; text-transform: none; letter-spacing: normal; }
+.karu-mensagem-corpo { padding: 0; border-radius: 0; color: var(--karu-cor-texto); overflow-wrap: anywhere; }
+.karu-mensagem-corpo--user { background: transparent; white-space: pre-wrap; }
+.karu-mensagem-corpo--assistant { border: none; background: transparent; }
+.karu-mensagem-corpo pre { overflow-x: auto; max-width: 100%; overflow-wrap: normal; }
+.karu-mensagem-acoes { border-top: 1px dashed var(--karu-cor-borda); padding: var(--karu-espaco-2) 0 0; margin: var(--karu-moldura-espaco) 0 0; }
+.karu-conversa-procurando { border: 1px dashed var(--karu-chat-atividade-borda); border-radius: var(--karu-tarefas-raio-item); background: var(--karu-chat-atividade-fundo); padding: var(--karu-espaco-2) var(--karu-moldura-mobile-padding); margin: var(--karu-espaco-2) 0; font-size: 0.82rem; }
+.karu-conversa-barra { display: block; flex-shrink: 0; }
+.karu-conversa-barra > .karu-barra-karu { width: 100%; }
+.karu-barra-karu-campo { resize: none; line-height: 1.35; }
+.karu-conversa-campo { flex: 1; min-height: 22px; max-height: 80px; border: none; background: transparent; }
+.karu-conversa-campo:focus { box-shadow: none; }
+.karu-barra-karu-enviar:disabled { opacity: 0.5; }
+.karu-historico-conversas { display: flex; flex-direction: column; background: var(--karu-cor-barra-lateral); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-md); overflow: hidden; }
+.karu-historico-conversas[hidden] { display: none; }
+.karu-historico-conversas--popup { position: absolute; bottom: 54px; left: var(--karu-espaco-2); right: var(--karu-espaco-2); max-height: min(var(--karu-chat-historico-altura), calc(100% - 64px)); z-index: 30; box-shadow: var(--karu-chat-historico-sombra); }
+.karu-historico-cabecalho { display: flex; justify-content: space-between; align-items: center; padding: var(--karu-moldura-espaco) var(--karu-moldura-mobile-padding); font-size: 0.82rem; background: var(--karu-cor-superficie); border-bottom: 1px solid var(--karu-cor-borda); }
+.karu-historico-cabecalho button { font: inherit; background: transparent; border: none; color: inherit; cursor: pointer; }
+.karu-historico-busca { width: calc(100% - 20px); margin: var(--karu-espaco-2) var(--karu-moldura-espaco); padding: var(--karu-moldura-espaco-curto) var(--karu-moldura-espaco); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-sm); background: var(--karu-cor-superficie); color: var(--karu-cor-texto); font: inherit; font-size: 0.82rem; }
+.karu-historico-conversas .karu-conversa-lista-itens { overflow-y: auto; padding: var(--karu-espaco-2); }
+.karu-conversa-item { flex-shrink: 0; background: transparent; padding: var(--karu-espaco-2) var(--karu-moldura-espaco); border: 1px solid transparent; }
+.karu-conversa-item:hover { background: var(--karu-cor-superficie); border-color: var(--karu-cor-borda); }
+.karu-conversa-item[aria-current="true"] { background: var(--karu-chat-historico-ativo); border-color: var(--karu-cor-destaque); }
+.karu-conversa-item-abrir { flex: 1 0 100%; display: flex; flex-direction: column; align-items: flex-start; gap: var(--karu-moldura-espaco-miudo); padding: 0; font-size: 0.83rem; }
+.karu-conversa-item-abrir time { color: var(--karu-cor-texto-sutil); font-size: 0.72rem; }
+.karu-conversa-item-titulo { max-width: 100%; }
+.karu-historico-aviso { color: var(--karu-cor-alerta); font-size: 0.82rem; padding: 0 var(--karu-espaco-2); }
+.karu-conversa-nova { font: inherit; font-size: 0.82rem; padding: var(--karu-espaco-2); border: none; border-top: 1px solid var(--karu-cor-borda); background: var(--karu-cor-superficie); color: var(--karu-cor-texto); cursor: pointer; }
+.karu-conversa-confirmar { color: var(--karu-cor-texto); }
+.karu-conversa-confirmar button { font: inherit; font-size: 0.78rem; padding: var(--karu-espaco-1) var(--karu-espaco-2); border: 1px solid var(--karu-cor-borda); background: var(--karu-cor-superficie); color: var(--karu-cor-texto); cursor: pointer; }
+.karu-nova-conversa-rodape { min-width: var(--karu-altura-controle-rodape); height: var(--karu-altura-controle-rodape); padding: 0; }
+.karu-nova-conversa-rodape[hidden] { display: none; }
+.karu-proposta { border-left-width: 4px; padding: var(--karu-moldura-mobile-padding) var(--karu-espaco-4); margin: var(--karu-espaco-3) 0; background: var(--karu-cor-superficie); }
+.karu-proposta-acoes { display: flex; gap: var(--karu-espaco-2); justify-content: flex-end; flex-wrap: wrap; margin-top: var(--karu-espaco-3); }
+.karu-proposta button { min-height: 44px; border-radius: var(--karu-tarefas-raio-item); padding: var(--karu-espaco-2) var(--karu-espaco-4); touch-action: manipulation; }
+.karu-proposta-aprovar { background: var(--karu-chat-proposta-aprovar); color: var(--karu-chat-texto-acao); }
+.karu-proposta-aprovar:hover:not(:disabled) { background: var(--karu-chat-proposta-aprovar-hover); }
+@media (max-width: 768px) {
+  .karu-conversa-cabecalho { margin: var(--karu-moldura-espaco) var(--karu-moldura-mobile-padding); }
+  .karu-conversa-fluxo { padding: 0 var(--karu-moldura-mobile-padding) var(--karu-espaco-5); }
+  .karu-mensagem { padding: var(--karu-espaco-3) var(--karu-moldura-mobile-padding); }
+}
+
+
+/* Barra de conversa: balão com reticências e campo compacto da v1. */
+.karu-barra-karu-icone { width: 20px; height: 20px; color: var(--karu-cor-texto-sutil); }
+.karu-barra-karu-campo { font-size: 0.84rem; padding: 2px 0; }
+.karu-barra-karu-campo::placeholder { font-size: 0.82rem; color: var(--karu-cor-texto-sutil); }
+.karu-barra-karu-entrada { gap: var(--karu-espaco-2); }
+
+.karu-historico-filtro {
+  display: flex;
+  gap: var(--karu-espaco-2);
+  padding: var(--karu-espaco-2) var(--karu-moldura-espaco) 0;
+}
+.karu-historico-filtro button,
+.karu-conversa-item > button:not(.karu-conversa-item-abrir),
+.karu-mensagem-desfazer {
+  font: inherit;
+  font-size: 0.76rem;
+  padding: var(--karu-espaco-1) var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-sm);
+  background: var(--karu-cor-superficie);
+  color: var(--karu-cor-texto);
+  cursor: pointer;
+}
+.karu-historico-filtro button[aria-pressed="true"] {
+  border-color: var(--karu-cor-destaque);
+  color: var(--karu-cor-destaque);
+}
+.karu-conversa-item-abrir:disabled { cursor: default; }
+.karu-conversa-confirmar input { min-width: 0; flex: 1 1 100%; }
+.karu-mensagem-desfazer { margin-top: var(--karu-espaco-2); align-self: flex-start; }

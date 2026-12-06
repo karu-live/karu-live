@@ -1,0 +1,140 @@
+/* Tokens de design do Portal Karu.
+ *
+ * Fonte da verdade: o brandbook da marca (`~/Laboratorio/Karu/assets/design-tokens.css` e
+ * `brand-identity/`). As cores de marca não mudam com o tema; só superfícies, bordas e texto.
+ *
+ * Regra de ouro: nenhuma cor, medida ou fonte fica fixa em componente. Tudo vem daqui para que o
+ * personagem e o esquema visual possam ser trocados no futuro sem tocar no desenho.
+ */
+
+:root,
+[data-theme="light"] {
+  /* Superfícies */
+  --karu-cor-fundo: #f3f4f2; /* Branco Face */
+  --karu-cor-superficie: #ffffff;
+  --karu-cor-cartao: #ffffff;
+  --karu-cor-cartao-hover: rgba(25, 92, 160, 0.08); /* Azul Arara translúcido */
+  --karu-cor-fundo-secundario: #e7e8eb;
+  /* EXCEÇÃO APROVADA pelo mantenedor (18/11): o cinza da barra lateral volta ao valor da v1
+     (Tailwind `slate-100`), que ele prefere ao `surface-alt` do brandbook. Só esta cor. */
+  --karu-cor-barra-lateral: #f1f5f9;
+  --karu-cor-borda: #d1deec;
+
+  /* Texto */
+  --karu-cor-texto: #0e1116; /* Tinta Fundo */
+  --karu-cor-texto-suave: #45524b; /* Cinza Bico */
+  --karu-cor-texto-sutil: #8a94a6; /* Cinza Suave */
+  --karu-cor-texto-sobre-escuro: #f3f4f2;
+
+  /* Marca (não mudam com o tema) */
+  --karu-cor-primaria: #101b38; /* Índigo Karu */
+  --karu-cor-secundaria: #195ca0; /* Azul Arara */
+  --karu-cor-ceu: #3aa6d0; /* Azul Asa */
+  --karu-cor-destaque: #f19e19; /* Âmbar Faísca */
+  --karu-cor-ouro: #e4cb41; /* Ouro Claro */
+  --karu-cor-laranja: #d36d0d; /* Laranja Peito */
+  --karu-cor-verde: #5fa34a; /* Verde Coroa */
+
+  /* Estados */
+  --karu-cor-sucesso: var(--karu-cor-verde);
+  --karu-cor-alerta: var(--karu-cor-laranja);
+  --karu-cor-erro: var(--karu-cor-laranja);
+  --karu-cor-info: var(--karu-cor-ceu);
+
+  /* Código (identidade da v1: azul-tinta profundo) */
+  --karu-cor-codigo-fundo: #0b1327;
+  --karu-cor-codigo-texto: #e8eff6;
+  --karu-cor-codigo-borda: #0e3358;
+
+  /* Sombras */
+  --karu-sombra-sm: 0 4px 16px rgba(16, 27, 56, 0.08);
+  --karu-sombra-md: 0 8px 24px rgba(16, 27, 56, 0.14);
+  --karu-sombra-foco: 0 0 0 2px rgba(25, 92, 160, 0.18);
+
+  /* Tipografia */
+  --karu-fonte-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --karu-fonte-titulo: var(--karu-fonte-sans);
+  --karu-fonte-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --karu-texto-xs: 0.75rem;
+  --karu-texto-sm: 0.875rem;
+  --karu-texto-md: 1rem;
+  --karu-texto-lg: 1.125rem;
+  --karu-texto-xl: 1.5rem;
+  --karu-texto-2xl: 2.2rem;
+
+  /* Espaços */
+  --karu-espaco-1: 0.25rem;
+  --karu-espaco-2: 0.5rem;
+  --karu-espaco-3: 0.75rem;
+  --karu-espaco-4: 1rem;
+  --karu-espaco-5: 1.25rem;
+  --karu-espaco-6: 1.5rem;
+  --karu-espaco-8: 2rem;
+
+  /* Medidas do workspace (medidas da v1) */
+  --karu-largura-barra-lateral: 310px;
+  --karu-largura-conteudo: 1600px;
+  --karu-largura-leitura: 1200px;
+  /* UX-2: as duas barras de topo usam esta altura; os dois rodapés usam a de baixo.
+     O teto é em px DE PROPÓSITO: a barra acompanha o tamanho da letra até 64px e para de crescer.
+     As duas barras leem o mesmo token, então ficam sempre com a mesma altura. */
+  --karu-altura-barra-topo: clamp(48px, 3.5rem, 64px);
+  --karu-altura-rodape: 48px;
+
+  /* Controles: acompanham a letra dentro de uma faixa fixa, para nada estourar a barra. */
+  --karu-altura-controle-topo: clamp(30px, 2rem, 40px);
+  --karu-altura-controle-rodape: clamp(28px, 2rem, 36px);
+  /* A fonte do controle também para no teto (em px): o botão fica estável na letra grande. */
+  --karu-fonte-controle: clamp(0.8125rem, 0.875rem, 16px);
+
+  /* Raios */
+  --karu-raio-xs: 4px;
+  --karu-raio-sm: 6px;
+  --karu-raio-md: 10px;
+  --karu-raio-lg: 16px;
+  --karu-raio-pill: 999px;
+}
+
+/* Tema escuro: a família do Índigo. As cores de MARCA continuam as mesmas acima. */
+[data-theme="dark"] {
+  --karu-cor-fundo: #0b1327;
+  --karu-cor-superficie: #101b38;
+  --karu-cor-cartao: #101b38;
+  --karu-cor-cartao-hover: rgba(58, 166, 208, 0.14); /* Azul Asa translúcido */
+  --karu-cor-fundo-secundario: #0e1730;
+  /* EXCEÇÃO APROVADA pelo mantenedor (18/11): ver a nota do tema claro. */
+  --karu-cor-barra-lateral: #090f1f;
+  --karu-cor-borda: #0e3358;
+
+  --karu-cor-texto: #f3f4f2;
+  --karu-cor-texto-suave: #a3bed9;
+  --karu-cor-texto-sutil: #8a94a6;
+
+  --karu-cor-codigo-fundo: #060b16;
+  --karu-cor-codigo-borda: #0e3358;
+
+  --karu-sombra-sm: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --karu-sombra-md: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --karu-sombra-foco: 0 0 0 2px rgba(58, 166, 208, 0.28);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --karu-texto-2xl: 1.75rem;
+    --karu-texto-xl: 1.25rem;
+    --karu-largura-barra-lateral: 100%;
+  }
+}
+
+/* Realce de inserções: texto neutro sobre superfície suave, nos dois temas. */
+:root, [data-theme="light"] {
+  --karu-vinculos-insercao-fundo: color-mix(in srgb, var(--karu-cor-ceu) 12%, var(--karu-cor-cartao));
+  --karu-vinculos-insercao-borda: var(--karu-cor-secundaria);
+  --karu-vinculos-link: var(--karu-cor-secundaria);
+}
+[data-theme="dark"] {
+  --karu-vinculos-insercao-fundo: color-mix(in srgb, var(--karu-cor-ceu) 20%, var(--karu-cor-cartao));
+  --karu-vinculos-insercao-borda: var(--karu-cor-ceu);
+  --karu-vinculos-link: color-mix(in srgb, var(--karu-cor-ceu) 90%, var(--karu-cor-texto));
+}

@@ -1,0 +1,21 @@
+{
+  "propostas": [
+    {
+      "caminho": "usuario1/notas/Fermentação natural.md",
+      "diff": [
+        "--- antes",
+        "+++ depois",
+        "@@ -22,2 +22,3 @@",
+        " ",
+        " Mais uma linha escrita pelo Portal.",
+        "+- [[Padaria de sábado]]"
+      ],
+      "id": "00000000000000000000000000001015",
+      "justificativa": null,
+      "origem_inbox": null,
+      "pediu_por": "usuario1",
+      "pode_aprovar": true,
+      "quando": "2026-11-19T12:00:00+00:00"
+    }
+  ]
+}

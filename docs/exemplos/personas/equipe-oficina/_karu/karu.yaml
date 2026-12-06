@@ -1,0 +1,11 @@
+versao: 1
+pessoas:
+- id: nina
+  ambiente: nina
+  nome: Nina
+- id: otavio
+  ambiente: otavio
+  nome: Otavio
+- id: paula
+  ambiente: paula
+  nome: Paula

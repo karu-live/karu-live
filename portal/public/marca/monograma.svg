@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Karu — monograma k">
+  <circle cx="64" cy="64" r="60" fill="#101B38"/>
+  <circle cx="64" cy="64" r="58" fill="none" stroke="#F19E19" stroke-width="6"/>
+  <text x="64" y="90" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="900" font-size="82" fill="#F3F4F2" text-anchor="middle">k</text>
+  <path d="M100,30 C 102,38 104,40 112,42 C 104,44 102,46 100,54 C 98,46 96,44 88,42 C 96,40 98,38 100,30 Z" fill="#E4CB41"/>
+</svg>

@@ -1,0 +1,8 @@
+versao: 1
+pessoas:
+- id: marta
+  ambiente: marta
+  nome: Marta Ferreira
+- id: renato
+  ambiente: renato
+  nome: Renato Ferreira

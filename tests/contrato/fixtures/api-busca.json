@@ -1,0 +1,36 @@
+{
+  "resultados": [
+    {
+      "ambiente": "fontes",
+      "caminho": "fontes/Artigo sobre fermentação.md",
+      "pontuacao": 2.7504,
+      "tipo": "fonte",
+      "titulo": "Artigo sobre fermentação",
+      "trecho": "# Artigo sobre \u0002fermentação\u0003 ## Nas minhas palavras *(ficha de fonte)* ## Complemento da IA Ficha: artigo inventado sobre hidratação e tempo de \u0002fermentação\u0003. Resumo: mais água…"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/notas/Fermentação natural.md",
+      "pontuacao": 2.6784,
+      "tipo": "nota",
+      "titulo": "Fermentação natural",
+      "trecho": "\u0002Fermentação\u0003 natural"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/notas/Farinhas.md",
+      "pontuacao": 1.4621,
+      "tipo": "nota",
+      "titulo": "Farinhas",
+      "trecho": "…A força da farinha muda a absorção de água. ### Vínculos no cofre - [[\u0002Fermentação\u0003 natural]]"
+    },
+    {
+      "ambiente": "usuario1",
+      "caminho": "usuario1/projetos/Padaria de sábado.md",
+      "pontuacao": 1.2162,
+      "tipo": "projeto",
+      "titulo": "Padaria de sábado",
+      "trecho": "…de forno. ## Próximas ações - [ ] Comprar farinha integral - [ ] Registrar a receita do pão de forma - [x] Alimentar o fermento ### Vínculos no cofre - [[\u0002Fermentação\u0003 natural]] - [[Cozinha]]"
+    }
+  ]
+}

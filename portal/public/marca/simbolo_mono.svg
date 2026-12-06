@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Karu — símbolo asa (mono)" fill="currentColor">
+  <!-- Versão monocromática da asa (usa currentColor). Ideal para fundos coloridos/impressão. -->
+  <g transform="translate(46,132)" fill="currentColor">
+    <g transform="rotate(20)"><path d="M0,0 C -9,-32 -9,-64 0,-96 C 9,-64 9,-32 0,0 Z"/></g>
+    <g transform="rotate(35)"><path d="M0,0 C -9,-29 -9,-59 0,-88 C 9,-59 9,-29 0,0 Z"/></g>
+    <g transform="rotate(50)"><path d="M0,0 C -8,-25 -8,-51 0,-76 C 8,-51 8,-25 0,0 Z"/></g>
+    <g transform="rotate(64)"><path d="M0,0 C -8,-21 -8,-41 0,-62 C 8,-41 8,-21 0,0 Z"/></g>
+    <g transform="rotate(77)"><path d="M0,0 C -7,-15 -7,-31 0,-46 C 7,-31 7,-15 0,0 Z"/></g>
+    <circle cx="0" cy="0" r="8"/>
+  </g>
+</svg>

@@ -1,0 +1,233 @@
+/* Player e destaque copiados de karu-workspace.css da v1. */
+.karu-reading-active {
+  background: var(--karu-audio-cor-1) !important;
+  border-left: 3px solid var(--karu-audio-cor-2) !important;
+  padding-left: 12px !important;
+  border-radius: 4px;
+  transition: all 0.25s ease;
+}
+
+/* Interação de clique no documento para leitura direta */
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) p,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) li,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) blockquote,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) h1,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) h2,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) h3,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) h4 {
+  position: relative;
+  transition: background-color 0.18s ease, border-left 0.18s ease;
+}
+
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) p:hover,
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) blockquote:hover {
+  background: var(--karu-audio-cor-3);
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   Dock Inferior do Leitor de Áudio Karu (Mini-Player Flutuante)
+   ========================================================================== */
+.karu-audio-dock {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(140%);
+  z-index: 1000;
+  width: min(92%, 560px);
+  background: var(--karu-audio-dock-fundo);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--karu-v1-borda);
+  border-radius: 9999px;
+  box-shadow: 0 16px 40px var(--karu-audio-cor-4), 0 0 24px var(--karu-audio-cor-5);
+  padding: 8px 18px;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.karu-audio-dock.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.karu-audio-dock-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.karu-audio-dock-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+}
+
+.karu-audio-dock-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px var(--karu-audio-cor-6));
+}
+
+.karu-audio-dock-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.karu-audio-dock-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--karu-v1-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.karu-audio-dock-subtitle {
+  font-size: 0.70rem;
+  color: var(--karu-v1-texto-sutil);
+  white-space: nowrap;
+  font-feature-settings: "tnum";
+}
+
+.karu-audio-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.karu-audio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 4px;
+  background: var(--karu-audio-cor-7);
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.karu-audio-slider:hover {
+  background: var(--karu-audio-cor-8);
+}
+
+.karu-audio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--karu-audio-cor-2);
+  cursor: pointer;
+  box-shadow: 0 0 6px var(--karu-audio-cor-9);
+  transition: transform 0.15s ease;
+}
+
+.karu-audio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+.karu-audio-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: var(--karu-audio-cor-2);
+  cursor: pointer;
+  box-shadow: 0 0 6px var(--karu-audio-cor-9);
+  transition: transform 0.15s ease;
+}
+
+.karu-audio-slider::-moz-range-thumb:hover {
+  transform: scale(1.3);
+}
+
+.karu-audio-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.karu-audio-ctrl-btn {
+  background: var(--karu-audio-cor-10);
+  border: 1px solid var(--karu-audio-cor-11);
+  color: var(--karu-v1-texto);
+  border-radius: 9999px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.karu-audio-ctrl-btn:hover {
+  background: var(--karu-audio-cor-12);
+  border-color: var(--karu-audio-cor-2);
+  color: var(--karu-audio-cor-2);
+  transform: scale(1.08);
+}
+
+.karu-audio-ctrl-btn.ctrl-play-pause {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--karu-audio-cor-2) 0%, var(--karu-audio-cor-13) 100%);
+  color: var(--karu-audio-cor-14);
+  border: none;
+  box-shadow: 0 4px 14px var(--karu-audio-cor-15);
+  font-size: 0.95rem;
+}
+
+.karu-audio-ctrl-btn.ctrl-play-pause:hover {
+  transform: scale(1.1);
+  filter: brightness(1.1);
+}
+
+.karu-audio-ctrl-btn.ctrl-rate {
+  width: auto;
+  padding: 0 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+
+.karu-nota-acao.karu-nota-audio:hover {
+  background: var(--karu-audio-cor-16);
+  border-color: var(--karu-audio-cor-2);
+  transform: scale(1.15);
+  box-shadow: 0 0 8px var(--karu-audio-cor-17);
+}
+
+.karu-nota-acao.karu-nota-audio.is-active {
+  background: linear-gradient(135deg, var(--karu-audio-cor-13) 0%, var(--karu-audio-cor-2) 100%);
+  color: var(--karu-audio-cor-14);
+  border-color: transparent;
+  box-shadow: 0 0 8px var(--karu-audio-cor-18);
+  animation: karuAudioPulse 1.8s infinite ease-in-out;
+}
+
+.karu-nota-acao.karu-nota-arquivar:hover {
+  background: var(--karu-audio-cor-19);
+  border-color: var(--karu-audio-cor-20);
+  color: var(--karu-audio-cor-20);
+  transform: scale(1.15);
+  box-shadow: 0 0 8px var(--karu-audio-cor-21);
+}
+
+.karu-audio-privacidade {
+  display: block;
+  color: var(--karu-v1-texto-sutil);
+  font-size: var(--karu-texto-xs);
+}

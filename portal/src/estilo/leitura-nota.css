@@ -1,0 +1,164 @@
+/* Leitura fiel aos seletores .karu-article e .karu-note-footer da v1.
+   Aplicada à nota; o editor e os estados de erro mantêm seus próprios estilos. */
+.karu-leitura:has(> .karu-artigo:is([data-tela="nota"], [data-tela="sobre"])) {
+  padding-left: clamp(5px, 1.25vw, 15px);
+  padding-right: clamp(5px, 1.25vw, 15px);
+}
+/* Reserva à esquerda a largura da barra flutuante de ações (editar, ler, conversar, arquivar),
+   para que ela nunca fique sobre o texto, mesmo com fonte maior. */
+.karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) {
+  /* 0,5rem de margem da barra + 28px da barra (botão 20px, 2×3px de respiro, 2px de borda) + 0,75rem de folga */
+  max-width: 1600px; min-width: 0; overflow-wrap: anywhere; padding-left: calc(1.25rem + 28px);
+}
+.karu-sobre-cabecalho { display: flex; align-items: center; gap: var(--karu-espaco-4); }
+.karu-sobre-mascote { width: 112px; height: 112px; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(16, 27, 56, 0.18)); }
+.karu-nota-cabecalho { margin: 0; padding: 0; border: none; }
+.karu-nota-titulo { margin: 0 0 var(--karu-espaco-4); font-size: var(--karu-nota-titulo); }
+.karu-nota-corpo p,
+.karu-nota-corpo li { line-height: var(--karu-nota-linha-texto); }
+.karu-nota-corpo h2 { margin-top: var(--karu-nota-margem-h2); margin-bottom: 0; font-weight: 700; }
+.karu-nota-corpo h3 { margin-top: var(--karu-nota-margem-h3); margin-bottom: 0; font-weight: 700; }
+.karu-nota-corpo h4,
+.karu-nota-corpo h5,
+.karu-nota-corpo h6 { margin-bottom: 0; }
+.karu-nota-corpo pre {
+  background: var(--karu-nota-cor-codigo-fundo);
+  color: var(--karu-nota-cor-codigo-texto);
+  border-color: var(--karu-cor-borda);
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+.karu-nota-corpo pre code { padding: 0; background: transparent; color: inherit; font: inherit; }
+.karu-nota-corpo .karu-codigo { padding: 0.1rem 0.2rem; font-size: 0.9em; }
+.karu-nota-corpo .karu-citacao {
+  padding: 0 0 0 var(--karu-espaco-4);
+  background: transparent;
+  border-radius: 0;
+}
+.karu-nota-corpo .karu-lista-tarefas { padding-left: var(--karu-espaco-6); }
+.karu-nota-corpo .karu-item-tarefa { margin: var(--karu-moldura-espaco-curto) 0; }
+.karu-nota-corpo .karu-item-tarefa-caixa {
+  width: var(--karu-espaco-4);
+  height: var(--karu-espaco-4);
+  flex-shrink: 0;
+  accent-color: var(--karu-cor-destaque);
+  cursor: pointer;
+}
+.karu-item-tarefa-caixa:disabled { cursor: not-allowed; }
+.karu-nota-corpo .karu-item-tarefa--concluida { text-decoration: line-through; opacity: 0.65; }
+.karu-nota-corpo .karu-item-tarefa > span { min-width: 0; }
+
+/* O renderizador é compartilhado com a conversa. A rolagem e os alinhamentos
+   usam classes também lá, preservando a CSP sem style= nos cabeçalhos/células. */
+.karu-tabela-rolagem {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: var(--karu-espaco-3) 0;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-nota-raio-tabela);
+}
+.karu-tabela-rolagem .karu-tabela {
+  margin: 0;
+  font-size: 0.92rem;
+  overflow-wrap: normal;
+}
+.karu-tabela-rolagem th,
+.karu-tabela-rolagem td { border: none; border-bottom: 1px solid var(--karu-cor-borda); border-right: 1px solid var(--karu-cor-borda); }
+.karu-tabela-rolagem th:last-child,
+.karu-tabela-rolagem td:last-child { border-right: none; }
+.karu-tabela-rolagem tr:last-child td { border-bottom: none; }
+.karu-tabela-rolagem th { background: var(--karu-nota-tabela-cabecalho); font-weight: 700; }
+.karu-tabela-rolagem tbody tr:nth-child(even) { background: var(--karu-nota-tabela-alternada); }
+.karu-tabela .karu-alinhar-left { text-align: left; }
+.karu-tabela .karu-alinhar-center { text-align: center; }
+.karu-tabela .karu-alinhar-right { text-align: right; }
+.karu-nota-rodape {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--karu-espaco-3);
+  margin-top: var(--karu-nota-margem-rodape);
+}
+.karu-nota-assinatura { display: flex; align-items: center; gap: var(--karu-moldura-espaco); }
+.karu-nota-informacoes { max-width: 100%; font-size: var(--karu-texto-xs); }
+.karu-nota-informacoes summary { cursor: pointer; }
+.karu-nota-informacoes .karu-nota-meta { margin: var(--karu-espaco-2) 0; }
+.karu-nota-informacoes .karu-nota-caminho { overflow-wrap: anywhere; }
+.karu-nota-acoes {
+  position: fixed;
+  top: 50%;
+  left: calc(var(--karu-largura-barra-lateral) + var(--karu-espaco-2));
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+  padding: var(--karu-moldura-espaco-miudo);
+  background: var(--karu-nota-fundo-acoes);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-pill);
+  box-shadow: var(--karu-nota-sombra-acoes);
+  backdrop-filter: blur(16px);
+}
+.karu-nota-acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--karu-nota-tamanho-acao);
+  height: var(--karu-nota-tamanho-acao);
+  min-width: var(--karu-nota-tamanho-acao);
+  padding: 0;
+  border: 1px solid var(--karu-nota-botao-borda);
+  border-radius: 50%;
+  background: var(--karu-nota-botao-fundo);
+  color: var(--karu-cor-texto);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+.karu-nota-acao:hover { transform: scale(1.15); background: var(--karu-cor-cartao-hover); }
+.karu-layout--lateral-recolhida .karu-nota-acoes { left: var(--karu-espaco-2); }
+@media (max-width: 768px) {
+  .karu-nota-acoes,
+  .karu-layout--lateral-recolhida .karu-nota-acoes { left: var(--karu-moldura-espaco-curto); }
+  .karu-layout:not(.karu-layout--lateral-recolhida) .karu-nota-acoes { visibility: hidden; }
+  .karu-artigo:is([data-tela="nota"], [data-tela="sobre"]) { padding-bottom: 72px; }
+}
+
+.karu-nota-corpo .karu-item-tarefa--salvando { cursor: progress; }
+.karu-tarefa-salvando { font-size: 0.82rem; color: var(--karu-cor-texto-sutil); text-decoration: none; }
+.karu-nota-corpo .karu-item-tarefa-caixa:indeterminate { cursor: progress; }
+.karu-nota-corpo .karu-imagem-marca { display: block; max-width: 160px; height: auto; margin: var(--karu-espaco-2) 0 var(--karu-espaco-4); }
+
+/* Originais guardados no computador de quem navega (quadro do servidor local) */
+.karu-originais-caminho {
+  margin: 0 0 var(--karu-espaco-2, 0.5rem);
+  color: var(--karu-cor-texto-suave);
+  word-break: break-all;
+}
+
+.karu-originais-corpo {
+  min-height: 12rem;
+}
+
+.karu-originais-quadro {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: 8px;
+  background: var(--karu-cor-superficie);
+}
+
+.karu-originais-aviso {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: 8px;
+  background: var(--karu-cor-cartao);
+}
+
+.karu-originais-dica {
+  color: var(--karu-cor-texto-suave);
+}

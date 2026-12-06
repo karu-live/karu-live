@@ -1,0 +1,85 @@
+/* Painel da v1, com os tokens do workspace. */
+.karu-inbox {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--karu-espaco-6) var(--karu-espaco-6) 60px;
+}
+.karu-inbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--karu-cor-borda);
+}
+.karu-inbox-header-title h2 { margin: 0 0 4px; font-size: 1.7rem; }
+.karu-inbox-subtitle { margin: 0; max-width: 540px; font-size: .88rem; line-height: 1.45; color: var(--karu-cor-texto-suave); }
+.btn-destilar-inbox {
+  border: 0;
+  border-radius: 9999px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, var(--karu-cor-ceu), var(--karu-cor-secundaria));
+  color: var(--karu-v1-branco);
+  box-shadow: var(--karu-sombra-sm);
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-destilar-inbox:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.btn-destilar-inbox:hover:not(:disabled) { filter: brightness(1.1); }
+.karu-inbox-status:empty, .karu-inbox-alteracoes:empty { display: none; }
+.karu-inbox-alteracoes, .karu-propostas-pendentes-lista, .karu-inbox-lista { display: grid; gap: 14px; }
+.karu-inbox-alteracoes:not(:empty), .karu-inbox #karu-propostas-projeto { margin-bottom: 20px; }
+.karu-inbox-card, .karu-inbox-vazio {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: 12px;
+  background: var(--karu-cor-cartao);
+}
+.karu-inbox-card:hover { background: var(--karu-cor-cartao-hover); }
+.karu-inbox-card-header, .karu-inbox-card-meta, .karu-inbox-card-actions, .karu-inbox-recibo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.karu-inbox-card-header, .karu-inbox-recibo { justify-content: space-between; }
+.karu-inbox-card-title { margin: 0; font-size: 1.12rem; overflow-wrap: anywhere; }
+.karu-inbox-card-meta { color: var(--karu-cor-texto-suave); font-size: .78rem; }
+.karu-inbox-card-resumo { margin: 6px 0 12px; overflow-wrap: anywhere; color: var(--karu-cor-texto-suave); white-space: pre-wrap; font-size: .88rem; line-height: 1.5; }
+.karu-inbox-botao { gap: 6px; padding: 5px 12px; font-size: .8rem; }
+.karu-inbox-botao svg { width: 1em; height: 1em; }
+.karu-inbox-editor, .karu-inbox-proposta-editor { display: grid; gap: var(--karu-espaco-2); margin: var(--karu-espaco-3) 0; }
+.karu-inbox-editor[hidden], .karu-inbox-proposta-editor[hidden] { display: none; }
+.karu-inbox-proposta-editor label { display: grid; gap: var(--karu-espaco-1); }
+.karu-inbox-editor-entrada { width: 100%; max-width: 100%; padding: var(--karu-espaco-2); color: var(--karu-cor-texto); background: var(--karu-cor-superficie); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-sm); font: inherit; }
+.karu-inbox-texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.karu-inbox-vazio { padding: 36px 20px; text-align: center; }
+.karu-inbox-vazio h3 { margin-top: 0; }
+.karu-inbox-vazio p { margin-bottom: 0; color: var(--karu-cor-texto-suave); }
+.karu-inbox-recibo { padding: var(--karu-espaco-3); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-sm); }
+@media (max-width: 768px) { .karu-inbox { padding: var(--karu-espaco-4); } }
+.karu-inbox-card-actions .btn-inbox-card-action {
+  padding: 5px 12px;
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: 6px;
+  background: var(--karu-cor-fundo-secundario);
+  color: var(--karu-cor-texto);
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.karu-inbox-card-actions .btn-inbox-card-action:disabled { opacity: .5; cursor: not-allowed; }
+.karu-inbox-card-actions .btn-inbox-card-action:hover:not(:disabled) { border-color: var(--karu-cor-ceu); }
+.karu-inbox-analise { padding: 48px 20px; text-align: center; }
+.karu-inbox-analise > span { font-size: 2.2rem; }
+.karu-inbox-analise p { margin: 6px 0; }
+.karu-inbox-analise p:last-child { margin: 0 auto; max-width: 500px; color: var(--karu-cor-texto-suave); font-size: .85rem; }
+.karu-inbox .karu-proposta-cabecalho { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.karu-inbox .karu-proposta-status { font-size: .78rem; color: var(--karu-cor-texto-suave); }

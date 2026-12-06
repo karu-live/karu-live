@@ -1,0 +1,25 @@
+# Modelo de unidade systemd de usuário para o Portal e API de Karu.
+# Ajuste os caminhos depois de copiar a unidade a partir da pasta de instalação.
+#   mkdir -p ~/.config/systemd/user
+#   cp docs/exemplos/systemd/karu.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now karu.service
+#   systemctl --user status karu.service
+
+[Unit]
+Description=Karu — Portal e API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/karu
+ExecStart=%h/karu/.venv/bin/karu servir \
+  --cofre %h/meu-cofre \
+  --estado %h/.local/state/karu \
+  --portal %h/karu/portal/dist
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

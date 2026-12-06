@@ -1,0 +1,9 @@
+/* Notificação inferior de karu-workspace.css da v1; cores isoladas nos tokens. */
+.karu-toast-container { position: fixed; bottom: 80px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 10000; pointer-events: none; max-width: calc(100vw - 48px); }
+.karu-aviso-acao.karu-toast { position: static; left: auto; bottom: auto; max-width: 100%; padding: 10px 18px; background: var(--karu-cor-barra-lateral); color: var(--karu-cor-texto); border: 1px solid var(--karu-cor-borda); border-radius: 8px; font-size: 0.9rem; font-weight: 500; box-shadow: var(--karu-toast-sombra); opacity: 0; transform: translateY(10px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: auto; }
+.karu-aviso-acao.karu-toast.show { opacity: 1; transform: translateY(0); }
+.karu-aviso-acao.karu-toast-success { border-left: 4px solid var(--karu-toast-sucesso); }
+.karu-aviso-acao.karu-toast-error { border-left: 4px solid var(--karu-toast-erro); }
+.karu-aviso-acao.karu-toast-info { border-left: 4px solid var(--karu-cor-destaque); }
+.karu-toast .karu-aviso-acao-texto { font-size: inherit; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .karu-aviso-acao.karu-toast { transition: none; } }
