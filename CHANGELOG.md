@@ -73,7 +73,7 @@ Primeira versão pública de Karu (Linux).
   o aviso diz que está desligado. Modelo de serviço em `docs/exemplos/systemd/karu-armazenamento.service`.
   Não testado: Safari e Firefox, e as regras de acesso à rede local do Chrome com o Portal em
   endereço privado ou público.
-- ADRs recomeçados do zero (`docs/adr/001` a `012`), para leitor externo; `AGENTS.md` enxuto;
+- ADRs recomeçados do zero (`docs/adr/001` a `013`), para leitor externo; `AGENTS.md` enxuto;
   `CODE_OF_CONDUCT.md`.
 - `CONTRIBUTING.md` e modelos de PR e de issue em `.github/`.
 - Guarda de material interno em `scripts/verificar.sh` (`scripts/guarda_material_interno.sh`):
