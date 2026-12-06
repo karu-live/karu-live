@@ -7,38 +7,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
-### Alterado
-
-- A análise da destilação enviava o índice inteiro do cofre e falhava em cofres de algumas centenas
-  de notas ("Divida o lote"); agora envia só projetos e áreas como destinos.
-- O público-alvo passa a ser de casais, famílias e grupos de **até 5 pessoas** (era "2 a 15").
-- O relatório da Jardinagem passa a ser uma nota comum em `<ambiente>/notas/relatorio-jardinagem.md`
-  (antes ia para `_sistema/`), e o curador da Caixa de Entrada deixa de ler `_sistema/index.md`.
-- O material interno de coordenação saiu do repositório (relatórios de pacote, escopo interno,
-  sondas de auditoria e o script de exportação).
-
-### Adicionado
-
-- `karu armazenamento PASTA`: servidor local, só de leitura, para os originais guardados fora do
-  cofre. O Portal troca links `armazenamento:<caminho>` por `http://127.0.0.1:8787/<caminho>`.
-  Pastas viram uma lista navegável; links simbólicos só valem se o destino fica dentro da pasta.
-  Não testado: arquivos muito grandes (sem Range) e uso fora do Linux.
-- Links de original abrem dentro da área de leitura do Portal (`#/originais/...`), com a lista de
-  pastas no estilo do Karu, exibida num quadro servido pelo computador de quem navega. A opção
-  `--portal` diz qual Portal pode exibir o quadro; sem ela, nenhum. Sem o servidor local, o Portal
-  avisa que o arquivo está no computador do usuário. A CSP do Portal passou a liberar
-  `connect-src` e `frame-src` só para `127.0.0.1:8787` e `localhost:8787` (ADR 013).
-  O Portal lembra, só no navegador, que já falou com o servidor local: se depois ele não responde,
-  o aviso diz que está desligado. Modelo de serviço em `docs/exemplos/systemd/karu-armazenamento.service`.
-  Não testado: Safari e Firefox, e as regras de acesso à rede local do Chrome com o Portal em
-  endereço privado ou público.
-- ADRs recomeçados do zero (`docs/adr/001` a `012`), para leitor externo; `AGENTS.md` enxuto;
-  `CODE_OF_CONDUCT.md`.
-- `CONTRIBUTING.md` e modelos de PR e de issue em `.github/`.
-- Guarda de material interno em `scripts/verificar.sh` (`scripts/guarda_material_interno.sh`):
-  barra pasta `interno/`, relatórios internos e caminhos de máquina nos arquivos versionados.
-
-## [0.1.0] — 2026-11-28
+## [0.1.0] — 2026-12-06
 
 Primeira versão pública de Karu (Linux).
 
@@ -46,6 +15,13 @@ Primeira versão pública de Karu (Linux).
 
 - **A Fazer:** as abas Projetos e Áreas mostram todos os itens ativos, inclusive sem tarefas
   abertas, e incluem as pendências de qualquer data.
+- A análise da destilação enviava o índice inteiro do cofre e falhava em cofres de algumas centenas
+  de notas ("Divida o lote"); agora envia só projetos e áreas como destinos.
+- O público-alvo passa a ser de casais, famílias e grupos de **até 5 pessoas** (era "2 a 15").
+- O relatório da Jardinagem passa a ser uma nota comum em `<ambiente>/notas/relatorio-jardinagem.md`
+  (antes ia para `_sistema/`), e o curador da Caixa de Entrada deixa de ler `_sistema/index.md`.
+- O material interno de coordenação saiu do repositório (relatórios de pacote, escopo interno,
+  sondas de auditoria e o script de exportação).
 
 ### Adicionado
 
@@ -82,8 +58,26 @@ Primeira versão pública de Karu (Linux).
 - **Diagnóstico (`karu doctor`):** checagem somente leitura de permissões, cofre, estado, busca,
   Portal, IA, Telegram e registro de backup.
 - **Distribuição em Linux:** `scripts/instalar.sh`, `scripts/atualizar.sh`,
-  `scripts/exportar_publico.sh`, modelos `systemd` de usuário, 3 cofres de personas fictícias e
+  modelos `systemd` de usuário, 3 cofres de personas fictícias e
   importador externo de documentos (`scripts/importar_documentos.py`).
+- `karu armazenamento PASTA`: servidor local, só de leitura, para os originais guardados fora do
+  cofre. O Portal troca links `armazenamento:<caminho>` por `http://127.0.0.1:8787/<caminho>`.
+  Pastas viram uma lista navegável; links simbólicos só valem se o destino fica dentro da pasta.
+  Não testado: arquivos muito grandes (sem Range) e uso fora do Linux.
+- Links de original abrem dentro da área de leitura do Portal (`#/originais/...`), com a lista de
+  pastas no estilo do Karu, exibida num quadro servido pelo computador de quem navega. A opção
+  `--portal` diz qual Portal pode exibir o quadro; sem ela, nenhum. Sem o servidor local, o Portal
+  avisa que o arquivo está no computador do usuário. A CSP do Portal passou a liberar
+  `connect-src` e `frame-src` só para `127.0.0.1:8787` e `localhost:8787` (ADR 013).
+  O Portal lembra, só no navegador, que já falou com o servidor local: se depois ele não responde,
+  o aviso diz que está desligado. Modelo de serviço em `docs/exemplos/systemd/karu-armazenamento.service`.
+  Não testado: Safari e Firefox, e as regras de acesso à rede local do Chrome com o Portal em
+  endereço privado ou público.
+- ADRs recomeçados do zero (`docs/adr/001` a `012`), para leitor externo; `AGENTS.md` enxuto;
+  `CODE_OF_CONDUCT.md`.
+- `CONTRIBUTING.md` e modelos de PR e de issue em `.github/`.
+- Guarda de material interno em `scripts/verificar.sh` (`scripts/guarda_material_interno.sh`):
+  barra pasta `interno/`, relatórios internos e caminhos de máquina nos arquivos versionados.
 
 ### Testado em máquina real
 
