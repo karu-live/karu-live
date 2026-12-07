@@ -34,6 +34,7 @@ from karu.fala_tarefas import extrair_horario, separar_tarefas_da_fala
 from karu.grafo import Grafo
 from karu.marcar import marcar_linha
 from karu.membros import (
+    ARQUIVO_COMPRAS,
     DIRETORIO_CONFIG,
     ErroMembros,
     Pessoa,
@@ -43,6 +44,7 @@ from karu.membros import (
     citar_metadata,
     exigir_ambiente_editavel,
     nome_arquivo_tarefas,
+    texto_de_compra,
 )
 from karu.membros import (
     AmbienteNegado as AmbienteNegado,
@@ -58,7 +60,7 @@ from karu.nucleo.cofre import (
     hash_bytes,
     preparar_texto_afazer,
 )
-from karu.tarefas import _ITENS_DA_CASA, ARQUIVO_DOMESTICO, secao_domestica
+from karu.tarefas import _ITENS_DE_COMPRA
 from karu.telegram.datas import aplicar_datas
 
 PastaNova = Literal["notas", "projetos", "areas", "fontes", "diario"]
@@ -81,6 +83,7 @@ def agora() -> datetime:
 BACKLOG = frozenset({"backlog", "ideia", "ideias", "incubacao", "estudo", "estudos"})
 _ISO = re.compile(r"📅 (\d{4}-\d{2}-\d{2})")
 _PALAVRAS = re.compile(r"[a-z0-9]{3,}")
+_TAGS_DE_COMPRA = frozenset({"mercado", "compras"})
 _VERBOS_COMPRA = frozenset({"comprar", "compra", "compras", "mercado", "supermercado", "feira"})
 _VERBOS_ITEM = frozenset({"comprar", "mercado", "falta", "acabou", "trazer", "pegar"})
 
@@ -109,7 +112,9 @@ def _e_compra(final: str) -> bool:
     palavras = set(_PALAVRAS.findall(normal))
     if palavras & _VERBOS_COMPRA:
         return True
-    tem_item = any(item in palavras or (" " in item and item in normal) for item in _ITENS_DA_CASA)
+    tem_item = any(
+        item in palavras or (" " in item and item in normal) for item in _ITENS_DE_COMPRA
+    )
     return tem_item and (bool(palavras & _VERBOS_ITEM) or len(palavras) <= 4)
 
 
@@ -442,10 +447,16 @@ class Escritor:
         caminho: str | None = None
         secao: str | None = None
         base = destino
-        if tags & RESERVADOS or (not solta and not tags & BACKLOG and _e_compra(final)):
-            base = self._ambiente_compartilhado()
-            caminho = f"{base}/{ARQUIVO_DOMESTICO}"
-            secao = secao_domestica(final)
+        compra = bool(tags & _TAGS_DE_COMPRA) or (
+            not solta and not tags & BACKLOG and _e_compra(final)
+        )
+        if compra:
+            base = self.ambiente_compartilhado()
+            caminho = f"{base}/{ARQUIVO_COMPRAS}"
+            final = texto_de_compra(final, pessoa.nome, canal)
+        elif tags & RESERVADOS:
+            base = self.ambiente_compartilhado()  # tarefa de todos: tarefas comuns
+            caminho = f"{base}/{nome_arquivo_tarefas(base)}"
         elif tags & BACKLOG and not solta:
             caminho = f"{destino}/backlog.md"
             secao = _secao_backlog(final)
@@ -463,13 +474,13 @@ class Escritor:
             base,
             final,
             compras=None if caminho.endswith(f"/{nome_arquivo_tarefas(base)}") else caminho,
-            secao_domestica=secao,
+            secao=secao,
             autoria=autoria_pessoa(pessoa.id),
             canal=canal,
         )
         return TarefaGravada(caminho, hash_bytes(nucleo.conteudo_atual(caminho)), recibo, final)
 
-    def _ambiente_compartilhado(self) -> str:
+    def ambiente_compartilhado(self) -> str:
         compartilhado = next(
             (nome for nome, estado in self._ambientes().items() if estado == "compartilhado"),
             None,
@@ -625,18 +636,12 @@ class Escritor:
         partes = self.validar_caminho(caminho)
         ambiente = partes[0]
         avulso = len(partes) == 2 and partes[1] == nome_arquivo_tarefas(ambiente)
-        compra = len(partes) == 2 and partes[1] == "Lista de compras.md"
-        domestica = (
+        compra = (
             len(partes) == 2
-            and partes[1] == ARQUIVO_DOMESTICO
+            and partes[1] == ARQUIVO_COMPRAS
             and self._ambientes().get(ambiente) == "compartilhado"
         )
-        if not (
-            avulso
-            or compra
-            or domestica
-            or (len(partes) > 2 and partes[1] in ("projetos", "areas"))
-        ):
+        if not (avulso or compra or (len(partes) > 2 and partes[1] in ("projetos", "areas"))):
             raise ErroCaminho("Esse arquivo não tem tarefas do painel.")
         dia = data_ref if data_ref is not None else hoje()
 

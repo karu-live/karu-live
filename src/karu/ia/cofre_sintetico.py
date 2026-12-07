@@ -12,7 +12,7 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-from karu.membros import Pessoa, criar_configuracao, nome_arquivo_tarefas
+from karu.membros import ARQUIVO_COMPRAS, Pessoa, criar_configuracao, nome_arquivo_tarefas
 
 SEMENTE_PADRAO = 20261119
 NOTAS_PADRAO = 5000
@@ -91,9 +91,11 @@ def _nucleo(cofre: Path) -> int:
         + "\n# Tarefas comuns\n\n## Próximas ações\n\n"
         "- [ ] Trocar a lâmpada da sala 📅 2026-11-20\n"
     )
-    notas["compartilhado/Lista de compras.md"] = (
+    notas[f"compartilhado/{ARQUIVO_COMPRAS}"] = (
         f("tarefas_avulsas", "compartilhado", "compartilhado")
-        + "\n# Lista de compras\n\n## Compras\n\n- [ ] Café\n- [ ] Leite\n- [ ] Farinha integral\n"
+        + "\n# Compras\n\n## Compras\n\n- [ ] Café (pedido por Usuário 1, via Portal)\n"
+        "- [ ] Leite (pedido por Usuário 2, via Telegram)\n"
+        "- [ ] Farinha integral (pedido por Usuário 1, via Portal)\n"
     )
     notas["usuario1/projetos/Horta vertical.md"] = (
         '---\ntipo: projeto\nambiente: usuario1\nautor: usuario1\ncriado: "2026-10-20T09:00"\n'

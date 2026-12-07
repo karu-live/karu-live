@@ -180,18 +180,18 @@ def test_compras_do_compartilhado_ficam_separadas_das_avulsas(tmp_path: Path) ->
     cofre = cofre_novo(tmp_path)
     escrever(
         cofre,
-        "compartilhado/Lista de compras.md",
-        "# Lista de compras\n- [ ] Aveia\n- [ ] Café 📅 2026-11-18\n- [x] Leite\n",
+        "compartilhado/compras.md",
+        "# Compras\n- [ ] Aveia\n- [ ] Café 📅 2026-11-18\n- [x] Leite\n",
     )
     escrever(cofre, "usuario1/tarefas.md", "- [ ] Revisar orçamento\n")
-    escrever(cofre, "usuario1/Lista de compras.md", "- [ ] Laranjas\n")
+    escrever(cofre, "usuario1/compras.md", "- [ ] Laranjas\n")  # fora do compartilhado: ignorado
     resultado = painel(coletar(cofre), HOJE)
-    assert [t.texto for t in resultado.compras] == ["Aveia", "Laranjas", "Café"]
+    assert [t.texto for t in resultado.compras] == ["Aveia", "Café"]
     assert all(t.origem == "compra" for t in resultado.compras)
     assert [t.texto for t in resultado.avulsas] == ["Revisar orçamento"]
     assert all(t.texto != "Café" for t in resultado.hoje)
-    assert resultado.contagens["compras"] == 3
-    assert [t.texto for t in painel(coletar(cofre, "usuario1"), HOJE).compras] == ["Laranjas"]
+    assert resultado.contagens["compras"] == 2
+    assert [t.texto for t in painel(coletar(cofre, "usuario1"), HOJE).compras] == []
     assert [t.texto for t in painel(coletar(cofre, "compartilhado"), HOJE).compras] == [
         "Aveia",
         "Café",
@@ -209,16 +209,16 @@ def test_cronograma_cobre_amanha_ate_mais_catorze_dias_e_respeita_ambiente(tmp_p
     )
     escrever(cofre, "usuario1/projetos/plano.md", "- [ ] Projeto 📅 2026-11-19\n")
     escrever(cofre, "usuario1/areas/casa.md", "- [ ] Área 📅 2026-11-20\n")
-    escrever(cofre, "usuario2/Lista de compras.md", "- [ ] Compra 📅 2026-11-19\n")
+    escrever(cofre, "compartilhado/compras.md", "- [ ] Compra 📅 2026-11-19\n")
     resultado = painel(coletar(cofre), HOJE)
     assert list(resultado.cronograma) == ["2026-11-19", "2026-11-20", "2026-12-02"]
-    assert [t.texto for t in resultado.cronograma["2026-11-19"]] == ["Projeto", "Amanhã", "Compra"]
-    assert [t.origem for t in resultado.cronograma["2026-11-19"]] == ["projeto", "avulsa", "compra"]
+    assert [t.texto for t in resultado.cronograma["2026-11-19"]] == ["Compra", "Projeto", "Amanhã"]
+    assert [t.origem for t in resultado.cronograma["2026-11-19"]] == ["compra", "projeto", "avulsa"]
     assert [t.texto for t in resultado.cronograma["2026-11-20"]] == ["Área"]
     assert [t.texto for t in resultado.cronograma["2026-12-02"]] == ["Limite"]
     filtrado = painel(coletar(cofre, "usuario1"), HOJE)
     assert [t.texto for t in filtrado.cronograma["2026-11-19"]] == ["Projeto", "Amanhã"]
-    compras = painel(coletar(cofre, "usuario2"), HOJE)
+    compras = painel(coletar(cofre, "compartilhado"), HOJE)
     assert [t.texto for t in compras.cronograma["2026-11-19"]] == ["Compra"]
 
 

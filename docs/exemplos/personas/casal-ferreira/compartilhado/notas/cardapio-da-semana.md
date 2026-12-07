@@ -16,4 +16,4 @@ Quero fazer sopa de abóbora na segunda e reaproveitar a abóbora assada num san
 
 Cruze o cardápio com o dia de montagem da bancada. A lista de compras guarda as quantidades, e a rotina da casa ajuda a decidir o que fazer antes.
 
-[[compartilhado/areas/rotina-da-casa|Rotina da casa]] · [[compartilhado/Lista de compras|Lista de compras]] · [[compartilhado/notas/porcoes-para-a-semana-sem-bancada|Porções para a semana sem bancada]]
+[[compartilhado/areas/rotina-da-casa|Rotina da casa]] · [[compartilhado/compras|Compras]] · [[compartilhado/notas/porcoes-para-a-semana-sem-bancada|Porções para a semana sem bancada]]

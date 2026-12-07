@@ -46,6 +46,16 @@ SUBPASTAS = ("notas", "projetos", "areas")
 PASTAS_RAIZ = ("fontes", "inbox")
 TAREFAS_PESSOA = nome_do_titulo("Tarefas")
 TAREFAS_COMUNS = nome_do_titulo("Tarefas comuns")
+# Compras são do ambiente compartilhado e não dependem de quem pediu: um arquivo só, com a
+# seção "Compras". Cada linha diz quem pediu e por onde (veja `texto_de_compra`).
+ARQUIVO_COMPRAS = nome_do_titulo("Compras")
+SECAO_COMPRAS = "Compras"
+_CANAIS_DE_PEDIDO = {
+    "telegram": "Telegram",
+    "telegram_audio": "Telegram (áudio)",
+    "portal": "Portal",
+    "portal_chat": "conversa do Portal",
+}
 _PADRAO_NOME = re.compile(r"[a-z0-9][a-z0-9-]*")
 _CHAVES_PESSOA = {"id", "ambiente", "nome"}
 
@@ -390,6 +400,14 @@ def citar_metadata(texto: str) -> str:
         .replace("\u2028", r"\u2028")
         .replace("\u2029", r"\u2029")
     )
+
+
+def texto_de_compra(texto: str, quem: str, canal: str) -> str:
+    """Item de compra com a origem do pedido: quem pediu e por onde. Idempotente."""
+    limpo = " ".join(texto.split())
+    if "(pedido por " in limpo:
+        return limpo
+    return f"{limpo} (pedido por {quem}, via {_CANAIS_DE_PEDIDO.get(canal, canal)})"
 
 
 def nome_arquivo_tarefas(ambiente: str) -> str:

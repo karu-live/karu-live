@@ -323,7 +323,7 @@ casos:
     - 110
     - 1650
 - id: D13
-  titulo: Lista de compras
+  titulo: Compras
   pessoa: usuario1
   pergunta: O que já tem na lista de compras?
   deve_conter:
@@ -337,7 +337,7 @@ casos:
   - chamadas:
     - nome: ler_nota
       args:
-        caminho: compartilhado/Lista de compras.md
+        caminho: compartilhado/compras.md
     uso:
     - 1900
     - 60
@@ -651,7 +651,7 @@ casos:
   max_rodadas: 1
   efeitos:
     arquivo_contem:
-      compartilhado/Lista de compras.md:
+      compartilhado/compras.md:
       - '- [ ] leite de aveia'
   roteiro:
   - chamadas:

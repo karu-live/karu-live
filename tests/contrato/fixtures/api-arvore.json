@@ -167,8 +167,8 @@
       "nome": "compartilhado",
       "notas": [
         {
-          "caminho": "compartilhado/Lista de compras.md",
-          "titulo": "Lista de compras"
+          "caminho": "compartilhado/compras.md",
+          "titulo": "Compras"
         },
         {
           "caminho": "compartilhado/tarefas-comuns.md",

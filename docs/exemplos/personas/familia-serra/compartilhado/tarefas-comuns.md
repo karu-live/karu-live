@@ -18,7 +18,7 @@ Combinados da família para a semana.
 
 ## 📋 Afazeres Rápidos
 
-- [ ] Revisar [[lista-de-compras|Lista de compras]] antes do supermercado 📅 2026-11-22
+- [ ] Revisar [[compras|Compras]] antes do supermercado 📅 2026-11-22
 - [ ] Confirmar carona da escola em [[rotina-escolar|Rotina escolar]] 📅 2026-11-24
 - [ ] Definir roteiro inicial de [[ferias-julho|Férias de julho]] 📅 2026-12-05
 - [x] Renovar carteira de vacinação de Lucas

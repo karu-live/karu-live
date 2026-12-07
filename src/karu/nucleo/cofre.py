@@ -21,14 +21,16 @@ from typing import Any
 
 from karu.apelidos import ERRO_PROJETO, RESERVADOS, chave
 from karu.arquivamento import marcar_arquivamento
-from karu.membros import citar_metadata as _citar_metadata
 from karu.membros import (
+    ARQUIVO_COMPRAS,
+    SECAO_COMPRAS,
     exigir_ambiente_editavel,
     ler_dono,
     ler_pessoas,
     nome_arquivo_tarefas,
     texto_tarefas,
 )
+from karu.membros import citar_metadata as _citar_metadata
 from karu.nucleo.acoes import inserir_acao
 from karu.nucleo.arquivos import (
     PublicacaoIncompleta,
@@ -672,7 +674,7 @@ class Cofre:
         ambiente, _, restante = caminho.partition("/")
         arquivos_raiz = {nome_arquivo_tarefas(ambiente)}
         if ambiente == "compartilhado":
-            arquivos_raiz.add("Lista de compras.md")
+            arquivos_raiz.add(ARQUIVO_COMPRAS)
         if restante not in arquivos_raiz and not restante.startswith(
             ("notas/", "projetos/", "areas/")
         ):
@@ -1180,7 +1182,7 @@ class Cofre:
         texto: str,
         *,
         compras: str | None = None,
-        secao_domestica: str | None = None,
+        secao: str | None = None,
         pediu_por: str | None = None,
         autoria: Autoria | None = None,
         canal: str | None = None,
@@ -1196,9 +1198,7 @@ class Cofre:
             raise AfazerInvalido("Afazer simples inválido")
         texto = preparar_texto_afazer(texto)
         rel = compras if compras is not None else f"{ambiente}/{nome_arquivo_tarefas(ambiente)}"
-        secao = secao_domestica or (
-            "🛒 Compras & Mercado" if compras is not None else "📋 Afazeres Rápidos"
-        )
+        secao = secao or (SECAO_COMPRAS if compras is not None else "📋 Afazeres Rápidos")
         linha = ("- [ ] " + " ".join(texto.split())).encode()
         with self._travas():
             antes = self._ler_nota(rel)
@@ -1207,14 +1207,8 @@ class Cofre:
             elif compras is None:
                 base = texto_tarefas(ambiente, origem="afazer")  # formato do `karu init`
             else:
-                base = self._nota("", ambiente=ambiente, origem="afazer")
-            if (
-                compras is not None
-                and secao_domestica is None
-                and not _tem_secao(base, secao)
-                and _tem_secao(base, "Compras")
-            ):
-                secao = "Compras"  # a lista já tem a sua seção (como no cofre de exemplo)
+                titulo = "\n# Compras\n\n" if compras.endswith(f"/{ARQUIVO_COMPRAS}") else ""
+                base = self._nota(titulo, ambiente=ambiente, origem="afazer")
             cab = ("## " + secao).encode()
             if not _tem_secao(base, secao):
                 sep = b"\r\n" if b"\r\n" in base else b"\n"

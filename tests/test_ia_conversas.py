@@ -184,7 +184,7 @@ def test_codigos_portal_escrevem_sem_ia_e_desfazem_pelo_historico(
     rota = f"{BASE_URL}/{conversa}"
     alvo = cofre / "usuario1/notas/Fermentação natural.md"
     original = alvo.read_bytes()
-    compras = nota(cofre, "compartilhado/Lista de compras.md", "# Lista de compras\n")
+    compras = nota(cofre, "compartilhado/compras.md", "# Compras\n")
     tarefas = cofre / "usuario1/tarefas.md"
 
     mensagens = []
@@ -259,7 +259,7 @@ def test_comando_invalido_nao_vira_conversa_e_limite_precede_escrita(
     app, _ = abrir(cofre, tmp_path, falso)
     cliente = entrar(app, cofre, "usuario1")
     conversa = nova(cliente)
-    for entrada in ("#", "$ compra sem lista", "@nota-ausente texto"):
+    for entrada in ("#", "$", "@nota-ausente texto"):
         [(evento, _)] = eventos(falar(cliente, conversa, entrada))
         assert evento == "comando_invalido"
     assert cliente.get(f"{BASE_URL}/{conversa}").json()["mensagens"] == []

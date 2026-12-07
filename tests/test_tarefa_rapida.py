@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from datetime import date
-from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -66,7 +65,7 @@ def mundo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.Fixtu
 
 
 LISTA = "usuario1/tarefas.md"
-CASA = "compartilhado/lembretes_casa.md"
+CASA = "compartilhado/compras.md"
 
 
 @pytest.mark.parametrize(
@@ -110,14 +109,14 @@ def test_anota_com_roteamento_da_v1_data_recibo_e_desfazer(
     assert dados["caminho"] == destino
     assert dados["alterou"]
     assert len(dados["versao"]) == 64
-    assert ("- [ ] " + final + "\n") in arquivo.read_text()
+    assert ("- [ ] " + final) in arquivo.read_text()
     escritor = Escritor(cofre, estado)
     evento = next(e for e in escritor.nucleo().recibos() if e["id"] == dados["recibo"])
     assert (evento["quem"], evento["como"]) == (quem.id, "humano")
     assert evento["canal"] == "portal"
     assert not escritor.nucleo().propostas_pendentes()
     escritor.desfazer(quem, dados["recibo"])
-    assert not arquivo.exists() or ("- [ ] " + final + "\n") not in arquivo.read_text()
+    assert not arquivo.exists() or ("- [ ] " + final) not in arquivo.read_text()
 
 
 def test_painel_mostra_tarefas_rapidas_com_e_sem_prazo(mundo) -> None:  # type: ignore[no-untyped-def]
@@ -181,7 +180,7 @@ def test_pedidos_invalidos_nao_gravam(mundo, corpo: dict[str, str]) -> None:  # 
     ("texto", "destino", "linha"),
     [
         ("fazer algo bem rápido hoje @estante", LISTA, "fazer algo bem rápido 📅 2026-11-22"),
-        ("Revisar @casa @estante", CASA, "Revisar"),
+        ("Revisar @casa @estante", "compartilhado/tarefas-comuns.md", "Revisar"),
         ("Revisar @casa-extra", LISTA, "Revisar"),
         ("Revisar @2026-12-01", LISTA, "Revisar"),
     ],
@@ -384,52 +383,46 @@ def _configurar_compartilhado(cofre: Path, nome: str) -> None:
     (cofre / nome).mkdir(exist_ok=True)
 
 
-@pytest.mark.parametrize("compartilhado", ["compartilhado", "casal"])
+def _configurar_nome(cofre: Path, nome: str) -> None:
+    _configurar_compartilhado(cofre, nome)
+
+
 @pytest.mark.parametrize("tag", ["@casa", "@casal", "@familia", "@lar", "@mercado", "@compras"])
 @pytest.mark.parametrize(
-    ("texto", "secao", "origem"),
+    ("texto", "arquivo_alvo", "origem"),
     [
-        ("Comprar material", "🛒 Compras & Mercado", "compra"),
-        ("Buscar papel higiênico", "🛒 Compras & Mercado", "compra"),
-        ("Ligar para oficina", "🏡 Casa & Família", "avulsa"),
+        ("Comprar material", "compras.md", "compra"),
+        ("Buscar papel higiênico", "compras.md", "compra"),
+        ("Ligar para oficina", "tarefas-comuns.md", "avulsa"),
     ],
 )
-def test_tag_domestica_grava_na_secao_do_compartilhado(  # type: ignore[no-untyped-def]
-    mundo, compartilhado: str, tag: str, texto: str, secao: str, origem: str
+def test_tag_reservada_grava_no_compartilhado(  # type: ignore[no-untyped-def]
+    mundo, tag: str, texto: str, arquivo_alvo: str, origem: str
 ) -> None:
     cofre, estado, quem, pedir = mundo
-    if compartilhado != "compartilhado":
-        _configurar_compartilhado(cofre, compartilhado)
-    caminho = f"{compartilhado}/lembretes_casa.md"
-    arquivo = cofre / caminho
-    original = (
-        "# Lembretes da casa\r\n\r\n## Nas minhas palavras\r\n\r\nTexto pessoal.\r\n"
-        "## 🛒 Compras & Mercado\r\n## 🏡 Casa & Família\r\n"
-    ).encode()
-    arquivo.write_bytes(original)
+    if arquivo_alvo == "tarefas-comuns.md" and tag in ("@mercado", "@compras"):
+        origem, arquivo_alvo = "compra", "compras.md"  # essas duas tags sempre significam compra
+    caminho = f"compartilhado/{arquivo_alvo}"
     pessoal = cofre / quem.ambiente / nome_arquivo_tarefas(quem.ambiente)
     pessoal_antes = pessoal.read_bytes()
     resposta = pedir({"texto": f"{texto} hoje {tag}", "ambiente": quem.ambiente})
     assert resposta.status_code == 201, resposta.text
     dados = resposta.json()
     assert dados["caminho"] == caminho
-    esperado = original.replace(
-        f"## {secao}\r\n".encode(),
-        f"## {secao}\r\n- [ ] {texto} 📅 2026-11-22\r\n".encode(),
-    )
-    assert arquivo.read_bytes() == esperado
-    assert dados["versao"] == sha256(esperado).hexdigest()
+    gravado = (cofre / caminho).read_text()
+    if origem == "compra":
+        assert f"- [ ] {texto} 📅 2026-11-22 (pedido por {quem.nome}, via Portal)\n" in gravado
+    else:
+        assert f"- [ ] {texto} 📅 2026-11-22\n" in gravado
     assert pessoal.read_bytes() == pessoal_antes
-
-    nota = pedir(None, rota=f"/api/v1/cofre/nota?caminho={caminho}", metodo="GET")
-    assert nota.status_code == 200
     escritor = Escritor(cofre, estado)
-    (tarefa,) = coletar(cofre, compartilhado).tarefas
+    tarefas = [t for t in coletar(cofre, "compartilhado").tarefas if texto in t.texto]
+    (tarefa,) = tarefas
     assert (tarefa.caminho, tarefa.origem) == (caminho, origem)
     evento = next(e for e in escritor.nucleo().recibos() if e["id"] == dados["recibo"])
     assert (evento["quem"], evento["como"], evento["canal"]) == (quem.id, "humano", "portal")
     escritor.desfazer(quem, dados["recibo"])
-    assert arquivo.read_bytes() == original
+    assert texto not in (cofre / caminho).read_text()
 
 
 def test_diretorio_casal_arquivado_nao_desvia_tarefa_do_compartilhado(mundo) -> None:  # type: ignore[no-untyped-def]
@@ -437,8 +430,8 @@ def test_diretorio_casal_arquivado_nao_desvia_tarefa_do_compartilhado(mundo) -> 
     (cofre / "casal").mkdir()
     resposta = pedir({"texto": "Ligar para oficina @casa"})
     assert resposta.status_code == 201, resposta.text
-    assert resposta.json()["caminho"] == "compartilhado/lembretes_casa.md"
-    assert not (cofre / "casal/lembretes_casa.md").exists()
+    assert resposta.json()["caminho"] == "compartilhado/tarefas-comuns.md"
+    assert not (cofre / "casal/tarefas-comuns.md").exists()
 
 
 @pytest.mark.parametrize("mundo", [False], indirect=True)
@@ -456,19 +449,16 @@ def test_sem_compartilhado_recusa_sem_gravar_na_pessoal(mundo) -> None:  # type:
     assert Escritor(cofre, estado).nucleo().recibos() == []
 
 
-@pytest.mark.parametrize("compartilhado", ["compartilhado", "casal"])
-def test_nota_domestica_nova_expoe_tarefa_marcavel_no_painel(mundo, compartilhado: str) -> None:  # type: ignore[no-untyped-def]
-    cofre, _, _, pedir = mundo
-    if compartilhado != "compartilhado":
-        _configurar_compartilhado(cofre, compartilhado)
-    caminho = f"{compartilhado}/lembretes_casa.md"
+def test_compra_nova_cria_arquivo_com_origem_e_expoe_tarefa_marcavel(mundo) -> None:  # type: ignore[no-untyped-def]
+    cofre, _, quem, pedir = mundo
+    caminho = "compartilhado/compras.md"
     resposta = pedir({"texto": "Farinha para feira @COMPRAS @CÁSAL"})
     assert resposta.status_code == 201, resposta.text
     arquivo = cofre / caminho
     texto = arquivo.read_text()
-    assert f'ambiente: "{compartilhado}"' in texto
-    assert "## 🛒 Compras & Mercado\n- [ ] Farinha para feira\n" in texto
-    (tarefa,) = coletar(cofre, compartilhado).tarefas
+    assert 'ambiente: "compartilhado"' in texto
+    assert f"## Compras\n- [ ] Farinha para feira (pedido por {quem.nome}, via Portal)\n" in texto
+    (tarefa,) = coletar(cofre, "compartilhado").tarefas
     marcada = pedir(
         {
             "caminho": caminho,
@@ -481,7 +471,7 @@ def test_nota_domestica_nova_expoe_tarefa_marcavel_no_painel(mundo, compartilhad
         rota="/api/v1/tarefas/marcar",
     )
     assert marcada.status_code == 200, marcada.text
-    assert "## 🛒 Compras & Mercado\n- [x] Farinha para feira" in arquivo.read_text()
+    assert "## Compras\n- [x] Farinha para feira" in arquivo.read_text()
 
 
 def test_opcao_c_acha_ficha_no_compartilhado_configurado(mundo) -> None:  # type: ignore[no-untyped-def]

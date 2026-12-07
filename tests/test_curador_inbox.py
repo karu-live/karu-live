@@ -80,7 +80,7 @@ def _cofre(tmp_path: Path) -> tuple[Path, Pessoa]:
     cofre = tmp_path / "cofre"
     pessoa = Pessoa("usuario1", "usuario1", "Usuário 1")
     criar_configuracao(cofre, [pessoa, Pessoa("usuario2", "usuario2", "Usuário 2")])
-    (cofre / "compartilhado" / "Lista de compras.md").write_text(
+    (cofre / "compartilhado" / "compras.md").write_text(
         "---\ntipo: tarefas_avulsas\nambiente: compartilhado\nautor: ia\n"
         'criado: "2026-11-21T10:00"\norigem: teste\n---\n\n# Compras\n\n'
         "## Nas minhas palavras\n\n## Complemento da IA\n\n## Compras\n\n",
@@ -580,7 +580,7 @@ def test_misto_gera_duas_propostas_e_compra_vai_a_lista_comum(tmp_path: Path) ->
     assert curador.rodada().propostas_criadas == 2
     propostas = _nucleo(cofre, tmp_path / "estado").propostas_pendentes()
     assert {p["caminho"] for p in propostas} == {
-        "compartilhado/Lista de compras.md",
+        "compartilhado/compras.md",
         "usuario1/notas/livro.md",
     }
     assert all(p["justificativa"] for p in propostas)
@@ -627,7 +627,7 @@ def test_misto_nao_manda_acao_sem_compra_para_lista_comum(tmp_path: Path) -> Non
     assert curador.rodada().propostas_criadas == 2
     caminhos = {p["caminho"] for p in _nucleo(cofre, tmp_path / "estado").propostas_pendentes()}
     assert "usuario1/tarefas.md" in caminhos
-    assert "compartilhado/Lista de compras.md" not in caminhos
+    assert "compartilhado/compras.md" not in caminhos
 
 
 def test_misto_retomado_nao_duplica_a_primeira_proposta(
@@ -716,7 +716,7 @@ def test_nome_reutilizado_com_mesmo_texto_recebe_identidade_nova(tmp_path: Path)
     nucleo.aprovar(primeira["id"], aprovador=pessoa.id)
     assert nucleo.arquivar_inbox_aprovada("inbox/comprar-leite.md")
     assert not original.exists()
-    lista = cofre / "compartilhado/Lista de compras.md"
+    lista = cofre / "compartilhado/compras.md"
     lista.write_bytes(lista.read_bytes().replace(b"- [ ] Comprar leite", b"- [x] Comprar leite"))
     nova = _capturar(cofre, pessoa, "Comprar leite", "comprar-leite.md")
     assert curador.rodada().propostas_criadas == 1
@@ -729,7 +729,7 @@ def test_nome_reutilizado_com_mesmo_texto_recebe_identidade_nova(tmp_path: Path)
 
 def test_compra_cria_lista_comum_so_depois_da_aprovacao(tmp_path: Path) -> None:
     cofre, pessoa = _cofre(tmp_path)
-    lista = cofre / "compartilhado/Lista de compras.md"
+    lista = cofre / "compartilhado/compras.md"
     lista.unlink()
     _capturar(cofre, pessoa, "Comprar arroz")
     curador, _ = _curador(cofre, tmp_path / "estado", [_saida(_acao("Comprar arroz"))])
@@ -737,7 +737,43 @@ def test_compra_cria_lista_comum_so_depois_da_aprovacao(tmp_path: Path) -> None:
     assert not lista.exists()
     nucleo = _nucleo(cofre, tmp_path / "estado")
     nucleo.aprovar(nucleo.propostas_pendentes()[0]["id"], aprovador=pessoa.id)
-    assert "- [ ] Comprar arroz" in lista.read_text(encoding="utf-8")
+    linha = next(x for x in lista.read_text(encoding="utf-8").splitlines() if "Comprar arroz" in x)
+    # a compra registra quem pediu e por onde veio o pedido
+    assert linha.startswith("- [ ] Comprar arroz (pedido por ")
+    assert linha.endswith(")")
+    assert ", via " in linha
+
+
+def test_modelo_manda_compra_e_tarefa_comum_cada_uma_ao_seu_arquivo(tmp_path: Path) -> None:
+    cofre, pessoa = _cofre(tmp_path)
+    _capturar(cofre, pessoa, "Comprar sabão", "a.md")
+    _capturar(cofre, pessoa, "Ligar para o síndico", "b.md")
+    curador, _ = _curador(
+        cofre,
+        tmp_path / "estado",
+        [
+            _saida(_acao("Comprar sabão", "compras")),
+            _saida(_acao("Ligar para o síndico", "tarefas-comuns")),
+        ],
+    )
+    assert curador.rodada().propostas_criadas == 2
+    caminhos = {p["caminho"] for p in _nucleo(cofre, tmp_path / "estado").propostas_pendentes()}
+    assert caminhos == {"compartilhado/compras.md", "compartilhado/tarefas-comuns.md"}
+
+
+def test_prompt_da_curadoria_descreve_pessoas_ambiente_compartilhado_e_origem_da_compra(
+    tmp_path: Path,
+) -> None:
+    cofre, pessoa = _cofre(tmp_path)
+    _capturar(cofre, pessoa, "Comprar arroz")
+    curador, provedor = _curador(cofre, tmp_path / "estado", [_saida(_acao("Comprar arroz"))])
+    curador.rodada()
+    texto = json.dumps([str(m) for m in provedor.mensagens], ensure_ascii=False).lower()
+    assert "compras" in texto
+    assert "tarefas-comuns" in texto
+    assert "quem pediu" in texto
+    assert "casa/família" not in texto
+    assert "lista comum" not in texto
 
 
 def test_transferencia_recusa_captura_adulterada_antes_da_aprovacao(tmp_path: Path) -> None:

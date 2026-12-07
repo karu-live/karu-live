@@ -16,7 +16,7 @@ Montar três jardineiras com temperos frescos (manjericão, alecrim, salsinha e 
 ## Complemento da IA
 
 - Verificar drenagem com argila expandida antes de preencher os vasos.
-- Relacionado à rotina de [[cozinha|Cozinha]] e aos itens da [[lista-de-compras|Lista de compras]].
+- Relacionado à rotina de [[cozinha|Cozinha]] e aos itens da [[compras|Compras]].
 
 ## Próximas ações
 

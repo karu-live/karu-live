@@ -25,6 +25,6 @@ Sou Davi. Trabalho com back-end, mantenho um laboratório em casa e jogo xadrez.
 Órfã proposital: `pecas-de-treino-sem-relogio`.
 Pendências plantadas em **Homelab**: **Postmortem disco cheio** e **Checklist de segurança de servidor**.
 
-[[davi/areas/homelab|Homelab]] · [[davi/notas/postmortem-disco-cheio|Postmortem disco cheio]] · [[davi/tarefas|Tarefas]] · [[davi/diario/2026/2026-11-19|2026-11-19 — Diário]] · [[compartilhado/Lista de compras|Lista de compras]]
+[[davi/areas/homelab|Homelab]] · [[davi/notas/postmortem-disco-cheio|Postmortem disco cheio]] · [[davi/tarefas|Tarefas]] · [[davi/diario/2026/2026-11-19|2026-11-19 — Diário]] · [[compartilhado/compras|Compras]]
 
 Todo o conteúdo deste cofre é fictício.

@@ -16,4 +16,4 @@ Domingo à noite olhamos a semana por quinze minutos: refeições, entrega de ma
 
 Use a lista comum para mudanças com data e guarde nesta nota o acordo que continua valendo. O roteiro do exemplo mostra como localizar a conversa entre ambientes.
 
-[[compartilhado/tarefas-comuns|Tarefas comuns]] · [[compartilhado/Lista de compras|Lista de compras]] · [[compartilhado/areas/rotina-da-casa|Rotina da casa]] · [[compartilhado/notas/como-usar-este-exemplo|Como usar este exemplo]]
+[[compartilhado/tarefas-comuns|Tarefas comuns]] · [[compartilhado/compras|Compras]] · [[compartilhado/areas/rotina-da-casa|Rotina da casa]] · [[compartilhado/notas/como-usar-este-exemplo|Como usar este exemplo]]

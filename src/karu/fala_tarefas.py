@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from karu.tarefas import _ITENS_DA_CASA
+from karu.tarefas import _ITENS_DE_COMPRA
 
 # Horários naturais:
 # - com marcador/preposição: "⏰ 14:30", "às 14:30", "as 14:30", "às 14h", "às 14h30"
@@ -114,7 +114,7 @@ def _eh_lista_compras_curta(texto: str, corpo: str, tem_gatilho: bool) -> list[s
     # todos os itens sejam curtos (<= 3 palavras) após gatilho explícito de mercado/compra
     # sem preposição "para" no primeiro trecho.
     norm = _sem_acento(texto)
-    itens_casa = sum(1 for item in _ITENS_DA_CASA if re.search(rf"\b{re.escape(item)}\b", norm))
+    itens_casa = sum(1 for item in _ITENS_DE_COMPRA if re.search(rf"\b{re.escape(item)}\b", norm))
     if itens_casa < 2:
         if not tem_gatilho:
             return None

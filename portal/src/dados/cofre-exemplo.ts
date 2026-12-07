@@ -15,7 +15,7 @@ export const COFRE_EXEMPLO: DadosCofreFalso = {
         nome: "compartilhado",
         estado: "compartilhado",
         pessoa: null,
-        notas: [{ caminho: "compartilhado/Lista de compras.md", titulo: "Lista de compras" }],
+        notas: [{ caminho: "compartilhado/compras.md", titulo: "Compras" }],
         pastas: [
           {
             nome: "projetos",
@@ -88,8 +88,8 @@ export const COFRE_EXEMPLO: DadosCofreFalso = {
     ],
   },
   notas: {
-    "compartilhado/Lista de compras.md": {
-      caminho: "compartilhado/Lista de compras.md",
+    "compartilhado/compras.md": {
+      caminho: "compartilhado/compras.md",
       frontmatter: {
         tipo: "tarefas_avulsas",
         ambiente: "compartilhado",
@@ -97,7 +97,7 @@ export const COFRE_EXEMPLO: DadosCofreFalso = {
         criado: "2026-11-01T10:00",
         origem: "obsidian",
       },
-      corpo: `# Lista de compras
+      corpo: `# Compras
 
 ## Nas minhas palavras
 

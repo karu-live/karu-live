@@ -10,7 +10,7 @@ origem: obsidian
 
 ## Nas minhas palavras
 
-- Domingo à noite revisamos juntos o [[orcamento-casa|Orçamento da casa]] e a [[lista-de-compras|Lista de compras]].
+- Domingo à noite revisamos juntos o [[orcamento-casa|Orçamento da casa]] e a [[compras|Compras]].
 - Tarefas urgentes vão para [[tarefas-comuns|Tarefas comuns]] com data.
 - Cada pessoa cuida da própria pasta, mas tudo fica aberto para consulta.
 

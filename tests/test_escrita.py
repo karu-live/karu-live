@@ -662,14 +662,14 @@ def test_marcar_e_desmarcar_muda_so_aquela_linha(
     assert tarefas.read_text() == TAREFAS
 
 
-@pytest.mark.parametrize("ambiente", ["compartilhado", "usuario1", "usuario2"])
 def test_marcar_compra_da_lista(
-    ana: TestClient, cofre: Path, monkeypatch: pytest.MonkeyPatch, ambiente: str
+    ana: TestClient, cofre: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    ambiente = "compartilhado"
     monkeypatch.setattr("karu.escrita.hoje", lambda: datetime.date(2026, 11, 19))
-    caminho = f"{ambiente}/Lista de compras.md"
+    caminho = f"{ambiente}/compras.md"
     arquivo = cofre / caminho
-    arquivo.write_text("# Lista de compras\n- [ ] Aveia\n", encoding="utf-8")
+    arquivo.write_text("# Compras\n- [ ] Aveia\n", encoding="utf-8")
     tarefa = next(t for t in coletar(cofre).tarefas if t.origem == "compra")
     atual = ler(ana, caminho)
     resposta = ana.post(

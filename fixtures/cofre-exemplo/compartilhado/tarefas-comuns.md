@@ -18,6 +18,6 @@ Combinados e tarefas da casa para todo mundo acompanhar.
 
 ## Próximas ações
 
-- [ ] Revisar [[Lista de compras|lista de compras]] antes do mercado
+- [ ] Revisar [[compras|compras]] antes do mercado
 - [ ] Escolher datas de [[Viagem de julho|viagem de julho]]
 - [x] Conferir orçamento da casa

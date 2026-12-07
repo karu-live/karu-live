@@ -18,4 +18,4 @@ Rotina sugerida: planejar no domingo, comprar na segunda, conferir a despensa na
 
 ### Vínculos no cofre
 - [[Padaria de sábado]]
-- [[Lista de compras]]
+- [[compras]]

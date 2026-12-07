@@ -7,6 +7,23 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Alterado
+
+- **Compras:** passam a viver num único arquivo, `compartilhado/compras.md`, que a tela A Fazer lê
+  como bloco próprio, igual para todas as pessoas. Cada item registra **quem pediu e por onde**
+  (`Leite (pedido por Ana, via Telegram)`), no Portal, no Telegram, na conversa e na curadoria.
+- A curadoria da Caixa de Entrada passa a pensar em *pessoas + ambiente compartilhado* e distingue
+  compras (`compras.md`), tarefas comuns (`tarefas-comuns.md`) e tarefas da pessoa.
+- Tags `@casa`, `@familia`, `@lar` mandam a tarefa para as tarefas comuns; `@mercado` e `@compras`,
+  para as compras.
+
+### Removido
+
+- Todo o vocabulário de "casa": `lembretes_casa.md`, `Lista de compras.md`, as seções
+  "Casa & Família" e "Compras & Mercado" e a leitura de compras em ambientes pessoais.
+  Cofres que usam esses arquivos devem mover os itens para `compartilhado/compras.md` e
+  `compartilhado/tarefas-comuns.md`.
+
 ## [0.1.0] — 2026-12-06
 
 Primeira versão pública de Karu (Linux).

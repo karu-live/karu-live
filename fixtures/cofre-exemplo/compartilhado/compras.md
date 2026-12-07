@@ -6,7 +6,7 @@ criado: 2026-11-01T10:00
 origem: obsidian
 ---
 
-# Lista de compras
+# Compras
 
 ## Nas minhas palavras
 
@@ -18,8 +18,8 @@ Dica: agrupar por seção do mercado reduz o tempo de compra.
 
 ## Compras
 
-- [ ] Café
-- [ ] Leite
+- [ ] Café (pedido por Usuário 1, via Portal)
+- [ ] Leite (pedido por Usuário 2, via Telegram)
 - [ ] Farinha integral
 - [x] Ovos
 - [ ] Sabão em pó
