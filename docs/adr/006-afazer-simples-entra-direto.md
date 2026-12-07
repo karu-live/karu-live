@@ -14,8 +14,9 @@ a lista nunca recebe o item. O custo de errar um afazer é pequeno e reversível
 A ferramenta `anotar_afazer` grava **sem aprovação**, com estas travas:
 
 - **só acrescenta** uma linha `- [ ] ...` ao fim de uma seção, sem apagar, reescrever nem reordenar;
-- **destinos fixos**: a lista de tarefas do ambiente da pessoa (seção "📋 Afazeres Rápidos") ou a
-  lista de compras ("🛒 Compras & Mercado"). O código escolhe o caminho; o modelo não;
+- **destinos fixos**: a lista de tarefas do ambiente da pessoa (seção "📋 Afazeres Rápidos"), as
+  tarefas comuns (`compartilhado/tarefas-comuns.md`) ou as compras (`compartilhado/compras.md`,
+  seção "Compras", com "pedido por X, via Canal"). O código escolhe o caminho; o modelo não;
 - **texto curto:** de 1 a 200 caracteres, uma linha. Texto com aparência de segredo, de instrução ou
   de referência a projeto é recusado;
 - **nunca toca em `## Nas minhas palavras`**;

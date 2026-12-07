@@ -28,6 +28,7 @@ from karu.destilacao import Destilador
 from karu.escrita import ErroCaminho, Escritor, esqueleto
 from karu.ia.contexto import como_dado
 from karu.membros import (
+    ARQUIVO_COMPRAS,
     DIRETORIO_CONFIG,
     ErroMembros,
     Pessoa,
@@ -36,6 +37,7 @@ from karu.membros import (
     _ambientes_fd,
     _ler_arquivo,
     nome_arquivo_tarefas,
+    texto_de_compra,
 )
 from karu.nomes import nome_do_titulo, wikilink
 
@@ -43,7 +45,6 @@ LIMITE_LINHAS = 300
 LIMITE_LISTAGEM = 200
 LIMITE_BUSCA = 10
 LIMITE_PAINEL = 15
-LISTA_DE_COMPRAS = "Lista de compras.md"
 PASTAS_DE_LEITURA_EXTRA = ("fontes", "inbox")
 ESCRITA = frozenset(
     {"escrever_inbox", "anotar_afazer", "propor_alteracao", "propor_destilacao", "propor_projeto"}
@@ -122,10 +123,13 @@ ESQUEMAS: list[dict[str, Any]] = [
     ),
     _fn(
         "anotar_afazer",
-        "Anota uma tarefa simples (ou item da lista de compras) na hora. Pode levar 📅 AAAA-MM-DD.",
+        "Anota uma tarefa simples (ou item de compras) na hora. Pode levar 📅 AAAA-MM-DD.",
         {
             "texto": {"type": "string", "description": "Até 200 caracteres."},
-            "compras": {"type": "boolean", "description": "true para a lista de compras."},
+            "compras": {
+                "type": "boolean",
+                "description": "true para compras.",
+            },
         },
         ["texto"],
     ),
@@ -548,15 +552,12 @@ class Ferramentas:
         nucleo = self._escritor.nucleo()
         lista: str | None = None
         if compras:
-            for rel in (
-                f"compartilhado/{LISTA_DE_COMPRAS}",
-                f"{self.pessoa.ambiente}/{LISTA_DE_COMPRAS}",
-            ):
-                if nucleo.conteudo_atual(rel) is not None:
-                    lista = rel
-                    break
-            if lista is None:
-                return {"sucesso": False, "erro": "Este cofre não tem lista de compras."}
+            try:
+                ambiente = self._escritor.ambiente_compartilhado()
+            except ValueError:
+                return {"sucesso": False, "erro": "Este cofre não tem ambiente compartilhado."}
+            lista = f"{ambiente}/{ARQUIVO_COMPRAS}"
+            texto = texto_de_compra(texto, self.pessoa.nome, "conversa com o Karu")
         recibo = nucleo.anotar_afazer(
             self.pessoa.ambiente, texto, compras=lista, pediu_por=self.pessoa.id
         )

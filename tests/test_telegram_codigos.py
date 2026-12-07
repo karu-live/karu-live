@@ -62,9 +62,9 @@ def test_codigos_diretos_e_tabela_api(tmp_path: Path) -> None:
     assert ler_codigos()["codigos"]["#"]["acao"] == "tarefa"
     assert "Anotei" in _enviar(bot, transporte, 77, "# pagar conta dia 23/11")
     assert "pagar conta 📅 2026-11-23" in (cofre / "usuario1/tarefas.md").read_text()
-    (cofre / "compartilhado/Lista de compras.md").write_text("# Compras\n")
+    (cofre / "compartilhado/compras.md").write_text("# Compras\n")
     assert "Anotei" in _enviar(bot, transporte, 77, "$ leite")
-    assert "leite" in (cofre / "compartilhado/Lista de compras.md").read_text()
+    assert "leite" in (cofre / "compartilhado/compras.md").read_text()
     assert "não está habilitado" in _enviar(bot, transporte, 77, "% pesquisar tudo")
     (rota,) = criar_rotas_codigos().routes
     assert rota.path == "/api/v1/codigos-rapidos"

@@ -16,4 +16,4 @@ Uso a pasta compartilhada para as coisas que não têm relação com o trabalho 
 
 Mantenha o básico junto da lista de compras e reserve o restante para suas fichas pessoais. O roteiro ajuda a reconhecer a diferença entre as duas pastas.
 
-[[compartilhado/tarefas-comuns|Tarefas comuns]] · [[compartilhado/Lista de compras|Lista de compras]] · [[compartilhado/notas/como-usar-este-exemplo|Como usar este exemplo]]
+[[compartilhado/tarefas-comuns|Tarefas comuns]] · [[compartilhado/compras|Compras]] · [[compartilhado/notas/como-usar-este-exemplo|Como usar este exemplo]]

@@ -7,8 +7,8 @@ import type { RespostaGrafoApi } from "../nucleo/grafo";
 export const GRAFO_EXEMPLO: RespostaGrafoApi = {
   nos: [
     {
-      caminho: "compartilhado/Lista de compras.md",
-      titulo: "Lista de compras",
+      caminho: "compartilhado/compras.md",
+      titulo: "Compras",
       ambiente: "compartilhado",
       tipo: "tarefas_avulsas",
     },
@@ -100,11 +100,11 @@ export const GRAFO_EXEMPLO: RespostaGrafoApi = {
     },
     {
       origem: "usuario1/areas/Cozinha.md",
-      destino: "compartilhado/Lista de compras.md",
+      destino: "compartilhado/compras.md",
     },
     {
       origem: "compartilhado/notas/Combinados da casa.md",
-      destino: "compartilhado/Lista de compras.md",
+      destino: "compartilhado/compras.md",
     },
     {
       origem: "compartilhado/notas/Combinados da casa.md",

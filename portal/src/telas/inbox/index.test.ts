@@ -364,7 +364,7 @@ describe("Caixa de entrada", () => {
       if (rota.endsWith("/recusar")) { pendentes = []; return new Response(JSON.stringify({ recibo: "recusa" })); }
       if (rota.endsWith("/desfazer")) {
         capturas.unshift("compras");
-        return new Response(JSON.stringify({ caminho: "compartilhado/Lista de compras.md", versao: "b".repeat(64), recibo: "desfeito", alterou: true }));
+        return new Response(JSON.stringify({ caminho: "compartilhado/compras.md", versao: "b".repeat(64), recibo: "desfeito", alterou: true }));
       }
       if (rota.endsWith("/descartar")) {
         capturas = capturas.filter((nome) => `inbox/${nome}.md` !== corpo.caminho);

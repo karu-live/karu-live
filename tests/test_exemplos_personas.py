@@ -183,7 +183,7 @@ def conferir_nota(caminho: str, texto: str, donos: set[str]) -> str:
     assert meta["ambiente"] == (meta["autor"] if raiz in {"fontes", "inbox"} else raiz), caminho
     if raiz in donos:
         assert meta["autor"] == raiz, caminho
-    assert SLUG.fullmatch(arquivo.name) or arquivo.name == "Lista de compras.md", caminho
+    assert SLUG.fullmatch(arquivo.name) or arquivo.name == "compras.md", caminho
     slug = nome_do_titulo(titulo[1])
     if raiz == "inbox":
         assert tipo == "nota", caminho
@@ -198,7 +198,7 @@ def conferir_nota(caminho: str, texto: str, donos: set[str]) -> str:
         assert arquivo.parts[1:] == ("diario", str(dia.year), f"{dia}.md"), caminho
         assert titulo[1] == f"{dia} — Diário", caminho
     else:
-        assert arquivo.name == slug or arquivo.name == "Lista de compras.md", caminho
+        assert arquivo.name == slug or arquivo.name == "compras.md", caminho
         assert tipo == (
             TIPO_PASTA[arquivo.parts[1]] if len(arquivo.parts) > 2 else "tarefas_avulsas"
         ), caminho
@@ -260,7 +260,7 @@ def test_cofre_piloto_funciona_no_karu(exemplo: str, tmp_path: Path) -> None:
     assert sum(c.startswith("inbox/") for c in textos) == 3
     assert len(re.findall(r"^\d+\. ", textos[GUIA], re.M)) == 7
     assert textos[GUIA].strip().endswith("Todo o conteúdo deste cofre é fictício.")
-    assert "compartilhado/Lista de compras.md" in textos
+    assert "compartilhado/compras.md" in textos
     ambientes = donos if exemplo == "solo-davi" else donos | {"compartilhado"}
     for ambiente in ambientes:
         assert {f"{ambiente}/notas/{n}.md" for n in NOTAS[ambiente].split()} <= textos.keys()
@@ -295,7 +295,7 @@ def test_cofre_piloto_funciona_no_karu(exemplo: str, tmp_path: Path) -> None:
     assert all(titulos[c] in textos[GUIA] for c, _ in terreno)
 
     coleta = coletar(cofre)
-    assert any(t.caminho == "compartilhado/Lista de compras.md" for t in coleta.tarefas)
+    assert any(t.caminho == "compartilhado/compras.md" for t in coleta.tarefas)
     quadro = painel(coleta, HOJE)
     assert len(quadro.atrasadas) >= 3
     assert sum(len(itens) for dia, itens in quadro.cronograma.items() if dia <= FIM_SEMANA) >= 5

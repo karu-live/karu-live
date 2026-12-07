@@ -45,11 +45,11 @@
       "concluida": false,
       "data_conclusao": null,
       "horario": null,
-      "id": "34bc1a4e4698d23e0f77e7b9168124cf4ec3f0c7d6163786e49fb1e934c965b1",
+      "id": "f2c9a977b12c72539120444f996894bcfffe84b437404b310a095434d0f3e6fc",
       "linha": 21,
       "origem": "avulsa",
       "prazo": null,
-      "texto": "Revisar [[Lista de compras|lista de compras]] antes do mercado",
+      "texto": "Revisar [[compras|compras]] antes do mercado",
       "titulo": "Tarefas comuns"
     },
     {
@@ -134,55 +134,55 @@
   "compras": [
     {
       "ambiente": "compartilhado",
-      "caminho": "compartilhado/Lista de compras.md",
+      "caminho": "compartilhado/compras.md",
       "concluida": false,
       "data_conclusao": null,
       "horario": null,
-      "id": "b947f1d568215c4667088a56b4fff7cab18767d258c58d5c175ceea218ebc145",
+      "id": "02c1b93a39c1bb0ce77dbc67b6fd814942c1d3951e66d84afbc899ead63ed47a",
       "linha": 21,
       "origem": "compra",
       "prazo": null,
-      "texto": "Café",
-      "titulo": "Lista de compras"
+      "texto": "Café (pedido por Usuário 1, via Portal)",
+      "titulo": "Compras"
     },
     {
       "ambiente": "compartilhado",
-      "caminho": "compartilhado/Lista de compras.md",
+      "caminho": "compartilhado/compras.md",
       "concluida": false,
       "data_conclusao": null,
       "horario": null,
-      "id": "7b397bd050ed9d3f140b5849ea507012c8f090230ba06f40130c41fa94990ff3",
+      "id": "20119a9e59464826ad6e88ca2e4d8dc9c8f0303c3e95292aaa4bcfacf384eb5a",
       "linha": 22,
       "origem": "compra",
       "prazo": null,
-      "texto": "Leite",
-      "titulo": "Lista de compras"
+      "texto": "Leite (pedido por Usuário 2, via Telegram)",
+      "titulo": "Compras"
     },
     {
       "ambiente": "compartilhado",
-      "caminho": "compartilhado/Lista de compras.md",
+      "caminho": "compartilhado/compras.md",
       "concluida": false,
       "data_conclusao": null,
       "horario": null,
-      "id": "a6ad289584196258237141586307c8225e0479e39650bc0f00b9b14114a74dcd",
+      "id": "ebfb26fe182ca8499b7bfaecb104c970576a06ba29024151fafe8b7b536e6537",
       "linha": 23,
       "origem": "compra",
       "prazo": null,
       "texto": "Farinha integral",
-      "titulo": "Lista de compras"
+      "titulo": "Compras"
     },
     {
       "ambiente": "compartilhado",
-      "caminho": "compartilhado/Lista de compras.md",
+      "caminho": "compartilhado/compras.md",
       "concluida": false,
       "data_conclusao": null,
       "horario": null,
-      "id": "da3b9b1254eafb329d8cd2098368a7fc1b31cd787c77d7dad8e373daefdebdfe",
+      "id": "5127c759bb5cc08b0da052aaadb7d6bb233d9e3f72d13a1a2f2e59938fd759d8",
       "linha": 25,
       "origem": "compra",
       "prazo": null,
       "texto": "Sabão em pó",
-      "titulo": "Lista de compras"
+      "titulo": "Compras"
     }
   ],
   "contagens": {

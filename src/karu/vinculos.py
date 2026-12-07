@@ -24,7 +24,7 @@ from karu.escrita import Escritor, Gravada
 from karu.grafo import Entrada, Grafo
 from karu.ia.contexto import como_dado
 from karu.ia.conversa import ConfigIA, Conversas
-from karu.membros import Pessoa, citar_metadata, nome_arquivo_tarefas
+from karu.membros import ARQUIVO_COMPRAS, Pessoa, citar_metadata, nome_arquivo_tarefas
 from karu.nomes import IndiceWikilinks, wikilink
 from karu.nucleo.bloco_humano import inalterado
 from karu.nucleo.cofre import Cofre, VersaoDesatualizada, hash_bytes, ler_nota
@@ -53,7 +53,7 @@ def _elegivel(caminho: str, bruto: bytes) -> bool:
     partes = caminho.split("/")
     if any(p in _IGNORADAS or p.startswith(".") for p in partes):
         return False
-    if partes[-1] == nome_arquivo_tarefas(partes[0]) or caminho.endswith("/Lista de compras.md"):
+    if partes[-1] == nome_arquivo_tarefas(partes[0]) or caminho.endswith(f"/{ARQUIVO_COMPRAS}"):
         return False
     meta = _meta(bruto)
     return str(meta.get("status", "ativo")).lower() not in _STATUS_INATIVOS and str(

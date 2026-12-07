@@ -280,24 +280,26 @@ def test_tarefa_vazia_e_longa(mundo) -> None:  # type: ignore[no-untyped-def]
 
 def test_compra_sem_lista_no_cofre(mundo) -> None:  # type: ignore[no-untyped-def]
     bot, falso, cofre = mundo
-    antes = _tudo(cofre)
-    assert _enviar(bot, falso, 77, "/compra café")["text"] == textos.SEM_LISTA_DE_COMPRAS
-    assert _tudo(cofre) == antes
+    assert not (cofre / "compartilhado" / "compras.md").exists()
+    resposta = _enviar(bot, falso, 77, "/compra café")
+    assert resposta["text"] == textos.COMPRA_ANOTADA.format(item="café")
+    assert "- [ ] café (pedido por " in (cofre / "compartilhado" / "compras.md").read_text()
 
 
 def test_compra_vai_para_a_lista_existente(mundo) -> None:  # type: ignore[no-untyped-def]
     bot, falso, cofre = mundo
     (cofre / "compartilhado").mkdir(exist_ok=True)
-    lista = cofre / "compartilhado" / "Lista de compras.md"
-    shutil.copy(EXEMPLO / "compartilhado" / "Lista de compras.md", lista)
+    lista = cofre / "compartilhado" / "compras.md"
+    shutil.copy(EXEMPLO / "compartilhado" / "compras.md", lista)
     original = lista.read_text()
     resposta = _enviar(bot, falso, 77, "/compra manteiga")
     novo = lista.read_text()
-    assert "- [ ] Sabão em pó\n- [ ] manteiga\n" in novo
-    assert novo.replace("- [ ] manteiga\n", "") == original
+    assert "- [ ] Sabão em pó\n- [ ] manteiga (pedido por " in novo
+    assert ", via Telegram)\n" in novo
+    assert novo.split("- [ ] manteiga")[0] == original
     assert resposta["text"] == textos.COMPRA_ANOTADA.format(item="manteiga")
     (recibo,) = _recibos(cofre)
-    assert recibo["caminho"] == "compartilhado/Lista de compras.md"
+    assert recibo["caminho"] == "compartilhado/compras.md"
     assert (recibo["quem"], recibo["canal"]) == ("usuario1", "telegram")
     # desfazer pelo botão volta ao byte exato
     bot.tratar(_toque(77, _botao(resposta)))
@@ -817,8 +819,8 @@ def test_botao_de_tarefa_recusa_se_o_arquivo_mudou(mundo) -> None:  # type: igno
 def test_botao_de_compra_recusa_se_a_lista_mudou(mundo) -> None:  # type: ignore[no-untyped-def]
     bot, falso, cofre = mundo
     (cofre / "compartilhado").mkdir(exist_ok=True)
-    lista = cofre / "compartilhado" / "Lista de compras.md"
-    shutil.copy(EXEMPLO / "compartilhado" / "Lista de compras.md", lista)
+    lista = cofre / "compartilhado" / "compras.md"
+    shutil.copy(EXEMPLO / "compartilhado" / "compras.md", lista)
     resposta = _enviar(bot, falso, 88, "/compra manteiga")
     alterado = _editar_por_fora(lista)
     bot.tratar(_toque(88, _botao(resposta)))

@@ -614,7 +614,7 @@ Escreva ou mande um áudio. O resto, a gente organiza junto.
   tarefasGrupoAtrasadas: "Atrasadas",
   tarefasGrupoHoje: "Para Hoje",
   tarefasGrupoAvulsas: "Rapidinhas",
-  tarefasGrupoCompras: "Compras & Mercado",
+  tarefasGrupoCompras: "Compras",
   tarefasGrupoCronograma: "Próximos 14 Dias",
   tarefasGrupoProjetos: "Projetos",
   tarefasGrupoAreas: "Áreas",

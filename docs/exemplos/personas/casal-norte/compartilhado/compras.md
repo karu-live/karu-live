@@ -6,7 +6,7 @@ criado: 2026-11-18T11:00
 origem: obsidian
 ---
 
-# Lista de compras
+# Compras
 
 ## Nas minhas palavras
 

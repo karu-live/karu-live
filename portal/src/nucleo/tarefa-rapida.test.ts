@@ -39,7 +39,7 @@ describe("tarefa rápida", () => {
     const varias = {
       ...GRAVADA,
       itens: [
-        { caminho: "compartilhado/lembretes_casa.md", versao: "a".repeat(64), recibo: "1".repeat(32), texto: "Comprar leite" },
+        { caminho: "compartilhado/compras.md", versao: "a".repeat(64), recibo: "1".repeat(32), texto: "Comprar leite" },
         { caminho: "usuario1/tarefas.md", versao: "a".repeat(64), recibo: "2".repeat(32), texto: "Ligar para o médico" },
       ],
     };
@@ -52,7 +52,7 @@ describe("tarefa rápida", () => {
       ok: true,
       caminho: GRAVADA.caminho,
       itens: [
-        { caminho: "compartilhado/lembretes_casa.md", recibo: "1".repeat(32), texto: "Comprar leite" },
+        { caminho: "compartilhado/compras.md", recibo: "1".repeat(32), texto: "Comprar leite" },
         { caminho: "usuario1/tarefas.md", recibo: "2".repeat(32), texto: "Ligar para o médico" },
       ],
     });

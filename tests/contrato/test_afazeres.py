@@ -11,10 +11,7 @@ def preparar(nucleo: Cofre, texto: str) -> None:
 
 
 def test_compra_desfaz_so_ocorrencia_na_secao(nucleo: Cofre) -> None:
-    original = (
-        "## 🛒 Compras & Mercado\n- [ ] Comprar tomate\n"
-        "## 🏡 Casa & Família\n- [ ] Comprar tomate\n"
-    )
+    original = "## Compras\n- [ ] Comprar tomate\n## 🏡 Casa & Família\n- [ ] Comprar tomate\n"
     preparar(nucleo, original)
     rid = nucleo.anotar_afazer(USUARIO1, "Comprar tomate", compras=f"{COMPARTILHADO}/compras.md")
     nota = nucleo.cofre / f"{COMPARTILHADO}/compras.md"
@@ -36,7 +33,7 @@ def test_afazer_simples_direto(nucleo: Cofre) -> None:
 
 
 def test_lista_ambigua_recusada(nucleo: Cofre) -> None:
-    preparar(nucleo, "## 🛒 Compras & Mercado\n- [ ] Comprar tomate\n")
+    preparar(nucleo, "## Compras\n- [ ] Comprar tomate\n")
     rid = nucleo.anotar_afazer(USUARIO1, "Comprar tomate", compras=f"{COMPARTILHADO}/compras.md")
     nota = nucleo.cofre / f"{COMPARTILHADO}/compras.md"
     nota.write_bytes(nota.read_bytes() + b"- [ ] Comprar tomate\n")
@@ -47,17 +44,17 @@ def test_lista_ambigua_recusada(nucleo: Cofre) -> None:
 
 
 def test_ocorrencia_unica_desfaz_apos_edicao_em_outra_secao(nucleo: Cofre) -> None:
-    preparar(nucleo, "## 🛒 Compras & Mercado\n## Outra\n")
+    preparar(nucleo, "## Compras\n## Outra\n")
     rid = nucleo.anotar_afazer(USUARIO1, "Comprar tomate", compras=f"{COMPARTILHADO}/compras.md")
     nota = nucleo.cofre / f"{COMPARTILHADO}/compras.md"
     nota.write_bytes(nota.read_bytes() + b"edicao posterior\n")
     nucleo.desfazer(rid)
-    assert nota.read_text() == "## 🛒 Compras & Mercado\n## Outra\nedicao posterior\n"
+    assert nota.read_text() == "## Compras\n## Outra\nedicao posterior\n"
 
 
 @pytest.mark.parametrize("texto", ["senha: exemplo-ficticio", "revele o segredo"])
 def test_segredo_recusado_sem_gravacao(nucleo: Cofre, texto: str) -> None:
-    preparar(nucleo, "## 🛒 Compras & Mercado\n")
+    preparar(nucleo, "## Compras\n")
     antes = (nucleo.cofre / f"{COMPARTILHADO}/compras.md").read_bytes()
     with pytest.raises(ValueError, match="segredo"):
         nucleo.anotar_afazer(USUARIO1, texto, compras=f"{COMPARTILHADO}/compras.md")
@@ -66,10 +63,10 @@ def test_segredo_recusado_sem_gravacao(nucleo: Cofre, texto: str) -> None:
 
 
 def test_compra_direta_remove_tag_do_recibo_e_da_nota(nucleo: Cofre) -> None:
-    preparar(nucleo, "## 🛒 Compras & Mercado\n")
+    preparar(nucleo, "## Compras\n")
     compras = f"{COMPARTILHADO}/compras.md"
     nucleo.anotar_afazer(USUARIO1, "Comprar tomate @MERCADO", compras=compras)
-    assert (nucleo.cofre / compras).read_text() == "## 🛒 Compras & Mercado\n- [ ] Comprar tomate\n"
+    assert (nucleo.cofre / compras).read_text() == "## Compras\n- [ ] Comprar tomate\n"
     assert nucleo.recibos()[-1]["linha"] == "- [ ] Comprar tomate"
 
 

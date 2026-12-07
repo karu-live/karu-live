@@ -25,7 +25,7 @@ Eu sou Marta, professora que adora a varanda. Renato organiza a rotina de obra e
 Órfãs propositais: `papel-enrugado-da-primeira-lavagem` e `ensaio-de-metronomo-no-corredor`.
 Pendências plantadas: **Plano de aula fotossíntese** e **Ideias para feira de ciências** em **Escola**, e **Checklist concretagem** e **Lições aprendidas fundação** em **Obra Edifício Aurora**.
 
-[[marta/areas/escola|Escola]] · [[renato/areas/obra-edificio-aurora|Obra Edifício Aurora]] · [[compartilhado/projetos/reforma-da-cozinha|Reforma da cozinha]] · [[marta/tarefas|Tarefas]] · [[renato/tarefas|Tarefas]] · [[compartilhado/Lista de compras|Lista de compras]]
+[[marta/areas/escola|Escola]] · [[renato/areas/obra-edificio-aurora|Obra Edifício Aurora]] · [[compartilhado/projetos/reforma-da-cozinha|Reforma da cozinha]] · [[marta/tarefas|Tarefas]] · [[renato/tarefas|Tarefas]] · [[compartilhado/compras|Compras]]
 
 [[marta/projetos/pintura-na-varanda|Pintura na varanda]] está pausado.
 

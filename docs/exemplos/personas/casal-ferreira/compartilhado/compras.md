@@ -6,7 +6,7 @@ criado: "2026-11-28T17:30"
 origem: karu-init
 ---
 
-# Lista de compras
+# Compras
 
 ## Nas minhas palavras
 

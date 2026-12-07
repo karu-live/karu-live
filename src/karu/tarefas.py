@@ -15,8 +15,8 @@ from typing import Literal
 
 import yaml
 
-from karu.apelidos import chave
 from karu.membros import (
+    ARQUIVO_COMPRAS,
     ErroMembros,
     _abrir_cofre,
     _abrir_subpasta,
@@ -24,15 +24,10 @@ from karu.membros import (
     nome_arquivo_tarefas,
 )
 
-ARQUIVO_DOMESTICO = "lembretes_casa.md"
-SECAO_COMPRAS = "🛒 Compras & Mercado"
-SECAO_CASA = "🏡 Casa & Família"
-
 Origem = Literal["avulsa", "projeto", "area", "compra"]
-_SECOES_DOMESTICAS: dict[str, Origem] = {SECAO_COMPRAS: "compra", SECAO_CASA: "avulsa"}
 
-# Vocabulário normalizado da seção de compras do Organizador da v1.
-_ITENS_DA_CASA = (
+# Vocabulário normalizado de itens de compra (rede de segurança; a IA é quem decide).
+_ITENS_DE_COMPRA = (
     "comprar",
     "compra",
     "mercado",
@@ -93,11 +88,6 @@ _PASTAS: tuple[tuple[str, Literal["projeto", "area"]], ...] = (
     ("projetos", "projeto"),
     ("areas", "area"),
 )
-
-
-def secao_domestica(texto: str) -> str:
-    normalizado = chave(" ".join(texto.split()))
-    return SECAO_COMPRAS if any(item in normalizado for item in _ITENS_DA_CASA) else SECAO_CASA
 
 
 class AmbienteInexistente(ValueError):
@@ -230,8 +220,6 @@ def _escanear(
     ambiente: str,
     origem: Origem,
     coleta: Coleta,
-    *,
-    domestica: bool = False,
 ) -> None:
     linhas = texto.splitlines()
     inicio = 0
@@ -260,7 +248,7 @@ def _escanear(
     tamanho_cerca = 0
     secao_ignorada: int | None = None
     em_lista = False
-    origem_item: Origem | None = None if domestica else origem
+    origem_item: Origem = origem
     itens: list[tuple[LinhaTarefa, Origem]] = []
     for numero, linha in enumerate(linhas[inicio:], inicio + 1):
         # Quatro espaços/tab iniciam código fora de listas. Dentro de uma lista,
@@ -286,9 +274,6 @@ def _escanear(
         if cabecalho:
             em_lista = False
             nivel = len(cabecalho[1])
-            if domestica and nivel <= 2:
-                secao = cabecalho[2].strip()
-                origem_item = _SECOES_DOMESTICAS.get(secao) if nivel == 2 else None
             if nivel == 1 and not titulo_encontrado:
                 titulo, titulo_encontrado = cabecalho[2].strip(), True
             if secao_ignorada is not None and nivel <= secao_ignorada:
@@ -300,7 +285,7 @@ def _escanear(
             continue
         if linha.strip() and not indentada:
             em_lista = re.match(r"^ {0,3}(?:[-+*]|\d+[.)])\s+", linha) is not None
-        if origem_item is not None and secao_ignorada is None and "💡" not in linha:
+        if secao_ignorada is None and "💡" not in linha:
             tarefa = extrair_tarefa(linha, numero)
             if tarefa:
                 itens.append((tarefa, origem_item))
@@ -328,9 +313,7 @@ def _escanear(
         )
 
 
-def _ler_tarefas(
-    fd: int, caminho: str, ambiente: str, origem: Origem, coleta: Coleta, *, domestica: bool = False
-) -> None:
+def _ler_tarefas(fd: int, caminho: str, ambiente: str, origem: Origem, coleta: Coleta) -> None:
     bruto = _ler_limitado(fd, caminho.rsplit("/", 1)[-1])
     if bruto is None:
         return
@@ -339,7 +322,7 @@ def _ler_tarefas(
     except UnicodeDecodeError:
         return
     inicio = len(coleta.tarefas)
-    _escanear(texto, caminho, ambiente, origem, coleta, domestica=domestica)
+    _escanear(texto, caminho, ambiente, origem, coleta)
     if len(coleta.tarefas) > inicio:
         coleta.versoes[caminho] = hashlib.sha256(bruto).hexdigest()
 
@@ -386,16 +369,8 @@ def coletar(cofre: Path, ambiente: str | None = None) -> Coleta:
             try:
                 nome = nome_arquivo_tarefas(amb.nome)
                 _ler_tarefas(pasta, f"{amb.nome}/{nome}", amb.nome, "avulsa", coleta)
-                _ler_tarefas(pasta, f"{amb.nome}/Lista de compras.md", amb.nome, "compra", coleta)
                 if amb.estado == "compartilhado":
-                    _ler_tarefas(
-                        pasta,
-                        f"{amb.nome}/{ARQUIVO_DOMESTICO}",
-                        amb.nome,
-                        "avulsa",
-                        coleta,
-                        domestica=True,
-                    )
+                    _ler_tarefas(pasta, f"{amb.nome}/{ARQUIVO_COMPRAS}", amb.nome, "compra", coleta)
                 for subpasta, origem in _PASTAS:
                     try:
                         sub = _abrir_subpasta(pasta, subpasta)

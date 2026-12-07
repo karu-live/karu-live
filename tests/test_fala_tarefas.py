@@ -91,8 +91,8 @@ def test_escritor_anotar_tarefas_horario_e_desfazer(tmp_path: Path) -> None:
         data_ref=HOJE,
     )
     assert len(gravadas) == 3
-    assert gravadas[0].caminho == "compartilhado/lembretes_casa.md"
-    assert gravadas[0].texto == "Comprar leite"
+    assert gravadas[0].caminho == "compartilhado/compras.md"
+    assert gravadas[0].texto.startswith("Comprar leite (pedido por ")
     assert gravadas[1].caminho == "usuario1/tarefas.md"
     assert gravadas[1].texto == "Ligar para o médico ⏰ 14:00"
     assert gravadas[2].caminho == "usuario1/tarefas.md"
@@ -104,9 +104,7 @@ def test_escritor_anotar_tarefas_horario_e_desfazer(tmp_path: Path) -> None:
     assert recibo_medico is not None
     escritor.desfazer(PESSOA, recibo_medico)
     assert "Ligar para o médico" not in (cofre / "usuario1/tarefas.md").read_text(encoding="utf-8")
-    assert "Comprar leite" in (cofre / "compartilhado/lembretes_casa.md").read_text(
-        encoding="utf-8"
-    )
+    assert "Comprar leite" in (cofre / "compartilhado/compras.md").read_text(encoding="utf-8")
 
 
 def test_telegram_tarefa_multipla_horario_e_desfazer(tmp_path: Path) -> None:
@@ -139,7 +137,7 @@ def test_telegram_tarefa_multipla_horario_e_desfazer(tmp_path: Path) -> None:
     teclado = enviada["reply_markup"]["inline_keyboard"]
     assert len(teclado) == 3
 
-    # Desfazer a primeira tarefa (em lembretes_casa.md) e a última (em usuario1/tarefas.md)
+    # Desfazer a primeira tarefa (em compras.md) e a última (em usuario1/tarefas.md)
     for idx in (0, 2):
         cb = teclado[idx][0]["callback_data"]
         bot.tratar(
@@ -154,9 +152,7 @@ def test_telegram_tarefa_multipla_horario_e_desfazer(tmp_path: Path) -> None:
             }
         )
         assert falso.enviadas[-1]["text"] == textos.DESFEITO
-    assert "Comprar leite" not in (cofre / "compartilhado/lembretes_casa.md").read_text(
-        encoding="utf-8"
-    )
+    assert "Comprar leite" not in (cofre / "compartilhado/compras.md").read_text(encoding="utf-8")
     assert "Pagar a conta 📅 2026-11-20" not in (cofre / "usuario1/tarefas.md").read_text(
         encoding="utf-8"
     )

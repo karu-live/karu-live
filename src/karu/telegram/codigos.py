@@ -9,29 +9,29 @@ import yaml
 
 from karu.busca import Busca
 from karu.escrita import Escritor
-from karu.membros import Pessoa
+from karu.membros import ARQUIVO_COMPRAS, Pessoa, texto_de_compra
 from karu.nucleo.cofre import autoria_pessoa
 
 
 class SemListaDeCompras(ValueError):
-    """O ambiente compartilhado e o pessoal não têm lista de compras."""
+    """O cofre não tem ambiente compartilhado, onde ficam as compras."""
 
 
 def anotar_compra(escritor: Escritor, pessoa: Pessoa, texto: str, *, canal: str) -> str:
-    nucleo = escritor.nucleo()
-    for ambiente in dict.fromkeys(("compartilhado", pessoa.ambiente)):
-        caminho = f"{ambiente}/Lista de compras.md"
-        if nucleo.conteudo_atual(caminho) is not None:
-            if canal == "portal":
-                escritor.validar_caminho(caminho)
-            return nucleo.anotar_afazer(
-                pessoa.ambiente,
-                texto,
-                compras=caminho,
-                autoria=autoria_pessoa(pessoa.id),
-                canal=canal,
-            )
-    raise SemListaDeCompras()
+    try:
+        ambiente = escritor.ambiente_compartilhado()
+    except ValueError as erro:
+        raise SemListaDeCompras() from erro
+    caminho = f"{ambiente}/{ARQUIVO_COMPRAS}"
+    if canal == "portal":
+        escritor.validar_caminho(caminho)
+    return escritor.nucleo().anotar_afazer(
+        ambiente,
+        texto_de_compra(texto, pessoa.nome, canal),
+        compras=caminho,
+        autoria=autoria_pessoa(pessoa.id),
+        canal=canal,
+    )
 
 
 def ler_codigos() -> dict[str, Any]:

@@ -305,17 +305,16 @@ def test_anotar_afazer_direto_com_recibo_e_segredo_recusado(f: Ferramentas, cofr
     assert _tudo(cofre) == antes
 
 
-def test_anotar_compra_exige_lista_existente(f: Ferramentas, cofre: Path) -> None:
-    assert f.despachar("anotar_afazer", {"texto": "leite", "compras": True})["sucesso"] is False
-    lista = cofre / "compartilhado" / "Lista de compras.md"
-    lista.write_text(
-        "---\ntipo: tarefas_avulsas\nambiente: compartilhado\nautor: compartilhado\n"
-        "criado: 2026-11-01T10:00\norigem: obsidian\n---\n\n## 🛒 Compras & Mercado\n"
-    )
+def test_anotar_compra_vai_ao_arquivo_do_compartilhado_com_quem_pediu(
+    f: Ferramentas, cofre: Path
+) -> None:
+    lista = cofre / "compartilhado" / "compras.md"
+    lista.unlink(missing_ok=True)
     r = f.despachar("anotar_afazer", {"texto": "leite", "compras": True})
     assert r["sucesso"] is True
-    assert r["caminho"] == "compartilhado/Lista de compras.md"
-    assert "- [ ] leite\n" in lista.read_text()
+    assert r["caminho"] == "compartilhado/compras.md"
+    assert "- [ ] leite (pedido por " in lista.read_text()
+    assert ", via conversa com o Karu)\n" in lista.read_text()
 
 
 def test_propor_alteracao_so_propoe_e_nao_aplica(f: Ferramentas, cofre: Path) -> None:

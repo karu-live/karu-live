@@ -11,7 +11,7 @@ Cada subpasta é um cofre independente e pronto para abrir no Portal ou no Obsid
 - `_karu/karu.yaml`: cadastro dos ambientes e nomes das pessoas do grupo.
 - `<pessoa>/`: ambiente individual de cada participante (`tarefas.md`, `projetos/`, `areas/`,
   `notas/`).
-- `compartilhado/`: ambiente comum do grupo (`tarefas-comuns.md`, `lista-de-compras.md` quando faz
+- `compartilhado/`: ambiente comum do grupo (`tarefas-comuns.md`, `compras.md` quando faz
   sentido, `projetos/`, `areas/`, `notas/`).
 - Todas as notas seguem o frontmatter de 5 campos (`tipo`, `ambiente`, `autor`, `criado`, `origem`),
   mantêm `## Nas minhas palavras` preservada para texto humano e usam `[[wikilinks]]` ligando notas
@@ -25,7 +25,7 @@ Cada subpasta é um cofre independente e pronto para abrir no Portal ou no Obsid
 - **Cenário:** duas pessoas dividindo contas, compras, viagens e projetos pessoais (horta na
   varanda, treino de corrida) sem misturar tudo numa única lista.
 - **O que ilustra:**
-  - uso de `compartilhado/lista-de-compras.md` na aba **Compras** da tela **A Fazer**;
+  - uso de `compartilhado/compras.md` na aba **Compras** da tela **A Fazer**;
   - projetos com prazo (`prazo: AAAA-MM-DD`) convivendo com áreas contínuas (`cozinha`, `saude`,
     `orcamento-casa`);
   - conexões entre ambientes no Mapa de Conexões (ex.: `horta-varanda` ligada a `cozinha` e

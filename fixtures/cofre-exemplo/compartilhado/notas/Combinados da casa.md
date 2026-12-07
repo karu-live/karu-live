@@ -17,5 +17,5 @@ Quem cozinha cada dia, quando lavar roupa e como dividir as tarefas.
 Tabela simples por dia da semana ajuda a evitar cobranças repetidas.
 
 ### Vínculos no cofre
-- [[Lista de compras]]
+- [[compras]]
 - [[Cozinha]]

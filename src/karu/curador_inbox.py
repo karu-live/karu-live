@@ -30,7 +30,16 @@ from karu.ia.contexto import como_dado
 from karu.ia.conversa import ConfigIA, Conversas
 from karu.ia.medicao import Medidor
 from karu.ia.provedor import ErroProvedor
-from karu.membros import Pessoa, _abrir_cofre, _abrir_subpasta, ler_pessoas, nome_arquivo_tarefas
+from karu.membros import (
+    ARQUIVO_COMPRAS,
+    COMPARTILHADO,
+    Pessoa,
+    _abrir_cofre,
+    _abrir_subpasta,
+    ler_pessoas,
+    nome_arquivo_tarefas,
+    texto_de_compra,
+)
 from karu.natureza import classificar_natureza
 from karu.nomes import nome_do_titulo
 from karu.nucleo.acoes import inserir_acao as _inserir_acao
@@ -46,7 +55,7 @@ ESPERA_RESERVA = timedelta(minutes=30)
 ESPERA_AVISO = timedelta(minutes=30)
 ORIGENS_FALA_PROPRIA = frozenset({"telegram", "telegram_audio", "portal", "portal_chat"})
 _FRENTE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
-_COMPRA = re.compile(r"(?i)\b(?:comprar?|mercado|farm[aá]cia|lista de compras)\b")
+_COMPRA = re.compile(r"(?i)\b(?:comprar?|mercado|farm[aá]cia|compras)\b")
 _METADATA_TEXTO = re.compile(r"[\x00-\x1f\x7f]")
 _LOG = logging.getLogger("karu.curador")
 
@@ -290,9 +299,12 @@ def _prompt(
         "nela. Leia só o texto humano. Ação é uma linha executável; conhecimento é ideia, "
         "reflexão, "
         "relato ou material a preservar. Na dúvida, conhecimento. Item misto gera exatamente duas "
-        "saídas. Compras vão à lista comum; ação de projeto ou área ativa vai à ficha; "
-        "casa/família "
-        "vai à lista comum; demais ações às tarefas do autor. Consulte catálogo e relacionados. "
+        "saídas. O cofre tem pessoas, cada uma com o seu ambiente, e um ambiente compartilhado. "
+        "Distinga compras de tarefas: compra (algo a comprar, de qualquer pessoa) tem "
+        'destino "compras"; tarefa de todos, do ambiente compartilhado, tem destino '
+        '"tarefas-comuns"; ação de projeto ou área ativa vai à ficha; demais ações têm destino '
+        '"avulsa" (tarefas do autor). Na ação de compra, o texto é só o item: o código '
+        "registra quem pediu e por onde veio o pedido. Consulte catálogo e relacionados. "
         'Devolva SOMENTE JSON: {"saidas":[{"tipo":"acao|conhecimento",'
         '"texto":"...","titulo":"...","destino":"...",'
         '"justificativa":"..."}]}. Cada destino deve ser caminho real do cofre; '
@@ -368,11 +380,11 @@ def _saidas(texto: str) -> list[dict[str, str]]:
     return prontas
 
 
-def _lista_comum_inicial(agora: datetime) -> bytes:
+def _compras_inicial(agora: datetime) -> bytes:
     return (
-        "---\ntipo: tarefas_avulsas\nambiente: compartilhado\nautor: ia\n"
+        f"---\ntipo: tarefas_avulsas\nambiente: {COMPARTILHADO}\nautor: ia\n"
         f'criado: "{agora:%Y-%m-%dT%H:%M}"\norigem: karu-curador\n---\n\n'
-        "# Lista de compras\n\n## Nas minhas palavras\n\n"
+        "# Compras\n\n## Nas minhas palavras\n\n"
         "## Complemento da IA\n\n## Compras\n\n"
     ).encode()
 
@@ -536,25 +548,27 @@ class CuradorInbox:
         if tipo == "acao":
             # Em captura mista, a parte de conhecimento pode falar de compras sem
             # que a ação proposta seja uma compra.
-            compra = bool(_COMPRA.search(item["texto"]))
+            compra = item["destino"] == "compras" or bool(_COMPRA.search(item["texto"]))
             texto_acao = self._com_data(item["texto"])
+            if compra:
+                texto_acao = texto_de_compra(texto_acao, c.autor.nome, c.origem)
             destino = item["destino"]
             regra = None if compra else casar(self._regras(c, nucleo), c.texto)
             if regra is not None:
                 destino = regra.alvo  # preferência aprendida vence a escolha do modelo, como na v1
             elif compra:
-                destino = "compartilhado/Lista de compras.md"
+                destino = f"{COMPARTILHADO}/{ARQUIVO_COMPRAS}"
             elif destino.endswith(("/projetos/", "/areas/")):
                 raise _TriagemInvalida("Destino de projeto ou área inválido")
             elif not destino or destino == "avulsa":
                 destino = f"{c.autor.ambiente}/{nome_arquivo_tarefas(c.autor.ambiente)}"
-            elif destino == "casa":
-                destino = f"compartilhado/{nome_arquivo_tarefas('compartilhado')}"
+            elif destino == "tarefas-comuns":
+                destino = f"{COMPARTILHADO}/{nome_arquivo_tarefas(COMPARTILHADO)}"
             elif not (
                 destino.startswith(f"{c.autor.ambiente}/projetos/")
                 or destino.startswith(f"{c.autor.ambiente}/areas/")
-                or destino.startswith("compartilhado/projetos/")
-                or destino.startswith("compartilhado/areas/")
+                or destino.startswith(f"{COMPARTILHADO}/projetos/")
+                or destino.startswith(f"{COMPARTILHADO}/areas/")
             ):
                 # Destino fora de projeto ou área (ex.: o próprio arquivo de tarefas):
                 # como na v1, o restante vai às tarefas do autor.
@@ -562,7 +576,7 @@ class CuradorInbox:
             bruto = nucleo.conteudo_atual(destino)
             if bruto is None:
                 if compra:
-                    bruto = _lista_comum_inicial(self.agora())
+                    bruto = _compras_inicial(self.agora())
                     depois = _inserir_acao(bruto, texto_acao, "Compras")
                     return nucleo.propor(
                         destino,

@@ -204,8 +204,8 @@ describe("montador da tela de Tarefas", () => {
   });
 
   it("separa Compras, Projetos e Áreas e explica cada modo", async () => {
-    const compra = tarefa({ id: "compra1", texto: "Aveia", caminho: "compartilhado/Lista de compras.md",
-      titulo: "Lista de compras", origem: "compra" });
+    const compra = tarefa({ id: "compra1", texto: "Aveia", caminho: "compartilhado/compras.md",
+      titulo: "Compras", origem: "compra" });
     const area = tarefa({ id: "area1", texto: "Cuidar das plantas", caminho: "usuario1/areas/Jardim.md",
       titulo: "Jardim", origem: "area", ambiente: "usuario1" });
     const dados: PainelTarefasApi = {
@@ -231,7 +231,7 @@ describe("montador da tela de Tarefas", () => {
     expect(raiz.querySelector<HTMLElement>('#karu-painel-compras')?.hidden).toBe(false);
     raiz.querySelector<HTMLInputElement>('[data-id="compra1"] input')!.click();
     await flush();
-    expect(aoMarcar.mock.calls[0]?.[0].caminho).toBe("compartilhado/Lista de compras.md");
+    expect(aoMarcar.mock.calls[0]?.[0].caminho).toBe("compartilhado/compras.md");
     abas[2]!.click();
     expect(raiz.querySelector(".karu-tarefas-descricao")?.textContent).toBe(VOZ.tarefasProjetosDescricao);
     expect(raiz.querySelector('#karu-painel-projetos')?.textContent).toContain("Corrida de 10 km");

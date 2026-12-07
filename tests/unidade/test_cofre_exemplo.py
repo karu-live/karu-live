@@ -62,15 +62,14 @@ def gerar_cofre(raiz: Path, pessoas: int) -> Path:
     )
     _escrever_nota(
         raiz,
-        "compartilhado/Lista de compras.md",
+        "compartilhado/compras.md",
         "tarefas_avulsas",
         "compartilhado",
-        "Lista de compras",
+        "Compras",
         [],
     )
-    (raiz / "compartilhado" / "Lista de compras.md").write_text(
-        (raiz / "compartilhado" / "Lista de compras.md").read_text(encoding="utf-8")
-        + "\n- [ ] Café\n",
+    (raiz / "compartilhado" / "compras.md").write_text(
+        (raiz / "compartilhado" / "compras.md").read_text(encoding="utf-8") + "\n- [ ] Café\n",
         encoding="utf-8",
     )
     _escrever_nota(raiz, "inbox/2026-01-01-1000-captura.md", "nota", nomes[0], "Captura", [])
@@ -162,7 +161,7 @@ def test_ha_wikilink_cruzando_ambientes(cofre: Path) -> None:
 
 def test_tem_inbox_e_lista_de_compras(cofre: Path) -> None:
     assert list((cofre / "inbox").glob("*.md"))
-    compras = (cofre / COMPARTILHADO / "Lista de compras.md").read_text(encoding="utf-8")
+    compras = (cofre / COMPARTILHADO / "compras.md").read_text(encoding="utf-8")
     assert "- [ ]" in compras
 
 

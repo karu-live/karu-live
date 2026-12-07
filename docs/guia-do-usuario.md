@@ -34,7 +34,9 @@ em Markdown, divididas em quatro atividades:
 
 - **Tarefas:** mostra *Para Hoje*, *Atrasadas*, *Rapidinhas* (tarefas avulsas sem data) e
   *Próximos 14 Dias*.
-- **Compras:** mostra todas as listas de compras do cofre reunidas.
+- **Compras:** mostra o arquivo `compartilhado/compras.md`, igual para todas as pessoas. Cada item
+  traz quem pediu e por onde veio o pedido, por exemplo `Leite (pedido por Ana, via Telegram)`.
+  Tarefas de todos ficam em `compartilhado/tarefas-comuns.md`; as de cada pessoa, no ambiente dela.
 - **Projetos** lista todos os projetos ativos, com ou sem tarefas abertas, e avisa quando o prazo
   do projeto venceu.
 - **Áreas** lista todas as áreas ativas, com ou sem tarefas abertas.
@@ -47,8 +49,8 @@ Projetos e áreas concluídos, arquivados ou pausados ficam fora dessas abas.
 Você pode anotar tarefas pela **barra fixa no topo de A Fazer** ou pela aba **Tarefa rápida** do
 painel de apoio (`?`):
 
-- **Destino `Auto` (padrão):** sem precisar escolher pasta, Karu encaminha compras para a lista
-  doméstica, reconhece `@tags` de projetos/áreas (com autocompletar ao digitar `@`), combina
+- **Destino `Auto` (padrão):** sem precisar escolher pasta, Karu encaminha compras para
+  `compartilhado/compras.md`, reconhece `@tags` de projetos/áreas (com autocompletar ao digitar `@`), combina
   `palavras_chave:` das fichas ativas e organiza o restante no ambiente escolhido.
 - **Datas e horários naturais:** escreva `amanhã`, `sexta`, `23/11`, `📅 2026-12-31` e horários como
   `14h`, `14h30`, `14:30` ou `às 14:30` (que viram `⏰ HH:MM`).
