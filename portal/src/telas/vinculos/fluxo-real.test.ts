@@ -33,9 +33,15 @@ it("reconcilia, desfaz, descarta e restaura pela API real", async () => {
   lateral.click();
   const lista = () => raiz.querySelector(".reconciliacao-alvo");
   const volta = () => lista()?.querySelectorAll("li").length ?? 0;
+  // O Portal descarta cliques enquanto uma operação está em andamento (`ocupado`), e a lista atualiza
+  // na tela um instante antes de a operação terminar. Clicar nesse intervalo perde o clique; então
+  // cada ação espera a tela ficar ociosa (o botão "Atualizar" volta a ficar habilitado).
+  const ocioso = () =>
+    vi.waitFor(() => expect(botao(raiz, VOZ.vinculosAtualizar).disabled).toBe(false), ESPERA);
 
   await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect(lateral.getAttribute("aria-current")).toBe("page");
+  await ocioso();
   botao(lista()!, VOZ.vinculosAdicionar).click();
   await vi.waitFor(() => expect(volta()).toBe(1), ESPERA);
   const aceito = await api.snapshot();
@@ -43,12 +49,15 @@ it("reconcilia, desfaz, descarta e restaura pela API real", async () => {
   expect(aceito.recibos).toHaveLength(1);
   expect(aceito.recibos[0]).toMatchObject({ tipo: "editar", quem: "usuario1", como: "humano" });
 
+  await ocioso();
   botao(raiz, VOZ.vinculosDesfazer).click();
   await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect((await api.snapshot()).arquivos).toEqual(inicial.arquivos);
   const confirmar = vi.spyOn(window, "confirm").mockReturnValue(true);
+  await ocioso();
   botao(lista()!, VOZ.vinculosDescartar).click();
   await vi.waitFor(() => expect(volta()).toBe(1), ESPERA);
+  await ocioso();
   botao(raiz, VOZ.vinculosAtualizar).click();
   await vi.waitFor(() => expect(botao(raiz, VOZ.vinculosAtualizar).disabled).toBe(false), ESPERA);
   expect(volta()).toBe(1);
@@ -57,10 +66,12 @@ it("reconcilia, desfaz, descarta e restaura pela API real", async () => {
   descartados.open = true;
   descartados.dispatchEvent(new Event("toggle"));
   const restaurar = await vi.waitFor(() => botao(descartados, VOZ.vinculosRestaurar), ESPERA);
+  await ocioso();
   restaurar.click();
   await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect((await api.snapshot()).arquivos).toEqual(inicial.arquivos);
 
+  await ocioso();
   botao(lista()!, VOZ.vinculosAdicionarTodos(2)).click();
   await vi.waitFor(() => expect(raiz.textContent).toContain(VOZ.vinculosVazio), ESPERA);
   const lote = await api.snapshot();
@@ -69,6 +80,7 @@ it("reconcilia, desfaz, descarta e restaura pela API real", async () => {
   expect(Object.keys(lote.arquivos).sort()).toEqual(Object.keys(inicial.arquivos).sort());
   expect(lote.recibos.map(r => r.tipo)).toEqual(["editar", "desfazer", "editar"]);
 
+  await ocioso();
   botao(raiz, VOZ.vinculosDesfazer).click();
   await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect((await api.snapshot()).arquivos).toEqual(inicial.arquivos);
