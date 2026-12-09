@@ -20,6 +20,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "mermaid": "11.17.1"
+    "mermaid": "12.4.1"
   }
 }
