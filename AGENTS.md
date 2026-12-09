@@ -54,3 +54,12 @@ Este arquivo vale para qualquer agente de IA (Claude, Codex, Gemini e outros) qu
 - Commits terminam com o trailer `Co-Authored-By` do agente que os escreveu.
 - Corrija a **família** do problema apontado na revisão, não só o exemplo citado.
 - Casos exóticos de baixo risco não bloqueiam: entram em "Limitações conhecidas".
+
+## 7. Deploy
+
+- **Deploy em servidor só pelo GitHub:** o código chega por PR aprovado e merge em `main`, e o
+  servidor atualiza com `git pull` + `scripts/atualizar.sh` (ou `scripts/instalar.sh`).
+- **Exceção:** alterar o servidor direto por SSH (editar código, copiar arquivos, aplicar um
+  patch) só com autorização explícita do dono, dada para aquele caso. Sem ela, não faça.
+- Isso vale para o **código**. Migrações do cofre do usuário seguem a regra de sempre: mostre o
+  que vai mudar antes e faça cópia de segurança.
