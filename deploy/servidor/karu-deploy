@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Instalado em /usr/local/bin/karu-deploy pelo bootstrap.sh e executado, como o usuário que roda o
+# Karu, pelo karu-deploy-entry (ADR 014). Uso:
+#   karu-deploy <vX.Y.Z> <commit de 40 hex>   implanta uma tag do GitHub
+#   karu-deploy --status                      mostra a versão em execução
+# Volta ao commit anterior se a versão nova não passar na checagem de saúde.
+#
+# Configuração em ~/.config/karu-deploy/config (linhas CHAVE=valor, nunca executadas):
+#   COFRE        pasta do cofre (usada pelo `karu doctor`)
+#   URL          endereço do Portal para a checagem de saúde
+#   REPO         clone do Karu (padrão: ~/karu-live)
+#   UNIDADES     unidades systemd de usuário a reiniciar (padrão: karu.service karu-telegram.service)
+#   ESTADO_KARU  pasta de estado do Karu (padrão: ~/.local/state/karu)
+#   ESPERA       segundos de espera pela saúde (padrão: 60)
+# Para testes, KARU_DEPLOY_INSTALAR, _REINICIAR e _SAUDE substituem esses passos.
+set -Eeuo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+CONFIG="${KARU_DEPLOY_CONFIG:-$HOME/.config/karu-deploy/config}"
+ESTADO_DEPLOY="${KARU_DEPLOY_ESTADO:-$HOME/.local/state/karu-deploy}"
+LOG="$ESTADO_DEPLOY/deploy.log"
+LOCK="$ESTADO_DEPLOY/trava"
+
+REPO="$HOME/karu-live" UNIDADES="karu.service karu-telegram.service"
+ESTADO_KARU="$HOME/.local/state/karu" ESPERA=60 COFRE="" URL=""
+if [ -r "$CONFIG" ]; then
+    while IFS='=' read -r chave valor; do
+        case "$chave" in
+            REPO|UNIDADES|ESTADO_KARU|ESPERA|COFRE|URL) printf -v "$chave" '%s' "$valor" ;;
+        esac
+    done < <(grep -E '^[A-Z_]+=' "$CONFIG" || true)
+fi
+
+git() { command git -C "$REPO" "$@"; }
+log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$LOG"; }
+
+status() {
+    printf 'versão:  %s\ncommit:  %s\nunidades:' "$(git describe --tags --always)" "$(git rev-parse HEAD)"
+    for u in $UNIDADES; do
+        printf ' %s=%s' "$u" "$(XDG_RUNTIME_DIR="/run/user/$(id -u)" systemctl --user is-active "$u" 2>/dev/null || true)"
+    done
+    printf '\núltimos deploys:\n'
+    tail -n 5 "$LOG" 2>/dev/null || true
+}
+
+mkdir -p "$ESTADO_DEPLOY"
+chmod 700 "$ESTADO_DEPLOY"
+
+if [[ ${1:-} == --status ]]; then status; exit 0; fi
+
+tag=${1:-}
+quero=${2:-}
+if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || ! $quero =~ ^[0-9a-f]{40}$ ]]; then
+    echo "Uso: karu-deploy <vX.Y.Z> <commit de 40 hex>" >&2
+    exit 64
+fi
+
+touch "$LOG"
+chmod 0640 "$LOG"
+exec 9>"$LOCK"
+flock -n 9 || { echo "Outro deploy está em andamento." >&2; exit 75; }
+
+saude_padrao() {
+    "$REPO/.venv/bin/karu" doctor --cofre "$COFRE" --estado "$ESTADO_KARU" \
+        --portal "$REPO/portal/dist" >/dev/null &&
+        curl -fsS --connect-timeout 5 --max-time 15 -o /dev/null "$URL"
+}
+
+saude() {
+    local fim=$(( $(date +%s) + ESPERA ))
+    while :; do
+        if [ -n "${KARU_DEPLOY_SAUDE:-}" ]; then
+            (cd "$REPO" && bash -c "$KARU_DEPLOY_SAUDE") >/dev/null 2>&1 && return 0
+        else
+            saude_padrao 2>/dev/null && return 0
+        fi
+        [ "$(date +%s)" -ge "$fim" ] && { echo "Saúde: o Karu não respondeu bem em ${ESPERA}s" >&2; return 1; }
+        sleep 2
+    done
+}
+
+instalar() {
+    if [ -n "${KARU_DEPLOY_INSTALAR:-}" ]; then (cd "$REPO" && bash -c "$KARU_DEPLOY_INSTALAR"); return; fi
+    (cd "$REPO" && KARU_SEM_PROXIMO_PASSO=1 bash scripts/instalar.sh)
+}
+
+reiniciar() {
+    if [ -n "${KARU_DEPLOY_REINICIAR:-}" ]; then (cd "$REPO" && bash -c "$KARU_DEPLOY_REINICIAR"); return; fi
+    # shellcheck disable=SC2086
+    XDG_RUNTIME_DIR="/run/user/$(id -u)" systemctl --user restart $UNIDADES
+}
+
+aplicar() {
+    git checkout -q --detach "$1" && instalar && reiniciar && saude
+}
+
+if [ -z "${KARU_DEPLOY_SAUDE:-}" ] && { [ -z "$COFRE" ] || [ -z "$URL" ]; }; then
+    log "RECUSADO $tag: faltam COFRE e URL em $CONFIG"
+    exit 78
+fi
+
+if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
+    log "RECUSADO $tag: há alterações locais no código em $REPO"
+    exit 66
+fi
+
+anterior=$(git rev-parse HEAD)
+anterior_nome=$(git describe --tags --always)
+git fetch --quiet --force --tags origin "+refs/heads/main:refs/remotes/origin/main"
+achado=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)
+if [[ -z $achado ]]; then log "RECUSADO $tag: a tag não existe no GitHub"; exit 65; fi
+if [[ $achado != "$quero" ]]; then
+    log "RECUSADO $tag: o GitHub a resolve para $achado, mas o workflow verificou $quero"
+    exit 65
+fi
+if ! git merge-base --is-ancestor "$achado" refs/remotes/origin/main; then
+    log "RECUSADO $tag: o commit $achado não está no main"
+    exit 65
+fi
+
+if [[ $achado == "$anterior" ]]; then
+    log "$tag ($achado) já está no ar; só confiro a saúde"
+    if saude; then echo "DEPLOY_OK $tag $achado (sem mudança)"; exit 0; fi
+    log "A CHECAGEM DE SAÚDE FALHOU na versão em execução"
+    exit 70
+fi
+
+log "DEPLOY $anterior_nome ($anterior) -> $tag ($achado)"
+if aplicar "$achado"; then
+    log "OK $tag ($achado)"
+    echo "DEPLOY_OK $tag $achado"
+    exit 0
+fi
+
+log "FALHOU $tag; voltando para $anterior_nome ($anterior)"
+if aplicar "$anterior"; then
+    log "VOLTOU para $anterior_nome"
+    echo "DEPLOY_FALHOU_E_VOLTOU $tag" >&2
+    exit 70
+fi
+log "A VOLTA FALHOU; precisa de intervenção manual"
+echo "DEPLOY_FALHOU_E_A_VOLTA_TAMBEM $tag" >&2
+exit 71
