@@ -14,8 +14,8 @@ computador e no servidor. O critério: **o desfazer e o "quem fez o quê" precis
    servidor não poderia ser desfeita no computador. Reprovada.
 2. **Um arquivo sincronizado único:** duas máquinas anexando ao mesmo arquivo gerariam conflito do
    sincronizador e recibos perdidos. Reprovada.
-3. **Um arquivo por máquina, em `_karu/recibos/`:** cada máquina escreve só no seu; todas leem todos
-   e juntam por data. **Escolhida.**
+3. **Um arquivo por máquina, em `_karu/recibos/`:** cada máquina escreve só no seu; a leitura junta
+   todos os que estiverem na pasta, por data. **Escolhida.**
 
 ## Decisão
 
@@ -30,9 +30,12 @@ computador e no servidor. O critério: **o desfazer e o "quem fez o quê" precis
 
 ## Consequências
 
-- Os recibos guardam o conteúdo das notas (antes e depois) e viajam pelo sincronizador: ocupam
-  espaço e não têm privacidade além da do cofre. A API nunca devolve o conteúdo, só quem, o quê, onde
-  e quando.
+- Os recibos guardam o conteúdo das notas (antes e depois): ocupam espaço e não têm privacidade além
+  da do cofre. A API nunca devolve o conteúdo, só quem, o quê, onde e quando.
+- **Hoje os recibos ficam na máquina que escreveu.** A pasta `_karu/` (que também guarda
+  credenciais) está no `.stignore` e não é sincronizada. Com uma única máquina escrevendo, nada se
+  perde. Se uma segunda máquina passar a escrever, cada uma só verá e só desfará os seus recibos,
+  até que se decida sincronizar `_karu/recibos/` (sem as credenciais).
 - Com relógios diferentes, a ordem entre recibos de máquinas distintas pode divergir por segundos;
   dentro de cada máquina a ordem é a de gravação.
 - Trocar de máquina sem copiar o identificador apenas cria um arquivo novo; nada se perde.
