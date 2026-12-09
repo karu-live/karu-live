@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Instalado em /usr/local/bin/karu-deploy-entry. É o comando forçado da chave de deploy do GitHub no
+# `authorized_keys` (com `restrict`), então essa chave só consegue pedir:
+#   deploy <vX.Y.Z> <commit de 40 hex>      ou      status
+set -euo pipefail
+
+BIN="${KARU_DEPLOY_BIN:-/usr/local/bin/karu-deploy}"
+comando="${SSH_ORIGINAL_COMMAND:-}"
+if [[ $comando =~ ^deploy\ (v[0-9]+\.[0-9]+\.[0-9]+)\ ([0-9a-f]{40})$ ]]; then
+    exec "$BIN" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+elif [[ $comando == status ]]; then
+    exec "$BIN" --status
+fi
+echo "Comando não permitido." >&2
+exit 64

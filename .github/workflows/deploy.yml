@@ -1,0 +1,70 @@
+name: Deploy
+
+# Uma tag vX.Y.Z no main espera a aprovação do mantenedor no ambiente `production` e então pede o
+# deploy ao servidor por ssh, com uma chave que só pode rodar `karu-deploy-entry` (ADR 014).
+# A chave e os dados do servidor ficam só no ambiente `production`.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag a implantar (vX.Y.Z). Use uma tag antiga para voltar atrás."
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  conferir:
+    name: Conferir a tag e o CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      sha: ${{ steps.tag.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_ENTRADA: ${{ inputs.tag || github.ref_name }}
+        run: scripts/conferir-tag.sh "$TAG_ENTRADA" | tee -a "$GITHUB_OUTPUT"
+
+  implantar:
+    name: Implantar no servidor (espera a aprovação)
+    needs: conferir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Implantar por ssh (comando forçado)
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ vars.DEPLOY_HOST_KEY }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          TAG: ${{ needs.conferir.outputs.tag }}
+          SHA: ${{ needs.conferir.outputs.sha }}
+        run: |
+          set -o pipefail
+          # Mesmo se o ssh falhar: apaga a chave e deixa o fim do log no resumo da execução.
+          trap 'rm -f ~/.ssh/deploy_key; [ ! -f deploy.log ] || { echo "\`\`\`"; tail -n 20 deploy.log; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"' EXIT
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "$DEPLOY_USER@$DEPLOY_HOST" "deploy $TAG $SHA" 2>&1 | tee deploy.log
