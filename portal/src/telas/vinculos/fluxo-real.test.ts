@@ -3,6 +3,11 @@ import { iniciarPortal } from "../../aplicacao";
 import { criarApiRealVinculos } from "../../testes/api-real-vinculos";
 import { VOZ } from "../../voz";
 
+// Este teste sobe a API de verdade; sob carga (suíte inteira, CI) o padrão de 1 s por espera e de
+// 5 s por teste fica justo. As asserções não mudam, só o tempo que damos a elas.
+const ESPERA = { timeout: 15_000 };
+const LIMITE_DO_TESTE = 60_000;
+
 let api: Awaited<ReturnType<typeof criarApiRealVinculos>> | undefined;
 let parar: (() => void) | undefined;
 afterEach(async () => {
@@ -24,40 +29,40 @@ it("reconcilia, desfaz, descarta e restaura pela API real", async () => {
   const raiz = document.getElementById("app")!;
   const inicial = await api.snapshot();
   parar = iniciarPortal(raiz, { http: api.http });
-  const lateral = await vi.waitFor(() => botao(raiz, VOZ.ferramentaVinculos));
+  const lateral = await vi.waitFor(() => botao(raiz, VOZ.ferramentaVinculos), ESPERA);
   lateral.click();
   const lista = () => raiz.querySelector(".reconciliacao-alvo");
   const volta = () => lista()?.querySelectorAll("li").length ?? 0;
 
-  await vi.waitFor(() => expect(volta()).toBe(2));
+  await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect(lateral.getAttribute("aria-current")).toBe("page");
   botao(lista()!, VOZ.vinculosAdicionar).click();
-  await vi.waitFor(() => expect(volta()).toBe(1));
+  await vi.waitFor(() => expect(volta()).toBe(1), ESPERA);
   const aceito = await api.snapshot();
   expect(aceito.arquivos[api.alvo]).toContain(`[[${api.origens[1]!.slice(0, -3)}|`);
   expect(aceito.recibos).toHaveLength(1);
   expect(aceito.recibos[0]).toMatchObject({ tipo: "editar", quem: "usuario1", como: "humano" });
 
   botao(raiz, VOZ.vinculosDesfazer).click();
-  await vi.waitFor(() => expect(volta()).toBe(2));
+  await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect((await api.snapshot()).arquivos).toEqual(inicial.arquivos);
   const confirmar = vi.spyOn(window, "confirm").mockReturnValue(true);
   botao(lista()!, VOZ.vinculosDescartar).click();
-  await vi.waitFor(() => expect(volta()).toBe(1));
+  await vi.waitFor(() => expect(volta()).toBe(1), ESPERA);
   botao(raiz, VOZ.vinculosAtualizar).click();
-  await vi.waitFor(() => expect(botao(raiz, VOZ.vinculosAtualizar).disabled).toBe(false));
+  await vi.waitFor(() => expect(botao(raiz, VOZ.vinculosAtualizar).disabled).toBe(false), ESPERA);
   expect(volta()).toBe(1);
 
   const descartados = raiz.querySelector<HTMLDetailsElement>(".reconciliacao-descartados-box")!;
   descartados.open = true;
   descartados.dispatchEvent(new Event("toggle"));
-  const restaurar = await vi.waitFor(() => botao(descartados, VOZ.vinculosRestaurar));
+  const restaurar = await vi.waitFor(() => botao(descartados, VOZ.vinculosRestaurar), ESPERA);
   restaurar.click();
-  await vi.waitFor(() => expect(volta()).toBe(2));
+  await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect((await api.snapshot()).arquivos).toEqual(inicial.arquivos);
 
   botao(lista()!, VOZ.vinculosAdicionarTodos(2)).click();
-  await vi.waitFor(() => expect(raiz.textContent).toContain(VOZ.vinculosVazio));
+  await vi.waitFor(() => expect(raiz.textContent).toContain(VOZ.vinculosVazio), ESPERA);
   const lote = await api.snapshot();
   for (const caminho of api.origens)
     expect(lote.arquivos[api.alvo]).toContain(`[[${caminho.slice(0, -3)}|`);
@@ -65,12 +70,12 @@ it("reconcilia, desfaz, descarta e restaura pela API real", async () => {
   expect(lote.recibos.map(r => r.tipo)).toEqual(["editar", "desfazer", "editar"]);
 
   botao(raiz, VOZ.vinculosDesfazer).click();
-  await vi.waitFor(() => expect(volta()).toBe(2));
+  await vi.waitFor(() => expect(volta()).toBe(2), ESPERA);
   expect((await api.snapshot()).arquivos).toEqual(inicial.arquivos);
   confirmar.mockRestore();
 
   const nota = raiz.querySelector<HTMLAnchorElement>(".link-alvo-doc")!;
   nota.click();
-  await vi.waitFor(() => expect(raiz.querySelector(".karu-nota-corpo")).not.toBeNull());
+  await vi.waitFor(() => expect(raiz.querySelector(".karu-nota-corpo")).not.toBeNull(), ESPERA);
   expect(raiz.querySelector("[data-tela='vinculos']")).toBeNull();
-});
+}, LIMITE_DO_TESTE);

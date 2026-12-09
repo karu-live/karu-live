@@ -1061,13 +1061,15 @@ def test_rota_sair_durante_a_compactacao_nao_chama_a_resposta(cofre: Path, tmp_p
     import time
 
     chamadas: list[str] = []
+    desconectou = threading.Event()
 
     class Lento(Falso):
         def conversar(self, mensagens: Any, ferramentas: Any, **kw: Any) -> Any:
             sistema = mensagens[0]["content"]
             chamadas.append("resumo" if "resume o começo" in sistema else "resposta")
             if chamadas[-1] == "resumo":
-                time.sleep(0.4)  # a pessoa sai durante esta chamada
+                desconectou.set()  # a pessoa sai durante esta chamada, e não por tempo fixo
+                time.sleep(0.4)
             return super().conversar(mensagens, ferramentas, **kw)
 
     falso = Lento([[texto("Resumo do começo.")], [texto("NÃO DEVERIA SAIR")]])
@@ -1079,8 +1081,6 @@ def test_rota_sair_durante_a_compactacao_nao_chama_a_resposta(cofre: Path, tmp_p
         historico.anexar("usuario1", conversa, "user" if i % 2 == 0 else "assistant", "x" * 1500)
     cookie = "; ".join(f"{k}={v}" for k, v in ana.cookies.items())
     corpo = json.dumps({"texto": "continue"}).encode()
-    desconectou = threading.Event()
-    threading.Timer(0.15, desconectou.set).start()  # depois que o resumo começou
 
     async def executar() -> None:
         entregue = False
