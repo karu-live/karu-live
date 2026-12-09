@@ -9,6 +9,11 @@ updates:
     directory: "/portal"
     schedule:
       interval: "weekly"
+    ignore:
+      # Os tipos acompanham o Node mínimo que o projeto promete (22.12+). Subir a versão maior
+      # só junto com o Node mínimo (engines, instalar.sh, CI e guia).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
