@@ -1,6 +1,7 @@
 # ADR 014: deploy por tag, aprovado no GitHub, por ssh de comando forçado
 
-- **Status:** proposto (substitui a primeira versão deste ADR, que era "o servidor puxa")
+- **Status:** aceito (10/12/2026, depois do primeiro deploy por este caminho, a `v0.1.1`; substitui a
+  primeira versão deste ADR, que era "o servidor puxa")
 
 ## Contexto
 
