@@ -7,6 +7,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [0.1.1] — 2026-12-09
+
+Primeira versão publicada por tag, pelo novo caminho de deploy (ADR 014).
+
+### Adicionado
+
+- **Deploy por tag aprovada no GitHub (ADR 014):** uma tag `vX.Y.Z` no `main` dispara o workflow
+  `deploy.yml`, que confere a tag e o CI, espera a aprovação no ambiente `production` e pede o
+  deploy ao servidor por ssh com uma chave que só consegue rodar o comando de deploy. No servidor,
+  `karu-deploy` instala, reinicia, confere a saúde e **volta ao commit anterior se algo falhar**.
+  O `deploy/servidor/bootstrap.sh` instala as peças conferindo o hash, e `docs/deploy.md` tem o
+  passo a passo, da preparação à volta atrás.
+
 ### Alterado
 
 - **Compras:** passam a viver num único arquivo, `compartilhado/compras.md`, que a tela A Fazer lê
@@ -23,6 +36,23 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
   "Casa & Família" e "Compras & Mercado" e a leitura de compras em ambientes pessoais.
   Cofres que usam esses arquivos devem mover os itens para `compartilhado/compras.md` e
   `compartilhado/tarefas-comuns.md`.
+
+### Dependências
+
+- Portal: TypeScript 5.9 → 7.0, mermaid 11 → 12 (zera os avisos do `npm audit`), vite 8.4 e
+  vitest 5.1. `@types/node` fica na faixa 22 (o Node mínimo do projeto) e o Dependabot não propõe
+  mais saltos de versão maior dele.
+- Python: fastapi 0.165, uvicorn 0.55, pyyaml 6.0.4, edge-tts 7.4 e, só para desenvolvimento,
+  httpx 0.29 e ruff 0.17.6.
+- CI: `setup-uv` 10.4 e `setup-node` 7.2.
+
+### Corrigido
+
+- Dois testes intermitentes deixavam o `scripts/verificar.sh` vermelho ao acaso: o fluxo real de
+  vínculos do Portal (cliques descartados enquanto a tela ainda terminava a operação anterior) e a
+  rota que sai durante a compactação da conversa (dependia de um relógio fixo).
+- O ADR 005 passa a dizer o que acontece de fato: os recibos de escrita ficam na máquina que
+  escreveu, porque `_karu/` não é sincronizado.
 
 ## [0.1.0] — 2026-12-06
 
