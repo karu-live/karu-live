@@ -7,6 +7,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Avisos pelo Telegram:** `karu-alerta` avisa quando um deploy falha e, a cada 5 minutos, quando um
+  serviço do Karu ou o Portal param de responder, e de novo quando voltam.
+
+### Alterado
+
+- **Deploy sem volta automática (ADR 014):** se uma versão falhar, o servidor fica onde parou e
+  avisa; voltar é pedir, no GitHub, o deploy da última versão boa. No servidor, vale depois de
+  reinstalar as ferramentas com o `bootstrap.sh`.
+
 ## [0.1.1] — 2026-12-09
 
 Primeira versão publicada por tag, pelo novo caminho de deploy (ADR 014).

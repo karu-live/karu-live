@@ -3,7 +3,8 @@
 # Karu, pelo karu-deploy-entry (ADR 014). Uso:
 #   karu-deploy <vX.Y.Z> <commit de 40 hex>   implanta uma tag do GitHub
 #   karu-deploy --status                      mostra a versão em execução
-# Volta ao commit anterior se a versão nova não passar na checagem de saúde.
+# Se a versão nova falhar, NÃO volta sozinho: o servidor fica onde parou, o karu-alerta avisa pelo
+# Telegram e o mantenedor decide (voltar é pedir o deploy da última tag boa).
 #
 # Configuração em ~/.config/karu-deploy/config (linhas CHAVE=valor, nunca executadas):
 #   COFRE        pasta do cofre (usada pelo `karu doctor`)
@@ -12,7 +13,8 @@
 #   UNIDADES     unidades systemd de usuário a reiniciar (padrão: karu.service karu-telegram.service)
 #   ESTADO_KARU  pasta de estado do Karu (padrão: ~/.local/state/karu)
 #   ESPERA       segundos de espera pela saúde (padrão: 60)
-# Para testes, KARU_DEPLOY_INSTALAR, _REINICIAR e _SAUDE substituem esses passos.
+# Para testes, KARU_DEPLOY_INSTALAR, _REINICIAR e _SAUDE substituem esses passos, e KARU_ALERTA_BIN
+# substitui o karu-alerta.
 set -Eeuo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -20,6 +22,9 @@ CONFIG="${KARU_DEPLOY_CONFIG:-$HOME/.config/karu-deploy/config}"
 ESTADO_DEPLOY="${KARU_DEPLOY_ESTADO:-$HOME/.local/state/karu-deploy}"
 LOG="$ESTADO_DEPLOY/deploy.log"
 LOCK="$ESTADO_DEPLOY/trava"
+# Existe enquanto um deploy não termina bem; guarda a última versão que ficou boa.
+PENDENTE="$ESTADO_DEPLOY/pendente"
+ALERTA="${KARU_ALERTA_BIN:-/usr/local/bin/karu-alerta}"
 
 REPO="$HOME/karu-live" UNIDADES="karu.service karu-telegram.service"
 ESTADO_KARU="$HOME/.local/state/karu" ESPERA=60 COFRE="" URL=""
@@ -39,7 +44,11 @@ status() {
     for u in $UNIDADES; do
         printf ' %s=%s' "$u" "$(XDG_RUNTIME_DIR="/run/user/$(id -u)" systemctl --user is-active "$u" 2>/dev/null || true)"
     done
-    printf '\núltimos deploys:\n'
+    printf '\n'
+    if [ -s "$PENDENTE" ]; then
+        printf 'ATENÇÃO: o último deploy não terminou bem. Última versão boa: %s\n' "$(<"$PENDENTE")"
+    fi
+    printf 'últimos deploys:\n'
     tail -n 5 "$LOG" 2>/dev/null || true
 }
 
@@ -58,7 +67,7 @@ fi
 touch "$LOG"
 chmod 0640 "$LOG"
 exec 9>"$LOCK"
-flock -n 9 || { echo "Outro deploy está em andamento." >&2; exit 75; }
+flock -w 3 9 || { echo "Outro deploy está em andamento." >&2; exit 75; }
 
 saude_padrao() {
     "$REPO/.venv/bin/karu" doctor --cofre "$COFRE" --estado "$ESTADO_KARU" \
@@ -91,7 +100,18 @@ reiniciar() {
 }
 
 aplicar() {
-    git checkout -q --detach "$1" && instalar && reiniciar && saude
+    passo="checkout"
+    git checkout -q --detach "$1" || return 1
+    passo="instalação"
+    instalar || return 1
+    passo="reinício"
+    reiniciar || return 1
+    passo="saúde"
+    saude
+}
+
+avisar() {
+    "$ALERTA" enviar "$1" || log "AVISO não enviado pelo Telegram"
 }
 
 if [ -z "${KARU_DEPLOY_SAUDE:-}" ] && { [ -z "$COFRE" ] || [ -z "$URL" ]; }; then
@@ -118,26 +138,29 @@ if ! git merge-base --is-ancestor "$achado" refs/remotes/origin/main; then
     exit 65
 fi
 
-if [[ $achado == "$anterior" ]]; then
+if [[ $achado == "$anterior" && ! -e $PENDENTE ]]; then
     log "$tag ($achado) já está no ar; só confiro a saúde"
     if saude; then echo "DEPLOY_OK $tag $achado (sem mudança)"; exit 0; fi
     log "A CHECAGEM DE SAÚDE FALHOU na versão em execução"
+    avisar "Karu: a versão em execução ($tag) não passou na checagem de saúde. Nada foi alterado."
     exit 70
 fi
 
+# Depois de uma falha, o commit "anterior" é o que falhou: a última versão boa vem do PENDENTE.
+boa=$anterior_nome
+if [ -s "$PENDENTE" ]; then boa=$(<"$PENDENTE"); fi
+printf '%s\n' "$boa" > "$PENDENTE"
+
 log "DEPLOY $anterior_nome ($anterior) -> $tag ($achado)"
 if aplicar "$achado"; then
+    rm -f "$PENDENTE"
     log "OK $tag ($achado)"
     echo "DEPLOY_OK $tag $achado"
     exit 0
 fi
 
-log "FALHOU $tag; voltando para $anterior_nome ($anterior)"
-if aplicar "$anterior"; then
-    log "VOLTOU para $anterior_nome"
-    echo "DEPLOY_FALHOU_E_VOLTOU $tag" >&2
-    exit 70
-fi
-log "A VOLTA FALHOU; precisa de intervenção manual"
-echo "DEPLOY_FALHOU_E_A_VOLTA_TAMBEM $tag" >&2
-exit 71
+atual=$(git describe --tags --always)
+log "FALHOU $tag na etapa de $passo; o código ficou em $atual. Última versão boa: $boa"
+avisar "Karu: a atualização para $tag falhou na etapa de $passo. Nada voltou sozinho: o código está em $atual. Última versão boa: $boa. Para voltar: GitHub, Actions, Deploy, Run workflow com $boa."
+echo "DEPLOY_FALHOU $tag (última versão boa: $boa)" >&2
+exit 70

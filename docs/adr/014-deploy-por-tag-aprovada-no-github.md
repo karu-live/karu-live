@@ -1,7 +1,8 @@
 # ADR 014: deploy por tag, aprovado no GitHub, por ssh de comando forçado
 
 - **Status:** aceito (10/12/2026, depois do primeiro deploy por este caminho, a `v0.1.1`; substitui a
-  primeira versão deste ADR, que era "o servidor puxa")
+  primeira versão deste ADR, que era "o servidor puxa"). Revisto em 11/12/2026: sai a volta
+  automática, entram os avisos pelo Telegram.
 
 ## Contexto
 
@@ -41,9 +42,12 @@ há para lembrar, operar e consertar.
 - `karu-deploy` (no servidor) confere que a tag existe e resolve para o commit que o workflow
   verificou, recusa árvore com alterações, faz `checkout --detach` do commit, roda
   `scripts/instalar.sh` (`uv sync --frozen` e `npm ci`), reinicia as unidades e confere a saúde
-  (`karu doctor`, que só falha com erro, e o Portal respondendo). **Se qualquer passo falhar, volta
-  ao commit anterior**, reinstala, reinicia e confere de novo.
-- As duas cópias dos scripts do servidor ficam em `/usr/local/bin`, de `root`, instaladas por
+  (`karu doctor`, que só falha com erro, e o Portal respondendo).
+- **Se qualquer passo falhar, o servidor não volta sozinho.** Fica onde parou, avisa pelo Telegram
+  com a etapa e a última versão boa, e o mantenedor decide entre voltar e corrigir.
+- Um monitor (`karu-alerta conferir`, a cada 5 minutos) avisa também quando um serviço ou o Portal
+  param fora de um deploy.
+- Os scripts do servidor ficam em `/usr/local/bin`, de `root`, instalados por
   `deploy/servidor/bootstrap.sh` a partir de um commit exato, com o hash impresso para conferência.
   Mudar o script do servidor continua sendo ação manual do mantenedor (`AGENTS.md`, seção 7).
 - Voltar atrás é reexecutar o workflow (`workflow_dispatch`) com uma tag antiga, com a mesma
@@ -59,5 +63,7 @@ há para lembrar, operar e consertar.
   válido para quem instala por conta própria.
 - O Portal é privado (rede Tailscale): o workflow não consegue testá-lo de fora. A saúde é conferida
   pelo próprio servidor, e a execução do GitHub mostra o fim do log do deploy.
-- Não há aviso por Telegram: o resultado vive na execução do GitHub (que avisa por e-mail quando
-  falha). Se isso não bastar, o aviso entra depois como mudança pequena.
+- A volta automática, que existia na primeira versão no ar, foi retirada: o mantenedor prefere ser
+  avisado e voltar ele mesmo. O preço é que uma versão ruim fica fora do ar até ele agir.
+- O servidor passa a guardar o acesso ao bot para avisar (arquivos fora do repositório, só do
+  usuário do Karu). Se o servidor inteiro cair, o aviso cai junto.
