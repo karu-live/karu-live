@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Instalado em /usr/local/bin/karu-alerta pelo bootstrap.sh (ADR 014). Roda como o usuário do Karu.
+#   karu-alerta enviar "<texto>"   manda uma mensagem pelo Telegram
+#   karu-alerta conferir           confere serviços e Portal; avisa quando param e quando voltam
+#
+# Configuração em ~/.config/karu-deploy/config (linhas CHAVE=valor, nunca executadas):
+#   URL             endereço do Portal
+#   UNIDADES        unidades systemd de usuário vigiadas (padrão: karu.service karu-telegram.service)
+#   TELEGRAM        pasta com os arquivos telegram-token e telegram-chat (padrão: ~/.config/karu-deploy)
+#   ESPERA_MONITOR  segundos insistindo antes de declarar a queda (padrão: 30)
+# O token nunca vai para argumentos, log ou saída de erro.
+set +x
+set -Eeuo pipefail
+umask 077
+
+CONFIG="${KARU_DEPLOY_CONFIG:-$HOME/.config/karu-deploy/config}"
+ESTADO_DEPLOY="${KARU_DEPLOY_ESTADO:-$HOME/.local/state/karu-deploy}"
+MARCA="$ESTADO_DEPLOY/monitor-aviso"
+REPETIR=$(( 12 * 3600 ))
+
+UNIDADES="karu.service karu-telegram.service" URL="" ESPERA_MONITOR=30
+TELEGRAM="$HOME/.config/karu-deploy"
+if [ -r "$CONFIG" ]; then
+    while IFS='=' read -r chave valor; do
+        case "$chave" in
+            UNIDADES|URL|TELEGRAM|ESPERA_MONITOR) printf -v "$chave" '%s' "$valor" ;;
+        esac
+    done < <(grep -E '^[A-Z_]+=' "$CONFIG" || true)
+fi
+
+enviar() {
+    local token chat
+    if [ ! -r "$TELEGRAM/telegram-token" ] || [ ! -r "$TELEGRAM/telegram-chat" ]; then
+        echo "Faltam telegram-token e telegram-chat em $TELEGRAM" >&2
+        return 78
+    fi
+    token=$(tr -d '[:space:]' < "$TELEGRAM/telegram-token")
+    chat=$(tr -d '[:space:]' < "$TELEGRAM/telegram-chat")
+    if [[ ! $token =~ ^[0-9]+:[A-Za-z0-9_-]+$ || ! $chat =~ ^-?[0-9]+$ ]]; then
+        echo "Configuração do Telegram inválida em $TELEGRAM" >&2
+        return 78
+    fi
+    # O endereço com o token só passa pela entrada padrão do curl.
+    printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$token" |
+        curl --config - --silent --fail --connect-timeout 15 --max-time 45 --output /dev/null \
+            --data-urlencode "chat_id=$chat" --data-urlencode "text=$1" ||
+        { echo "Não consegui entregar o alerta." >&2; return 1; }
+}
+
+# Uma linha com o que está errado; vazio quando está tudo bem.
+problemas() {
+    local u achados=()
+    for u in $UNIDADES; do
+        XDG_RUNTIME_DIR="/run/user/$(id -u)" systemctl --user is-active --quiet "$u" ||
+            achados+=("$u parado")
+    done
+    curl -fsS --connect-timeout 5 --max-time 15 -o /dev/null "$URL" 2>/dev/null ||
+        achados+=("Portal sem resposta")
+    local IFS=';'
+    printf '%s' "${achados[*]}"
+}
+
+# Durante um deploy os serviços reiniciam, e isso não é queda. Um deploy preso há mais de 30
+# minutos deixa de calar o monitor.
+deploy_em_andamento() {
+    [ -e "$ESTADO_DEPLOY/trava" ] && ! flock -n "$ESTADO_DEPLOY/trava" true &&
+        [ -n "$(find "$ESTADO_DEPLOY/pendente" -mmin -30 2>/dev/null)" ]
+}
+
+conferir() {
+    local fim problema agora aviso=0
+    [ -n "$URL" ] || { echo "Falta URL em $CONFIG" >&2; return 78; }
+    mkdir -p "$ESTADO_DEPLOY"
+    exec 8>"$ESTADO_DEPLOY/monitor-trava"
+    flock -n 8 || return 0
+    if deploy_em_andamento; then return 0; fi
+
+    fim=$(( $(date +%s) + ESPERA_MONITOR ))
+    while problema=$(problemas); [ -n "$problema" ] && [ "$(date +%s)" -lt "$fim" ]; do
+        sleep 5
+    done
+    if deploy_em_andamento; then return 0; fi
+
+    if [ -z "$problema" ]; then
+        if [ -e "$MARCA" ]; then
+            enviar "Karu: voltou a responder." || return 1
+            rm -f "$MARCA"
+        fi
+        return 0
+    fi
+
+    echo "Karu com problema: $problema"
+    agora=$(date +%s)
+    if [ -s "$MARCA" ]; then read -r aviso < "$MARCA" || true; fi
+    [[ $aviso =~ ^[0-9]{1,12}$ ]] || aviso=0
+    if (( aviso > 0 && agora - aviso < REPETIR )); then return 0; fi
+    # A marca só é gravada se a mensagem saiu: sem isso, a próxima conferência tenta de novo.
+    enviar "Karu com problema: $problema. Nada foi alterado no servidor." || return 1
+    echo "$agora" > "$MARCA"
+}
+
+case "${1:-}" in
+    enviar) [ -n "${2:-}" ] || { echo "Uso: karu-alerta enviar \"<texto>\"" >&2; exit 64; }; enviar "$2" ;;
+    conferir) conferir ;;
+    *) echo "Uso: karu-alerta enviar \"<texto>\" | conferir" >&2; exit 64 ;;
+esac

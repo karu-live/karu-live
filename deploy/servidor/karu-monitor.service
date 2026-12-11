@@ -1,0 +1,6 @@
+[Unit]
+Description=Confere o Karu e avisa pelo Telegram quando ele para ou volta
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/karu-alerta conferir

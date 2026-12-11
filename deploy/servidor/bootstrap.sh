@@ -2,9 +2,10 @@
 # Instalação (e reinstalação) das ferramentas de deploy no servidor do Karu (ADR 014).
 # Rode como root:
 #   bash bootstrap.sh <commit-revisado> '<chave pública ssh-ed25519 da chave de deploy do GitHub>'
-# Ele baixa os dois scripts do GitHub nesse commit exato, imprime o sha256 de cada um para você
-# conferir, instala como root em /usr/local/bin e autoriza a chave no usuário que roda o Karu,
-# restrita ao comando forçado `karu-deploy-entry`. Não mexe em mais nada do servidor.
+# Ele baixa os scripts e as unidades do monitor do GitHub nesse commit exato, imprime o sha256 de
+# cada um para você conferir, instala os scripts como root em /usr/local/bin e as unidades no
+# usuário que roda o Karu, e autoriza a chave nele, restrita ao comando forçado
+# `karu-deploy-entry`. Não liga o monitor nem mexe em mais nada do servidor.
 # KARU_USER muda o usuário (padrão: karu). O repositório vem de KARU_REPO_GITHUB (padrão abaixo).
 set -euo pipefail
 
@@ -22,15 +23,24 @@ id "$KARU_USER" >/dev/null 2>&1 || { echo "O usuário $KARU_USER não existe." >
 trabalho=$(mktemp -d)
 trap 'rm -rf "$trabalho"' EXIT
 base="https://raw.githubusercontent.com/$REPO_GITHUB/$sha/deploy/servidor"
-for arquivo in karu-deploy karu-deploy-entry; do
+scripts=(karu-deploy karu-deploy-entry karu-alerta)
+unidades=(karu-monitor.service karu-monitor.timer)
+for arquivo in "${scripts[@]}" "${unidades[@]}"; do
     curl -fsSL "$base/$arquivo" -o "$trabalho/$arquivo"
-    bash -n "$trabalho/$arquivo"
     sha256sum "$trabalho/$arquivo"
 done
-install -o root -g root -m 0755 "$trabalho/karu-deploy" /usr/local/bin/karu-deploy
-install -o root -g root -m 0755 "$trabalho/karu-deploy-entry" /usr/local/bin/karu-deploy-entry
+for arquivo in "${scripts[@]}"; do bash -n "$trabalho/$arquivo"; done
+for arquivo in "${scripts[@]}"; do
+    install -o root -g root -m 0755 "$trabalho/$arquivo" "/usr/local/bin/$arquivo"
+done
 
 casa=$(getent passwd "$KARU_USER" | cut -d: -f6)
+
+# As unidades são escritas pelo próprio usuário: o root não grava dentro da pasta dele.
+runuser -u "$KARU_USER" -- mkdir -p "$casa/.config/systemd/user"
+for arquivo in "${unidades[@]}"; do
+    runuser -u "$KARU_USER" -- tee "$casa/.config/systemd/user/$arquivo" < "$trabalho/$arquivo" >/dev/null
+done
 
 # Esqueleto da configuração (só se ainda não existir); COFRE e URL você preenche.
 config="$casa/.config/karu-deploy/config"
@@ -60,5 +70,6 @@ else
     echo "Chave de deploy autorizada para $KARU_USER, com comando forçado."
 fi
 
+echo "O monitor não foi ligado: configure o Telegram e siga docs/deploy.md."
 echo "Instalado. Estado atual:"
 runuser -u "$KARU_USER" -- /usr/local/bin/karu-deploy --status || true

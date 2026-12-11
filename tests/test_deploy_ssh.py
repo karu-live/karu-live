@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +18,7 @@ PASTA = Path(__file__).resolve().parents[1] / "deploy" / "servidor"
 DEPLOY = PASTA / "karu-deploy"
 ENTRADA = PASTA / "karu-deploy-entry"
 BOOTSTRAP = PASTA / "bootstrap.sh"
+ALERTA = PASTA / "karu-alerta"
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "usuario1",
@@ -65,15 +67,23 @@ class Ambiente:
     def registro_texto(self) -> str:
         return self.registro.read_text() if self.registro.exists() else ""
 
+    def avisos(self) -> str:
+        arquivo = self.raiz / "avisos.txt"
+        return arquivo.read_text() if arquivo.exists() else ""
+
     def rodar(
         self,
         *args: str,
         saude: str | None = "true",
         extra: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        alerta = self.raiz / "karu-alerta-falso"
+        alerta.write_text(f'#!/usr/bin/env bash\necho "$2" >> {self.raiz}/avisos.txt\n')
+        alerta.chmod(0o755)
         env = {
             **os.environ,
             **GIT_ENV,
+            "KARU_ALERTA_BIN": str(alerta),  # nunca o karu-alerta instalado na máquina
             "HOME": str(self.raiz / "casa"),
             "KARU_DEPLOY_CONFIG": str(self.config),
             "KARU_DEPLOY_ESTADO": str(self.estado),
@@ -203,34 +213,81 @@ def test_ja_no_ar_com_saude_ruim_falha(amb: Ambiente) -> None:
     assert amb.registro_texto() == ""
 
 
-def test_falha_de_saude_volta_ao_commit_anterior(amb: Ambiente) -> None:
+def nova_versao(amb: Ambiente) -> str:
     amb.commit("novo")
-    sha = amb.tag("v0.1.1")
-    antes = amb.cabeca()
-    r = amb.rodar("v0.1.1", sha, saude=f'test "$(git rev-parse HEAD)" != "{sha}"')
-    assert r.returncode == 70
-    assert "DEPLOY_FALHOU_E_VOLTOU" in r.stderr
-    assert amb.cabeca() == antes
-    assert amb.registro_texto().count("instalou") == 2  # a nova, depois a anterior
+    return amb.tag("v0.1.1")
 
 
-def test_falha_na_volta_tambem(amb: Ambiente) -> None:
-    amb.commit("novo")
-    sha = amb.tag("v0.1.1")
+def so_falha_em(sha: str) -> str:
+    return f'test "$(git rev-parse HEAD)" != "{sha}"'
+
+
+def test_falha_de_saude_nao_volta_e_avisa(amb: Ambiente) -> None:
+    sha = nova_versao(amb)
     r = amb.rodar("v0.1.1", sha, saude="false")
-    assert r.returncode == 71
-    assert "DEPLOY_FALHOU_E_A_VOLTA_TAMBEM" in r.stderr
-
-
-def test_falha_na_instalacao_tambem_volta(amb: Ambiente) -> None:
-    amb.commit("novo")
-    sha = amb.tag("v0.1.1")
-    antes = amb.cabeca()
-    instalar = f'test "$(git rev-parse HEAD)" != "{sha}"'
-    r = amb.rodar("v0.1.1", sha, extra={"KARU_DEPLOY_INSTALAR": instalar})
     assert r.returncode == 70
+    assert "DEPLOY_FALHOU v0.1.1 (última versão boa: v0.1.0)" in r.stderr
+    assert amb.cabeca() == sha  # sem volta automática
+    assert amb.registro_texto().count("instalou") == 1
+    assert "etapa de saúde" in amb.avisos()
+    assert "Run workflow com v0.1.0" in amb.avisos()
+
+
+@pytest.mark.parametrize(
+    ("variavel", "etapa"),
+    [("KARU_DEPLOY_INSTALAR", "instalação"), ("KARU_DEPLOY_REINICIAR", "reinício")],
+)
+def test_falha_antes_da_saude_diz_a_etapa(amb: Ambiente, variavel: str, etapa: str) -> None:
+    sha = nova_versao(amb)
+    r = amb.rodar("v0.1.1", sha, extra={variavel: "false"})
+    assert r.returncode == 70
+    assert amb.cabeca() == sha
+    assert f"etapa de {etapa}" in amb.avisos()
+
+
+def test_repetir_a_tag_que_falhou_reinstala(amb: Ambiente) -> None:
+    sha = nova_versao(amb)
+    assert amb.rodar("v0.1.1", sha, extra={"KARU_DEPLOY_INSTALAR": "false"}).returncode == 70
+    r = amb.rodar("v0.1.1", sha)  # só conferir a saúde diria OK sem ter instalado
+    assert r.returncode == 0, r.stderr
+    assert "sem mudança" not in r.stdout
+    assert "instalou" in amb.registro_texto()
+
+
+def test_ultima_versao_boa_sobrevive_a_duas_falhas(amb: Ambiente) -> None:
+    sha = nova_versao(amb)
+    amb.rodar("v0.1.1", sha, saude="false")
+    r = amb.rodar("v0.1.1", sha, saude="false")
+    assert "última versão boa: v0.1.0" in r.stderr
+    assert "Última versão boa: v0.1.0" in amb.rodar("--status").stdout
+
+
+def test_voltar_a_mao_e_pedir_a_tag_boa(amb: Ambiente) -> None:
+    antes = amb.cabeca()
+    sha = nova_versao(amb)
+    amb.rodar("v0.1.1", sha, saude=so_falha_em(sha))
+    r = amb.rodar("v0.1.0", antes, saude=so_falha_em(sha))
+    assert r.returncode == 0, r.stderr
     assert amb.cabeca() == antes
-    assert "reiniciou" in amb.registro_texto()  # só reiniciou ao voltar
+    assert "ATENÇÃO" not in amb.rodar("--status").stdout
+
+
+def test_versao_no_ar_doente_avisa(amb: Ambiente) -> None:
+    amb.rodar("v0.1.0", amb.cabeca(), saude="false")
+    assert "não passou na checagem de saúde" in amb.avisos()
+
+
+def test_deploy_bom_nao_avisa(amb: Ambiente) -> None:
+    sha = nova_versao(amb)
+    assert amb.rodar("v0.1.1", sha).returncode == 0
+    assert amb.avisos() == ""
+
+
+def test_aviso_que_nao_sai_fica_no_log(amb: Ambiente) -> None:
+    sha = nova_versao(amb)
+    r = amb.rodar("v0.1.1", sha, saude="false", extra={"KARU_ALERTA_BIN": "/nao/existe"})
+    assert r.returncode == 70
+    assert "AVISO não enviado" in (amb.estado / "deploy.log").read_text()
 
 
 def test_outro_deploy_em_andamento(amb: Ambiente) -> None:
@@ -361,3 +418,144 @@ def test_bootstrap_exige_root() -> None:
     r = bootstrap("a" * 40, CHAVE)
     assert r.returncode == 77
     assert "como root" in r.stderr
+
+
+def test_bootstrap_instala_so_o_que_existe_no_repositorio() -> None:
+    texto = BOOTSTRAP.read_text()
+    for arquivo in PASTA.iterdir():
+        if arquivo != BOOTSTRAP:
+            assert arquivo.name in texto, f"o bootstrap não instala {arquivo.name}"
+
+
+# --- karu-alerta -----------------------------------------------------------------------------
+
+TOKEN = "123456:token-inventado_para-teste"
+
+
+@dataclass
+class Monitor:
+    raiz: Path
+
+    def preparar(self) -> None:
+        pasta = self.raiz / "bin"
+        pasta.mkdir()
+        # curl falso: o envio (--config) registra argumentos e entrada; o resto é a sonda do Portal.
+        (pasta / "curl").write_text(
+            "#!/usr/bin/env bash\n"
+            f'if [[ " $* " == *" --config "* ]]; then\n'
+            f"    [ -e {self.raiz}/telegram-fora ] && exit 22\n"
+            f"    cat >> {self.raiz}/entrada.txt\n"
+            f'    printf "%s\\n" "$*" >> {self.raiz}/envios.txt\n'
+            "else\n"
+            f"    [ ! -e {self.raiz}/portal-fora ]\n"
+            "fi\n"
+        )
+        (pasta / "systemctl").write_text(
+            f'#!/usr/bin/env bash\n! grep -qx "${{@: -1}}" {self.raiz}/parados 2>/dev/null\n'
+        )
+        for falso in pasta.iterdir():
+            falso.chmod(0o755)
+        telegram = self.raiz / "telegram"
+        telegram.mkdir()
+        (telegram / "telegram-token").write_text(TOKEN + "\n")
+        (telegram / "telegram-chat").write_text("42\n")
+        (self.raiz / "config").write_text(
+            f"URL=http://portal.invalid\nTELEGRAM={telegram}\nESPERA_MONITOR=0\n"
+        )
+
+    def rodar(self, *args: str) -> subprocess.CompletedProcess[str]:
+        env = {
+            **os.environ,
+            "PATH": f"{self.raiz / 'bin'}:{os.environ['PATH']}",
+            "HOME": str(self.raiz),
+            "KARU_DEPLOY_CONFIG": str(self.raiz / "config"),
+            "KARU_DEPLOY_ESTADO": str(self.raiz / "estado"),
+        }
+        return subprocess.run(
+            ["bash", str(ALERTA), *args], capture_output=True, text=True, env=env, check=False
+        )
+
+    def envios(self) -> list[str]:
+        arquivo = self.raiz / "envios.txt"
+        return arquivo.read_text().splitlines() if arquivo.exists() else []
+
+
+@pytest.fixture
+def monitor(tmp_path: Path) -> Monitor:
+    m = Monitor(tmp_path)
+    m.preparar()
+    return m
+
+
+def test_enviar_nao_expoe_o_token(monitor: Monitor) -> None:
+    r = monitor.rodar("enviar", "mensagem de teste")
+    assert r.returncode == 0, r.stderr
+    assert "text=mensagem de teste" in monitor.envios()[0]
+    assert TOKEN not in monitor.envios()[0] + r.stdout + r.stderr
+    assert TOKEN in (monitor.raiz / "entrada.txt").read_text()
+
+
+def test_enviar_sem_configuracao(monitor: Monitor) -> None:
+    (monitor.raiz / "telegram" / "telegram-chat").unlink()
+    r = monitor.rodar("enviar", "x")
+    assert r.returncode == 78
+    assert monitor.envios() == []
+
+
+def test_tudo_bem_nao_avisa(monitor: Monitor) -> None:
+    r = monitor.rodar("conferir")
+    assert r.returncode == 0, r.stderr
+    assert monitor.envios() == []
+
+
+def test_queda_avisa_uma_vez_e_depois_a_volta(monitor: Monitor) -> None:
+    (monitor.raiz / "parados").write_text("karu-telegram.service\n")
+    (monitor.raiz / "portal-fora").touch()
+    assert monitor.rodar("conferir").returncode == 0
+    assert monitor.rodar("conferir").returncode == 0  # não repete antes de 12 h
+    assert len(monitor.envios()) == 1
+    assert "karu-telegram.service parado;Portal sem resposta" in monitor.envios()[0]
+    (monitor.raiz / "parados").unlink()
+    (monitor.raiz / "portal-fora").unlink()
+    monitor.rodar("conferir")
+    monitor.rodar("conferir")
+    assert len(monitor.envios()) == 2
+    assert "voltou a responder" in monitor.envios()[1]
+
+
+def test_queda_longa_avisa_de_novo(monitor: Monitor) -> None:
+    (monitor.raiz / "portal-fora").touch()
+    monitor.rodar("conferir")
+    (monitor.raiz / "estado" / "monitor-aviso").write_text("1\n")
+    monitor.rodar("conferir")
+    assert len(monitor.envios()) == 2
+
+
+def test_aviso_nao_entregue_e_tentado_de_novo(monitor: Monitor) -> None:
+    (monitor.raiz / "portal-fora").touch()
+    (monitor.raiz / "telegram-fora").touch()
+    assert monitor.rodar("conferir").returncode == 1
+    (monitor.raiz / "telegram-fora").unlink()
+    assert monitor.rodar("conferir").returncode == 0
+    assert len(monitor.envios()) == 1
+
+
+@pytest.mark.parametrize(("idade", "avisos"), [(0, 0), (3600, 1)])
+def test_deploy_em_andamento_cala_o_monitor_por_um_tempo(
+    monitor: Monitor, idade: int, avisos: int
+) -> None:
+    (monitor.raiz / "portal-fora").touch()
+    estado = monitor.raiz / "estado"
+    estado.mkdir()
+    pendente = estado / "pendente"
+    pendente.write_text("v0.1.0\n")
+    quando = time.time() - idade
+    os.utime(pendente, (quando, quando))
+    segura = subprocess.Popen(["flock", str(estado / "trava"), "sleep", "5"])
+    try:
+        time.sleep(0.5)
+        monitor.rodar("conferir")
+    finally:
+        segura.kill()
+        segura.wait()
+    assert len(monitor.envios()) == avisos
