@@ -16,7 +16,7 @@ Actions › Deploy › conferir      (formato da tag, commit no main, check `ver
 Actions › Deploy › implantar     (espera a sua aprovação no ambiente `production`)
         │   ssh com a chave de deploy: "deploy vX.Y.Z <sha>"
         ▼
-servidor: karu-deploy            (instala, reinicia, confere a saúde; volta se falhar)
+servidor: karu-deploy            (instala, reinicia, confere a saúde; avisa se falhar)
 ```
 
 ## O que existe
@@ -26,9 +26,11 @@ servidor: karu-deploy            (instala, reinicia, confere a saúde; volta se 
 | GitHub | `.github/workflows/deploy.yml` | confere a tag, espera a aprovação, pede o deploy |
 | GitHub | ambiente `production` | guarda a chave ssh e os dados do servidor; só aceita `main` e `v*` |
 | Servidor | `/usr/local/bin/karu-deploy-entry` | comando forçado da chave: só aceita `deploy vX.Y.Z <sha>` e `status` |
-| Servidor | `/usr/local/bin/karu-deploy` | aplica a tag, confere a saúde e volta ao commit anterior se falhar |
+| Servidor | `/usr/local/bin/karu-deploy` | aplica a tag, confere a saúde e avisa se falhar |
+| Servidor | `/usr/local/bin/karu-alerta` | manda o aviso pelo Telegram; `conferir` vigia serviços e Portal |
+| Servidor | `karu-monitor.timer` (usuário do Karu) | roda `karu-alerta conferir` a cada 5 minutos |
 | Servidor | `~/.config/karu-deploy/config` | `COFRE` e `URL` (linhas `CHAVE=valor`, nunca executadas) |
-| Repositório | `deploy/servidor/bootstrap.sh` | instala as duas peças do servidor e autoriza a chave |
+| Repositório | `deploy/servidor/bootstrap.sh` | instala as peças do servidor e autoriza a chave |
 
 ## Preparar (uma vez)
 
@@ -84,6 +86,8 @@ PR ou issue.
    ssh -i ./karu-deploy-key <usuario>@<servidor> id          # deve responder "Comando não permitido."
    ```
 
+6. **Ligar os avisos.** Veja "Avisos pelo Telegram", abaixo.
+
 O primeiro deploy deixa o código do servidor em HEAD solto (`detached`). Daí em diante o
 `scripts/atualizar.sh`, que faz `git pull --ff-only`, não serve mais nesse servidor.
 
@@ -105,14 +109,49 @@ O primeiro deploy deixa o código do servidor em HEAD solto (`detached`). Daí e
    servidor, com `DEPLOY_OK vX.Y.Z <sha>` quando deu certo.
 5. Confira: `ssh -i ./karu-deploy-key <usuario>@<servidor> status` e abra o Portal.
 
+## Avisos pelo Telegram
+
+O `karu-alerta` avisa em dois casos: quando um deploy falha, na hora, e quando um serviço do Karu ou
+o Portal param de responder (conferência a cada 5 minutos; repete a cada 12 horas enquanto durar e
+avisa quando voltar).
+
+Como o usuário do Karu, no servidor:
+
+1. Crie `telegram-token` (o token do bot) e `telegram-chat` (o id numérico de quem recebe) em
+   `~/.config/karu-deploy/`, com permissão `600`. Se outra rotina do servidor já tem esses dois
+   arquivos, não os copie: aponte para a pasta com `TELEGRAM=<pasta>` na configuração. O token é
+   segredo: só o mantenedor o grava.
+2. Envie um aviso de teste e confira que chegou:
+
+   ```bash
+   karu-alerta enviar "teste de aviso do Karu"
+   ```
+
+3. Ligue o monitor:
+
+   ```bash
+   export XDG_RUNTIME_DIR=/run/user/$(id -u)
+   systemctl --user daemon-reload
+   systemctl --user enable --now karu-monitor.timer
+   ```
+
+Antes de parar o Karu de propósito (manutenção), pare o monitor com
+`systemctl --user stop karu-monitor.timer` e religue depois.
+
 ## Voltar atrás
 
-- **Se o deploy falhou**, o servidor já voltou sozinho ao commit anterior (resumo com
-  `DEPLOY_FALHOU_E_VOLTOU`). Leia o log, corrija por PR e crie uma tag nova.
-- **Para voltar de propósito** a uma tag antiga: **Actions › Deploy › Run workflow**, informe a tag
-  antiga e aprove da mesma forma. A tag precisa estar no `main`, o que vale para qualquer tag
-  publicada. Tags não se movem nem se apagam; o caminho normal de correção é uma tag nova com o
-  revert.
+**O servidor não volta sozinho.** Se o deploy falha, o código fica onde parou, chega um aviso com a
+etapa que falhou e a última versão boa, e quem decide é o mantenedor:
+
+1. Leia o resumo da execução no GitHub (`DEPLOY_FALHOU`) e, no servidor,
+   `~/.local/state/karu-deploy/deploy.log` e `journalctl --user -u karu`.
+2. **Para voltar:** **Actions › Deploy › Run workflow**, informe a última versão boa e aprove da
+   mesma forma. A tag precisa estar no `main`, o que vale para qualquer tag publicada.
+3. **Para seguir em frente:** corrija por PR e crie uma tag nova. Se a causa foi passageira (rede
+   durante a instalação, por exemplo), reexecute o workflow da mesma tag: o servidor reinstala tudo.
+
+O mesmo passo 2 serve para voltar de propósito a uma tag antiga. Tags não se movem nem se apagam; o
+caminho normal de correção é uma tag nova com o revert.
 
 ## Quando algo falha
 
@@ -121,8 +160,7 @@ O primeiro deploy deixa o código do servidor em HEAD solto (`detached`). Daí e
 | `64` | pedido mal formado | só acontece fora do workflow; use `deploy vX.Y.Z <sha de 40 hex>` |
 | `65` | tag inexistente, commit diferente do que o workflow verificou, ou commit fora do `main` | confira a tag e o `main`; nunca force |
 | `66` | há alterações locais no código do servidor | alguém editou o clone; veja `git status` lá e decida o que fazer com elas |
-| `70` | a versão nova falhou na saúde (e voltou) ou o que está no ar já estava doente | leia `~/.local/state/karu-deploy/deploy.log` e `journalctl --user -u karu` |
-| `71` | falhou e **a volta também falhou** | o Karu pode estar fora do ar: intervenção manual no servidor, com autorização do dono |
+| `70` | a versão nova falhou (e **continua lá**) ou o que está no ar já estava doente | leia `~/.local/state/karu-deploy/deploy.log` e `journalctl --user -u karu` |
 | `75` | outro deploy em andamento | espere terminar e repita |
 | `78` | faltam `COFRE` e `URL` na configuração | preencha `~/.config/karu-deploy/config` |
 
@@ -140,8 +178,9 @@ existe no `main`, mas deve ser trocada do mesmo jeito.
 
 - O Portal é privado: o workflow não o testa de fora. A saúde é conferida pelo servidor
   (`karu doctor` e o Portal respondendo em `URL`).
-- Não há aviso por Telegram; o resultado fica na execução do GitHub, que avisa por e-mail quando
-  falha.
+- Depois de um deploy que falhou, o Karu pode ficar fora do ar até o mantenedor agir.
+- O monitor roda no próprio servidor: se o servidor inteiro cair ou perder a rede, nenhum aviso sai.
+- Recusas (saídas `64` a `66`, `75` e `78`) não mandam aviso: nada mudou, e o GitHub mostra a falha.
 - O ambiente `production` permite que quem criou a tag aprove a própria execução (o projeto tem um
   só mantenedor). A aprovação protege contra uma conta ou um token comprometido, não contra o
   próprio mantenedor.
