@@ -1,6 +1,6 @@
 [project]
 name = "karu"
-version = "0.1.1"
+version = "0.1.2"
 description = "Karu: segundo cérebro colaborativo em Markdown para casais, famílias e pequenas equipes."
 readme = "README.md"
 license = { text = "MIT" }

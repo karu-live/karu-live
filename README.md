@@ -28,14 +28,14 @@ projetos e áreas com adição rápida inteligente), **Caixa de Entrada**, **Map
 
 ---
 
-## Sistemas suportados (versão 0.1.0)
+## Sistemas suportados (série 0.1)
 
-| Sistema | Situação na 0.1.0 |
+| Sistema | Situação na série 0.1 |
 | :--- | :--- |
 | **Linux** (Ubuntu 26.04, Fedora 45 e Manjaro) | Testado e suportado |
 | **Outro Linux com `systemd`** | Deve funcionar seguindo os mesmos passos |
 | **Windows** | Nativo não é suportado; apenas via WSL2 (sem garantia oficial nesta versão) |
-| **macOS** | Fora da 0.1.0 (script próprio e `launchd` previstos para 0.2.0) |
+| **macOS** | Fora da série 0.1 (script próprio e `launchd` previstos para 0.2.0) |
 
 O que foi e o que ainda não foi testado em máquina real está no [CHANGELOG](CHANGELOG.md).
 
