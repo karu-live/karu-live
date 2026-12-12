@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import stat
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "conferir-tag.sh"
 
@@ -146,3 +148,25 @@ def test_falha_ao_consultar_o_github_e_recusada(amb: Ambiente) -> None:
     r = amb.rodar("v0.1.1")
     assert r.returncode == 1
     assert "não consegui consultar" in r.stderr
+
+
+WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+
+
+def passos_com_tee() -> list[tuple[str, str]]:
+    achados: list[tuple[str, str]] = []
+    for arquivo in sorted(WORKFLOWS.glob("*.yml")):
+        fluxo = yaml.safe_load(arquivo.read_text())
+        for nome_job, job in fluxo["jobs"].items():
+            for passo in job.get("steps", []):
+                comando = passo.get("run", "")
+                if re.search(r"\|\s*tee\b", comando):
+                    achados.append((f"{arquivo.name}:{nome_job}", comando))
+    return achados
+
+
+@pytest.mark.parametrize(("onde", "comando"), passos_com_tee())
+def test_passo_que_entrega_a_saida_ao_tee_usa_pipefail(onde: str, comando: str) -> None:
+    # No GitHub Actions o shell padrão é `bash -e`, sem pipefail: o erro do primeiro comando do
+    # pipe some e o passo termina verde (aconteceu com a conferência da tag).
+    assert "pipefail" in comando, f"{onde}: falta `set -o pipefail` antes do tee"
