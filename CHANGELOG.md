@@ -7,6 +7,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Corrigido
+
+- **Deploy:** a conferência da tag no `deploy.yml` terminava verde mesmo quando recusava a tag
+  (por exemplo `0.1.1`, sem o `v`), porque o erro sumia atrás do `tee`. Agora o job falha.
+
 ## [0.1.2] — 2026-12-11
 
 Primeira versão com o deploy sem volta automática: quem decide voltar é o mantenedor.

@@ -40,7 +40,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_ENTRADA: ${{ inputs.tag || github.ref_name }}
-        run: scripts/conferir-tag.sh "$TAG_ENTRADA" | tee -a "$GITHUB_OUTPUT"
+        run: |
+          # Sem pipefail, o erro do script some atrás do tee e o job termina verde.
+          set -o pipefail
+          scripts/conferir-tag.sh "$TAG_ENTRADA" | tee -a "$GITHUB_OUTPUT"
 
   implantar:
     name: Implantar no servidor (espera a aprovação)

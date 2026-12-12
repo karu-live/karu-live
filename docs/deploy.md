@@ -145,8 +145,8 @@ etapa que falhou e a última versão boa, e quem decide é o mantenedor:
 
 1. Leia o resumo da execução no GitHub (`DEPLOY_FALHOU`) e, no servidor,
    `~/.local/state/karu-deploy/deploy.log` e `journalctl --user -u karu`.
-2. **Para voltar:** **Actions › Deploy › Run workflow**, informe a última versão boa e aprove da
-   mesma forma. A tag precisa estar no `main`, o que vale para qualquer tag publicada.
+2. **Para voltar:** **Actions › Deploy › Run workflow**, informe a última versão boa **com o "v"**
+   (`v0.1.1`, não `0.1.1`) e aprove da mesma forma. A tag precisa estar no `main`, o que vale para qualquer tag publicada.
 3. **Para seguir em frente:** corrija por PR e crie uma tag nova. Se a causa foi passageira (rede
    durante a instalação, por exemplo), reexecute o workflow da mesma tag: o servidor reinstala tudo.
 
