@@ -7,6 +7,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [0.1.2] — 2026-12-11
+
+Primeira versão com o deploy sem volta automática: quem decide voltar é o mantenedor.
+
 ### Adicionado
 
 - **Avisos pelo Telegram:** `karu-alerta` avisa quando um deploy falha e, a cada 5 minutos, quando um
@@ -17,6 +21,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - **Deploy sem volta automática (ADR 014):** se uma versão falhar, o servidor fica onde parou e
   avisa; voltar é pedir, no GitHub, o deploy da última versão boa. No servidor, vale depois de
   reinstalar as ferramentas com o `bootstrap.sh`.
+
+### Corrigido
+
+- **README:** o quadro de sistemas suportados falava só da 0.1.0; passa a falar da série 0.1.
 
 ## [0.1.1] — 2026-12-09
 
