@@ -1,8 +1,8 @@
 """`karu doctor`: o diagnóstico da instalação (Linux). Só leitura; sem rede, a não ser com `--rede`.
 
 Um verificador por assunto (`cofre`, `login`, `estado`, `portal`, `ia`, `telegram`, `ambiente`,
-`syncthing`, `rede`); este módulo só os reúne. Nenhum verificador expõe chave, token, senha, código
-nem o texto das notas, e um que falhe vira um item ❌ sem derrubar os outros.
+`syncthing`, `dependencias`, `rede`); este módulo só os reúne. Nenhum verificador expõe chave,
+token, senha, código nem o texto das notas, e um que falhe vira um item ❌ sem derrubar os outros.
 """
 
 from __future__ import annotations
@@ -12,7 +12,18 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from karu.doctor import ambiente, backup, cofre, estado, ia, login, portal, syncthing, telegram
+from karu.doctor import (
+    ambiente,
+    backup,
+    cofre,
+    dependencias,
+    estado,
+    ia,
+    login,
+    portal,
+    syncthing,
+    telegram,
+)
 from karu.doctor import rede as conexao
 from karu.doctor.modelo import Item, Nivel, Relatorio, erro
 from karu.doctor.varredura import Varredura, varrer
@@ -31,6 +42,7 @@ class Opcoes:
     ambiente: Mapping[str, str] | None = None
     agora: Callable[[], datetime] | None = None
     conectar: conexao.Conectar = conexao.conectar_tls
+    sonda: Callable[[], dependencias.Sonda] = dependencias.sondar
 
 
 def _seguro(id_: str, area: str, funcao: Callable[[], list[Item]]) -> list[Item]:
@@ -90,6 +102,9 @@ def executar(opcoes: Opcoes) -> Relatorio:
     )
     relatorio.itens += _seguro(
         "ambiente", ambiente.AREA, lambda: ambiente.verificar(opcoes.cofre, pasta_estado)
+    )
+    relatorio.itens += _seguro(
+        "dependencias", dependencias.AREA, lambda: dependencias.verificar(opcoes.sonda)
     )
     if varredura is not None:
         relatorio.itens += _seguro(

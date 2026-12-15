@@ -9,6 +9,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- **`karu doctor`:** nova área "As ferramentas de fora" mostra o `ffmpeg` e o `whisper.cpp`, e avisa
+  quando o `ffmpeg` está abaixo do recomendado (7.0). Sem eles é só informação, não alarme.
+- **Documento de dependências** (`docs/dependencias.md`): tudo que o Karu usa fora do código, para
+  que serve e a versão testada.
 - **Cobertura dos testes:** a verificação passa a medir quanto do código os testes percorrem
   (Python 91% e Portal 91,7% das linhas na primeira medição) e falha se cair abaixo de 88%.
 
