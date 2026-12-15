@@ -73,9 +73,9 @@ etapa "Bandit (severidade média ou alta)" uv run --frozen bandit -r src/ --seve
 etapa "ruff check" uv run --frozen ruff check .
 etapa "ruff format --check" uv run --frozen ruff format --check .
 etapa "mypy (estrito)" uv run --frozen mypy
-etapa "pytest (sem rede)" uv run --frozen pytest
+etapa "pytest (sem rede, com cobertura)" uv run --frozen pytest --cov
 etapa "portal: tsc --noEmit" npm --prefix portal run typecheck
-etapa "portal: vitest" npm --prefix portal test
+etapa "portal: vitest (com cobertura)" npm --prefix portal run test:cobertura
 etapa "portal: vite build" npm --prefix portal run build
 
 gitleaks_arvore() {

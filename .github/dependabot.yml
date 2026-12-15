@@ -1,14 +1,22 @@
 version: 2
 updates:
+  # Um PR por semana para cada ecossistema (agrupa as atualizações de versão). Os alertas de
+  # segurança continuam saindo em PR separado e na hora.
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      python:
+        patterns: ["*"]
 
   - package-ecosystem: "npm"
     directory: "/portal"
     schedule:
       interval: "weekly"
+    groups:
+      portal:
+        patterns: ["*"]
     ignore:
       # Os tipos acompanham o Node mínimo que o projeto promete (22.12+). Subir a versão maior
       # só junto com o Node mínimo (engines, instalar.sh, CI e guia).
@@ -19,3 +27,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      acoes:
+        patterns: ["*"]
