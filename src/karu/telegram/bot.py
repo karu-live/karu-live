@@ -515,6 +515,7 @@ class Bot:
             "tipo_proibido": textos.MIDIA_TIPO_PROIBIDO,
             "grande": textos.MIDIA_GRANDE,
             "vazio": textos.MIDIA_VAZIA,
+            "audio_formato": textos.AUDIO_FORMATO,
         }
         self._dizer(chat_id, mensagens.get(erro.codigo, textos.FALHA))
 

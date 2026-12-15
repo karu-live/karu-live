@@ -137,6 +137,10 @@ EMAIL_VAZIO = "Nenhum e-mail novo com a etiqueta ak3. Marque um no Gmail e mande
 EMAIL_FALHOU = "Não consegui terminar a coleta do Gmail. Confira a conexão e tente /email de novo."
 AUDIO_SEM_CONFIG = "A transcrição de áudio ainda precisa ser configurada nesta instalação."
 AUDIO_RUIDO = "Ignorei esse áudio porque pareceu só ruído ou silêncio; nada foi gravado."
+AUDIO_FORMATO = (
+    "Só consigo transcrever a mensagem de voz do Telegram (pelo microfone). "
+    "Esse áudio está em outro formato e nada foi gravado."
+)
 AUDIO_FALHOU = "Não consegui transcrever esse áudio agora. Tente gravar de novo."
 MIDIA_GRANDE = "Esse arquivo passa do limite de tamanho permitido e não foi baixado."
 MIDIA_TIPO_PROIBIDO = "Não aceito esse tipo de arquivo por segurança."

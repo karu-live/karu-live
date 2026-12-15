@@ -59,7 +59,9 @@ pessoa. Trocar a senha pelo convite não desfaz.
   com a mensagem intacta em `## Nas minhas palavras` e botão **Desfazer**.
 - **Áudio e voz:** baixado com limite de tamanho e transcrito localmente via `ffmpeg` +
   `whisper.cpp` (`KARU_WHISPER_BIN` e `KARU_WHISPER_MODEL`). Ruído de silêncio é descartado sem
-  sujar o cofre. Sem Whisper configurado, o bot avisa sem falhar.
+  sujar o cofre. Sem Whisper configurado, o bot avisa sem falhar. **Só a mensagem de voz do
+  Telegram (OGG/Opus, gravada pelo microfone) é transcrita**: MP3, WAV e M4A são recusados com um
+  aviso, porque o `ffmpeg` só abre o leitor de OGG (menos superfície para um arquivo malicioso).
 - **Foto, documento e PDF:** validado por nome, lista fechada de extensões permitidas, assinatura
   de bytes (executáveis são recusados) e tamanho; o binário vai para `<estado>/anexos/` e nasce uma
   ficha em `fontes/` com a legenda (`caption`) preservada e botão **Desfazer**.

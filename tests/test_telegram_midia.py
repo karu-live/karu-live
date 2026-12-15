@@ -400,7 +400,7 @@ def test_transcricao_que_estoura_o_tempo_vira_erro_tratavel(
         midia.ConfigWhisper(binario=binario, modelo=modelo, ffmpeg="ffmpeg")
     )
     with pytest.raises(RuntimeError, match="demorou"):
-        transcrever(b"audio", "audio/ogg")
+        transcrever(OGG_FALSO, "audio/ogg")
 
 
 @pytest.mark.parametrize("saida_grande", [False, True])
@@ -438,6 +438,9 @@ def test_transcricao_usa_ambiente_minimo_e_diretorio_proprio(
             inicio = comando.index("-protocol_whitelist")
             assert comando[inicio + 1] == "file,pipe"
             assert inicio < comando.index("-i")
+            # só o leitor de OGG é aberto, antes da entrada
+            assert comando[comando.index("-f") : comando.index("-f") + 2] == ["-f", "ogg"]
+            assert comando.index("-f") < comando.index("-i")
             assert kw["timeout"] == 60
             assert comando[comando.index("-fs") + 1] == str(midia.LIMITE_WAV)
             Path(comando[-1]).write_bytes(b"WAV")
@@ -458,9 +461,51 @@ def test_transcricao_usa_ambiente_minimo_e_diretorio_proprio(
     )
     if saida_grande:
         with pytest.raises(RuntimeError, match="limite de texto"):
-            transcrever(b"audio sintetico", "audio/ogg")
+            transcrever(OGG_FALSO, "audio/ogg")
     else:
-        assert transcrever(b"audio sintetico", "audio/ogg") == "Texto sintético."
+        assert transcrever(OGG_FALSO, "audio/ogg") == "Texto sintético."
     assert len(diretorios) == 2
     assert diretorios[0] == diretorios[1]
     assert not diretorios[0].exists()
+
+
+@pytest.mark.parametrize(
+    "dados",
+    [b"ID3\x04\x00mp3 sintetico", b"RIFF\x00\x00\x00\x00WAVEfmt ", b"\x00\x00\x00 ftypM4A "],
+    ids=["mp3", "wav", "m4a"],
+)
+def test_so_aceita_ogg_pelo_conteudo_mesmo_com_mime_de_ogg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dados: bytes
+) -> None:
+    from karu.telegram import midia
+
+    ffmpeg, whisper, modelo = (tmp_path / n for n in ("ffmpeg", "whisper-cli", "modelo.bin"))
+    for arquivo in (ffmpeg, whisper, modelo):
+        arquivo.touch()
+        arquivo.chmod(0o700)
+
+    def nao_deve_rodar(*_a: object, **_k: object) -> None:
+        raise AssertionError("o ffmpeg não pode abrir um arquivo que não é OGG")
+
+    monkeypatch.setattr(midia.subprocess, "run", nao_deve_rodar)
+    transcrever = midia.criar_transcritor_whisper(
+        midia.ConfigWhisper(binario=whisper, modelo=modelo, ffmpeg=str(ffmpeg))
+    )
+    with pytest.raises(midia.ErroMidia) as achado:
+        transcrever(dados, "audio/ogg")
+    assert achado.value.codigo == "audio_formato"
+
+
+def test_bot_explica_quando_o_audio_nao_e_ogg(tmp_path: Path) -> None:
+    from karu.telegram import midia
+
+    def recusa(_dados: bytes, _mime: str) -> str:
+        raise midia.ErroMidia("audio_formato", "O áudio não está em OGG.")
+
+    bot, transporte, cofre, _estado = _criar_mundo(tmp_path, transcritor=recusa)
+    transporte.registrar("voz-mp3", "voice/file_mp3.oga", b"ID3\x04\x00mp3 sintetico")
+
+    bot.tratar(_update_midia(77, voice={"file_id": "voz-mp3", "mime_type": "audio/mpeg"}))
+
+    assert transporte.enviadas[-1]["text"] == textos.AUDIO_FORMATO
+    assert list((cofre / "inbox").glob("*.md")) == []

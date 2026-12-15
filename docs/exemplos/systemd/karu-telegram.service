@@ -21,6 +21,16 @@ ExecStart=%h/karu/.venv/bin/karu telegram \
   --estado %h/.local/state/karu
 Restart=on-failure
 RestartSec=5
+# Endurecimento: este serviço abre áudio e arquivos que vêm de fora (ffmpeg). Estas opções valem
+# em serviço de usuário (testadas no servidor de uso real). ProtectSystem e PrivateTmp NÃO foram
+# incluídas porque o systemd de usuário as ignora sem avisar.
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 
 [Install]
 WantedBy=default.target

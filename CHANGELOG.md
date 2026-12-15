@@ -18,6 +18,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Alterado
 
+- **Áudio do Telegram:** só a mensagem de voz (OGG/Opus) é transcrita. MP3, WAV e M4A são recusados
+  com um aviso, e o `ffmpeg` abre só o leitor de OGG (`-f ogg`). O formato vem do conteúdo do
+  arquivo, não do tipo que o remetente declara.
+- **Bot do Telegram (exemplo de unidade `systemd`):** opções de endurecimento que valem em serviço
+  de usuário (`NoNewPrivileges`, filtro de chamadas do sistema e outras).
 - **Servidor:** reinício controlado (`deploy/servidor/karu-reinicio`): no domingo às 21:00 (São
   Paulo) o servidor reinicia sozinho, com aviso no Telegram, só quando o sistema pediu reinício e
   não há deploy rodando. O `bootstrap.sh` instala, e o timer é ligado à mão (veja `docs/deploy.md`).
