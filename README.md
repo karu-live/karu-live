@@ -435,7 +435,7 @@ Use `--json` para scripts e `--rede` para testar conectividade TLS (sem enviar s
 - [Exemplos de personas e cofres](docs/exemplos/personas/LEIA-ME.md) — três cenários fictícios
   (casal, família e pequena equipe).
 - [Glossário](docs/glossario.md), [Telegram](docs/telegram.md), [Backup](docs/backup.md),
-  [CHANGELOG](CHANGELOG.md) e [Segurança](SECURITY.md).
+  [Dependências](docs/dependencias.md), [CHANGELOG](CHANGELOG.md) e [Segurança](SECURITY.md).
 
 ## Licença
 

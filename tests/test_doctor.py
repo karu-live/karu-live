@@ -13,7 +13,7 @@ import pytest
 from karu import cli
 from karu.busca import Busca
 from karu.credenciais import definir_senha_com_convite, emitir_convite
-from karu.doctor import Opcoes, ambiente, backup, executar, ia, portal, rede
+from karu.doctor import Opcoes, ambiente, backup, dependencias, executar, ia, portal, rede
 from karu.doctor.modelo import Item, Nivel, Relatorio
 from karu.membros import Pessoa, criar_configuracao
 
@@ -89,6 +89,7 @@ def rodar(mundo: dict[str, Path], **kw: Any) -> Relatorio:
         "token_arquivo": mundo["token"],
         "ambiente": {},
         "agora": lambda: datetime(2026, 11, 19, 12, 0, tzinfo=UTC),
+        "sonda": lambda: dependencias.Sonda("ffmpeg version 8.0.1-3ubuntu2", True),
     }
     return executar(Opcoes(**{**padrao, **kw}))
 
@@ -715,3 +716,56 @@ def test_json_e_texto_cobrem_os_mesmos_itens(mundo: dict[str, Path]) -> None:
     assert dados["resumo"]["avisos"] == relatorio.contar(Nivel.AVISO)
     assert date(2026, 11, 19).isoformat() == "2026-11-19"
     assert timedelta(days=1).days == 1
+
+
+# ---------------------------------------------------------------------------- ferramentas de fora
+
+
+def _sonda(ffmpeg: str | None, whisper: bool = True) -> Any:
+    return lambda: dependencias.Sonda(ffmpeg, whisper)
+
+
+def test_ffmpeg_novo_e_whisper_prontos(mundo: dict[str, Path]) -> None:
+    relatorio = rodar(mundo)
+    assert item(relatorio, "dependencias.ffmpeg").mensagem == "ffmpeg 8.0."
+    assert item(relatorio, "dependencias.ffmpeg").nivel is Nivel.OK
+    assert item(relatorio, "dependencias.whisper").nivel is Nivel.OK
+    assert item(relatorio, "dependencias.ffmpeg").area == "As ferramentas de fora"
+
+
+@pytest.mark.parametrize("linha", ["ffmpeg version 6.1.1-3ubuntu5", "ffmpeg version n4.4.2"])
+def test_ffmpeg_antigo_vira_aviso_sem_derrubar(mundo: dict[str, Path], linha: str) -> None:
+    relatorio = rodar(mundo, sonda=_sonda(linha))
+    achado = item(relatorio, "dependencias.ffmpeg")
+    assert achado.nivel is Nivel.AVISO
+    assert "antigo" in achado.mensagem
+    assert achado.proximo_passo is not None
+    assert relatorio.codigo_de_saida == 0
+
+
+@pytest.mark.parametrize("linha", ["ffmpeg version 7.0", "ffmpeg version n7.1.2"])
+def test_ffmpeg_na_versao_recomendada_ou_acima_esta_ok(mundo: dict[str, Path], linha: str) -> None:
+    assert item(rodar(mundo, sonda=_sonda(linha)), "dependencias.ffmpeg").nivel is Nivel.OK
+
+
+def test_ffmpeg_de_desenvolvimento_nao_vira_aviso(mundo: dict[str, Path]) -> None:
+    relatorio = rodar(mundo, sonda=_sonda("ffmpeg version N-118000-gabcdef"))
+    achado = item(relatorio, "dependencias.ffmpeg")
+    assert achado.nivel is Nivel.OK
+    assert "não reconheci" in achado.mensagem
+
+
+def test_sem_ffmpeg_nem_whisper_e_so_informacao(mundo: dict[str, Path]) -> None:
+    relatorio = rodar(mundo, sonda=_sonda(None, False))
+    assert item(relatorio, "dependencias.ffmpeg").nivel is Nivel.OK
+    assert item(relatorio, "dependencias.whisper").nivel is Nivel.OK
+    assert "desligada" in item(relatorio, "dependencias.ffmpeg").mensagem
+    assert relatorio.codigo_de_saida == 0
+
+
+def test_sondar_sem_ffmpeg_na_maquina(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _sem_ffmpeg(*_a: Any, **_k: Any) -> Any:
+        raise FileNotFoundError("ffmpeg")
+
+    monkeypatch.setattr(dependencias.subprocess, "run", _sem_ffmpeg)
+    assert dependencias.sondar().ffmpeg is None
