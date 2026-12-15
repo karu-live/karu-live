@@ -7,8 +7,15 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Cobertura dos testes:** a verificação passa a medir quanto do código os testes percorrem
+  (Python 91% e Portal 91,7% das linhas na primeira medição) e falha se cair abaixo de 88%.
+
 ### Alterado
 
+- **Dependabot:** as atualizações de versão chegam agrupadas, um PR por semana para cada parte
+  (Python, Portal e ações do GitHub). Os alertas de segurança seguem separados.
 - **Instalação:** o `scripts/instalar.sh` avisa quando o Node.js está entre 22.12 e 22.22.1
   (funciona, mas o recomendado é 22.22.2 ou mais novo) e segue com a instalação.
 - **README:** a linha do macOS deixa de prometer uma versão para o script próprio.
