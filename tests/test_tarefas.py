@@ -148,7 +148,8 @@ def test_sem_status_conta_como_ativo(tmp_path: Path, meta: str) -> None:
 
 @pytest.mark.parametrize("pasta", ["projetos", "areas"])
 @pytest.mark.parametrize(
-    "status", [None, "ativo", "concluido", "arquivado", "pausado", "Concluído"]
+    "status",
+    [None, "ativo", "inativo", "Inativo", "concluido", "arquivado", "pausado", "Concluído"],
 )
 def test_status_de_projetos_e_areas(tmp_path: Path, pasta: str, status: str | None) -> None:
     cofre = cofre_novo(tmp_path)

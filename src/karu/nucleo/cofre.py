@@ -46,6 +46,8 @@ from karu.nucleo.frontmatter import validar_criacao as _validar_criacao_pessoa
 from karu.nucleo.frontmatter import validar_edicao as _validar_edicao_pessoa
 
 LIMITE_NOTA = 1024 * 1024  # bytes; uma nota maior não é escrita pelo Portal
+# Arquivar projeto ou área mantém o tipo: arquivo/<ambiente>/<pasta>/.
+_PASTAS_COM_ARQUIVO = frozenset({"projetos", "areas"})
 PASTA_CONFIG = "_karu"
 
 _TAG_AFAZER = re.compile(r"@([\w-]+)")
@@ -897,7 +899,10 @@ class Cofre:
             if not inalterado(antes, depois):
                 raise ValueError("Nas minhas palavras é intocável")
             base = partes[-1]
-            prefixo = f"arquivo/{ambiente}/notas-arquivadas/"
+            # Projeto e área arquivados ficam em `arquivo/<ambiente>/`, na pasta do mesmo tipo.
+            tipo_pasta = partes[1] if len(partes) > 2 else ""
+            pasta_arquivo = tipo_pasta if tipo_pasta in _PASTAS_COM_ARQUIVO else None
+            prefixo = f"arquivo/{ambiente}/{pasta_arquivo or 'notas-arquivadas'}/"
             carimbo = agora.strftime("%Y%m%d%H%M%S")
             destino = prefixo + base
             if self._ler_nota(destino) is not None:
@@ -1312,7 +1317,7 @@ class Cofre:
                 )
             permitidos = {"aprovar", "criar", "afazer"}
             if modo is Modo.PESSOA:
-                permitidos |= {"editar", "marcar", "descartar_inbox"}
+                permitidos |= {"editar", "marcar", "descartar_inbox", "definir_status"}
             elif evento.get("como") == "humano":
                 raise ValueError("A IA não desfaz escrita de pessoa")
             if evento["tipo"] not in permitidos:

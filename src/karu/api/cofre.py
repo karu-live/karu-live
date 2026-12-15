@@ -14,8 +14,9 @@ from pathlib import Path
 
 import yaml
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
+from karu.arquivamento import fora_do_a_fazer
 from karu.membros import (
     ErroMembros,
     Estado,
@@ -39,6 +40,8 @@ class PessoaResumo(BaseModel):
 class NotaResumo(BaseModel):
     titulo: str
     caminho: str
+    # Só para projetos e áreas: `True` quando o `status` os tira do "a fazer" (inativo etc.).
+    inativo: bool = False
 
 
 class PastaArvore(BaseModel):
@@ -66,6 +69,15 @@ class FrontmatterNota(BaseModel):
     autor: str | None = None
     criado: str | None = None
     origem: str | None = None
+    status: str | None = None  # só projetos e áreas o usam (ativo, inativo, arquivado...)
+
+    @model_serializer(mode="wrap")
+    def _sem_status_vazio(self, proximo: SerializerFunctionWrapHandler) -> dict[str, object]:
+        """Sem `status` no cabeçalho, o campo some: o formato dos 5 campos não muda."""
+        dados: dict[str, object] = proximo(self)
+        if dados.get("status") is None:
+            dados.pop("status", None)
+        return dados
 
 
 class NotaResponse(BaseModel):
@@ -105,7 +117,7 @@ def _separar_frontmatter(texto: str) -> tuple[FrontmatterNota, str]:
         return FrontmatterNota(), normalizado
     if not isinstance(dados, dict):
         return FrontmatterNota(), normalizado
-    campos = {campo: _valor_campo(dados.get(campo)) for campo in CAMPOS_FRONTMATTER}
+    campos = {campo: _valor_campo(dados.get(campo)) for campo in (*CAMPOS_FRONTMATTER, "status")}
     return FrontmatterNota(**campos), normalizado[m.end() :]
 
 
@@ -137,20 +149,27 @@ def _validar_caminho_nota(caminho: str, ambientes_validos: set[str]) -> list[str
     return partes
 
 
-def _ler_nota_titulo_fd(fd: int, nome: str) -> str:
+def _ler_nota_resumo_fd(fd: int, nome: str, prefixo: str) -> NotaResumo:
+    """Título da nota e, em projetos e áreas, se o `status` a tira do "a fazer"."""
+    rel = f"{prefixo}/{nome}"
     fallback = nome[:-3] if nome.endswith(".md") else nome
+    resumo = NotaResumo(titulo=fallback, caminho=rel)
     try:
         bruto = _ler_arquivo(fd, nome)
     except (OSError, ErroMembros):
-        return fallback
+        return resumo
     if bruto is None:
-        return fallback
+        return resumo
     try:
         texto = bruto.decode("utf-8")
     except UnicodeDecodeError:
-        return fallback
-    _, corpo = _separar_frontmatter(texto)
-    return _titulo_da_nota(corpo, nome)
+        return resumo
+    frontmatter, corpo = _separar_frontmatter(texto)
+    resumo.titulo = _titulo_da_nota(corpo, nome)
+    partes = rel.split("/")
+    if len(partes) > 2 and partes[1] in ("projetos", "areas"):
+        resumo.inativo = fora_do_a_fazer(frontmatter.status)
+    return resumo
 
 
 def _varrer_pasta_fd(fd: int, prefixo: str) -> tuple[list[PastaArvore], list[NotaResumo]]:
@@ -177,7 +196,9 @@ def _varrer_pasta_fd(fd: int, prefixo: str) -> tuple[list[PastaArvore], list[Not
                 PastaArvore(nome=entrada.name, caminho=rel, pastas=subpastas, notas=subnotas)
             )
         elif entrada.is_file(follow_symlinks=False) and entrada.name.endswith(".md"):
-            notas.append(NotaResumo(titulo=_ler_nota_titulo_fd(fd, entrada.name), caminho=rel))
+            notas.append(_ler_nota_resumo_fd(fd, entrada.name, prefixo))
+    # Inativos no fim da lista (a ordem por nome se mantém dentro de cada grupo).
+    notas.sort(key=lambda nota: nota.inativo)
     return pastas, notas
 
 
@@ -247,7 +268,10 @@ def _ler_nota(cofre: Path, caminho: str) -> NotaResponse:
 def criar_rotas_cofre(cofre: Path) -> APIRouter:
     roteador = APIRouter()
 
-    @roteador.get("/api/v1/cofre/arvore", response_model=ArvoreResponse)
+    # `inativo` só aparece quando é verdadeiro: o formato antigo da árvore não muda.
+    @roteador.get(
+        "/api/v1/cofre/arvore", response_model=ArvoreResponse, response_model_exclude_defaults=True
+    )
     def obter_arvore() -> ArvoreResponse:
         try:
             return _ler_arvore(cofre)

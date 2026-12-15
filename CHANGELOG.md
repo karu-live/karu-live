@@ -7,7 +7,26 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Projeto e área ativos ou inativos:** um botão na nota (⏸️ desativar, ▶️ reativar) grava
+  `status: inativo` ou `status: ativo` no cabeçalho, com recibo e opção de desfazer. Projeto ou área
+  inativo não manda tarefas para o A Fazer.
+- **Lateral:** projetos e áreas inativos aparecem mais claros, com a marca `inativo` e no fim da
+  lista.
+- **A Fazer:** cada projeto ou área mostra no máximo as 5 primeiras tarefas, com um link para ver o
+  resto na nota.
+
+### Alterado
+
+- **Arquivar projeto ou área:** o arquivo agora vai para `arquivo/<ambiente>/projetos/` ou
+  `arquivo/<ambiente>/areas/`, em vez de `notas-arquivadas/`. Notas comuns continuam em
+  `notas-arquivadas/`.
+
 ### Corrigido
+
+- **A Fazer:** projeto ou área com `status: inativo` (o valor que a v1 usava) ainda mandava tarefas
+  para o A Fazer; agora fica de fora, como os concluídos, pausados e arquivados.
 
 - **Deploy:** a conferência da tag no `deploy.yml` terminava verde mesmo quando recusava a tag
   (por exemplo `0.1.1`, sem o `v`), porque o erro sumia atrás do `tee`. Agora o job falha.

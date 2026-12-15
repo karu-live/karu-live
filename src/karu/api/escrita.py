@@ -10,6 +10,7 @@ import contextlib
 import errno
 import hashlib
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
@@ -44,6 +45,12 @@ class NotaEdicao(_Pedido):
 class NotaArquivar(_Pedido):
     caminho: str = Field(min_length=1, max_length=512)
     versao: str = Field(pattern=VERSAO)
+
+
+class NotaStatus(_Pedido):
+    caminho: str = Field(min_length=1, max_length=512)
+    versao: str = Field(pattern=VERSAO)
+    status: Literal["ativo", "inativo"]
 
 
 class NotaNova(_Pedido):
@@ -145,6 +152,17 @@ def criar_rotas_escrita(cofre: Path, estado: Path, busca: Busca) -> APIRouter:
                 "recibo": recibo,
             }
         )
+
+    @rotas.post("/api/v1/cofre/nota/status")
+    def definir_status(pedido: NotaStatus, request: Request) -> JSONResponse:
+        try:
+            gravada = escritor.definir_status(
+                request.state.pessoa, pedido.caminho, pedido.versao, pedido.status
+            )
+        except Exception as erro:
+            return traduzir(erro)
+        reindexar(busca)
+        return resposta_gravada(gravada)
 
     @rotas.post("/api/v1/cofre/nota")
     def criar(pedido: NotaNova, request: Request) -> JSONResponse:
