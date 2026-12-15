@@ -201,6 +201,15 @@ Escreva ou mande um áudio. O resto, a gente organiza junto.
   audioArtista: "Karu AI • Segundo Cérebro Familiar",
   audioAlbum: "Acervo ak3",
   audioTaxa: (taxa: number): string => `Velocidade de leitura: ${taxa}x`,
+  arvoreInativo: "inativo",
+  notaDesativar: "Desativar: sai do \"a fazer\" e continua na lateral",
+  notaReativar: "Reativar: volta a mandar tarefas para o \"a fazer\"",
+  notaDesativando: (nome: string): string => `Desativando "${nome}"...`,
+  notaReativando: (nome: string): string => `Reativando "${nome}"...`,
+  notaDesativada: (nome: string): string => `"${nome}" desativado. As tarefas dele saíram do "a fazer".`,
+  notaReativada: (nome: string): string => `"${nome}" reativado. As tarefas dele voltaram ao "a fazer".`,
+  notaEstadoFalha: "Não consegui mudar o estado agora.",
+  notaEstadoErro: (erro: string): string => `❌ Erro ao mudar o estado: ${erro}`,
   notaArquivar: "Arquivar esta nota no acervo histórico (sair da visualização)",
   notaArquivarConfirmar: (nome: string, pessoa: string): string =>
     `Deseja realmente arquivar a nota "${nome}"?\n\n` +
@@ -604,6 +613,8 @@ Escreva ou mande um áudio. O resto, a gente organiza junto.
   tarefasComprasDescricao: "Listas de compras e mercado da casa e de cada pessoa.",
   tarefasReferencia: "Referência",
   tarefasFonte: "📁",
+  tarefasVerResto: (restantes: number): string =>
+    `Ver ${restantes === 1 ? "a outra tarefa" : `as outras ${restantes} tarefas`} no projeto`,
   tarefasBlocoAtivoVazio: "Nada em aberto por aqui. Quer pensar no próximo passo?",
   tarefasProjetoVazio: "Nenhuma próxima ação disponível neste painel.",
   tarefasEmBreve: "Em breve",

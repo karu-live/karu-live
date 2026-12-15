@@ -28,6 +28,14 @@ export interface RascunhoNota { readonly conteudo: string; readonly versao: stri
 export interface OpcoesTelaNota {
   readonly aoArquivarNota?: (caminho: string, versao: string) => Promise<{ titulo: string }>;
   readonly aoNotaArquivada?: () => void | Promise<void>;
+  /** Ativa ou desativa um projeto ou uma área (`POST /api/v1/cofre/nota/status`). */
+  readonly aoDefinirEstado?: (
+    caminho: string,
+    versao: string,
+    status: "ativo" | "inativo",
+  ) => Promise<{ readonly recibo: string | null }>;
+  /** A árvore da lateral e o "a fazer" precisam reler o cofre depois de ativar ou desativar. */
+  readonly aoEstadoMudou?: () => void | Promise<void>;
   readonly obterConversaAtual?: () => Promise<DestinoNotaChat | undefined>;
   readonly injetarNota?: (caminho: string, modo: ModoInjecao, sessao: string | null) => Promise<string>;
   readonly aoAbrirNotaChat?: (id: string, titulo: string, modo: ModoInjecao) => void;
@@ -133,6 +141,18 @@ function criarCabecalhoNota(titulo: string): HTMLElement {
 }
 
 /** Cria o montador da tela de leitura de nota (`#/nota/<caminho>`). */
+const STATUS_FORA_DO_A_FAZER: ReadonlySet<string> = new Set(["inativo", "pausado", "concluido", "arquivado"]);
+
+/** Minúsculas e sem acento, como o servidor compara o `status`. */
+function normalizarStatus(valor: string): string {
+  return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+/** `<ambiente>/projetos/...md` ou `<ambiente>/areas/...md`. */
+function ehProjetoOuArea(caminho: string): boolean {
+  return /^[^/]+\/(projetos|areas)\/.+\.md$/.test(caminho);
+}
+
 export function criarMontadorTelaNota(opcoes: OpcoesTelaNota = {}): MontadorTela {
   return (raiz, contexto) => {
     const caminhoDaRota = extrairCaminhoNotaDaRota(contexto.caminho);
@@ -324,7 +344,46 @@ export function criarMontadorTelaNota(opcoes: OpcoesTelaNota = {}): MontadorTela
       } : undefined;
       const arquivar = opcoes.aoArquivarNota && podeEscrever
         ? () => arquivarNota(nota, nota.versao as string, viva) : undefined;
-      const acoes = criarAcoesNota(editar, arquivar, conversar);
+      const estadoAtual = normalizarStatus(nota.frontmatter.status ?? "");
+      const alterarEstado = (estavaInativo: boolean): void => {
+        const nome = (nota.caminho.split("/").pop() ?? "").replace(/\.md$/, "");
+        const alvo = estavaInativo ? "ativo" : "inativo";
+        avisar({ texto: estavaInativo ? VOZ.notaReativando(nome) : VOZ.notaDesativando(nome), tipo: "info" });
+        void opcoes.aoDefinirEstado?.(nota.caminho, nota.versao as string, alvo).then(async res => {
+          if (cancelado) return;
+          await opcoes.aoEstadoMudou?.();
+          await carregar(true);
+          if (cancelado) return;
+          const recibo = res.recibo ?? "";
+          const podeDesfazer = recibo !== "" && opcoes.aoDesfazerTarefa !== undefined;
+          avisar({
+            texto: estavaInativo ? VOZ.notaReativada(nome) : VOZ.notaDesativada(nome),
+            tipo: "sucesso",
+            acao: podeDesfazer ? VOZ.marcarDesfazer : undefined,
+            aoAcao: podeDesfazer ? () => {
+              void opcoes.aoDesfazerTarefa?.(recibo).then(async desfez => {
+                if (cancelado) return;
+                if (!desfez?.ok) { avisar({ texto: VOZ.notaEstadoFalha, tipo: "erro" }); return; }
+                await opcoes.aoEstadoMudou?.();
+                await carregar(true);
+                if (!cancelado) avisar({ texto: VOZ.marcarDesfeito, tipo: "sucesso" });
+              }).catch(() => { if (!cancelado) avisar({ texto: VOZ.notaEstadoFalha, tipo: "erro" }); });
+            } : undefined,
+          });
+        }).catch((erro: unknown) => {
+          if (cancelado) return;
+          const dados = erro instanceof ErroClienteHttp ? erro.dados : undefined;
+          const detalhe = typeof dados === "object" && dados !== null && "detail" in dados && typeof dados.detail === "string"
+            ? dados.detail : erro instanceof Error ? erro.message : VOZ.notaEstadoFalha;
+          avisar({ texto: VOZ.notaEstadoErro(detalhe), tipo: "erro" });
+        });
+      };
+      // Só projeto e área têm estado; um arquivado já saiu de `projetos/` e não volta por aqui.
+      const estado = opcoes.aoDefinirEstado && podeEscrever && ehProjetoOuArea(nota.caminho)
+        && estadoAtual !== "arquivado"
+        ? { inativo: STATUS_FORA_DO_A_FAZER.has(estadoAtual), aoAlternar: () => alterarEstado(STATUS_FORA_DO_A_FAZER.has(estadoAtual)) }
+        : undefined;
+      const acoes = criarAcoesNota(editar, arquivar, conversar, estado);
       notaEl.append(acoes.barra);
       notaEl.append(cabecalho, corpo, criarRodapeNota(nota));
       leitor?.destruir();

@@ -20,7 +20,7 @@ regras nem comandos para começar: abra uma nota, escreva e deixe o cofre cresce
      leitura.
    - Na barra vertical de ações da nota você pode **ouvir em voz alta** (áudio neural com reserva
      local do navegador), **conversar com Karu sobre a nota** (injetando o conteúdo no chat),
-     **editar** ou **arquivar** (move para `arquivo/`, com opção de desfazer).
+     **editar**, **desativar** ou **reativar** (só em projetos e áreas) e **arquivar**.
    - A seção **`## Nas minhas palavras`** é sempre sua: a IA nunca modifica esse trecho.
 4. **Guia interno (`Sobre Karu`):** clique na marca no rodapé da barra lateral para abrir o guia
    completo de uso e propósito dentro do próprio Portal.
@@ -42,7 +42,20 @@ em Markdown, divididas em quatro atividades:
 - **Áreas** lista todas as áreas ativas, com ou sem tarefas abertas.
 
 As duas abas incluem tarefas abertas de qualquer data e permitem abrir a nota pelo título do bloco.
-Projetos e áreas concluídos, arquivados ou pausados ficam fora dessas abas.
+Projetos e áreas concluídos, arquivados, pausados ou inativos ficam fora dessas abas. Cada projeto
+ou área mostra no máximo as **5 primeiras tarefas**; para ver o resto, use o link para abrir a nota.
+
+### Projeto ativo, inativo e arquivado
+
+- **Ativo** (ou sem `status`): manda as tarefas abertas para o A Fazer.
+- **Inativo:** o projeto ou a área continua no lugar e na árvore lateral, com aparência mais clara,
+  a marca `inativo` e no fim da lista, mas não manda tarefas para o A Fazer. Use o botão
+  **desativar** (⏸️) na barra de ações da nota; o botão **reativar** (▶️) o traz de volta. O aviso
+  que aparece depois tem a opção de desfazer.
+- **Arquivado:** já fica inativo, sem precisar desativar antes. O arquivo vai para a pasta
+  `arquivo/` do mesmo ambiente, dentro da pasta do mesmo tipo: um projeto de `<ambiente>/projetos/`
+  vai para `arquivo/<ambiente>/projetos/` e uma área, para `arquivo/<ambiente>/areas/`. Notas
+  comuns vão para `arquivo/<ambiente>/notas-arquivadas/`.
 
 ### Adicionar tarefas rapidamente
 

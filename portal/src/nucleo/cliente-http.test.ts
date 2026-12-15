@@ -126,6 +126,7 @@ describe("ClienteHttp", () => {
     const permitidas: readonly [MetodoHttp, string][] = [
       ["POST", "/api/v1/cofre/nota"],
       ["POST", "/api/v1/cofre/nota/arquivar"],
+      ["POST", "/api/v1/cofre/nota/status"],
       ["PUT", "/api/v1/cofre/nota"],
       ["POST", "/api/v1/tarefas/marcar"],
       ["POST", "/api/v1/escrita/desfazer"],

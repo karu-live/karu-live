@@ -154,7 +154,7 @@ function criarLinkNota(
   a.className = "karu-arvore-nota";
   a.href = `#/nota/${codificarCaminhoRotaNota(nota.caminho)}`;
   a.textContent = nota.titulo;
-  a.title = nota.titulo;
+  a.title = nota.inativo === true ? `${nota.titulo} (${VOZ.arvoreInativo})` : nota.titulo;
   a.dataset["caminho"] = nota.caminho;
   a.addEventListener("click", (ev) => {
     ev.preventDefault();
@@ -170,6 +170,14 @@ function criarLinkNota(
   };
   coletor.push(no);
   li.append(a);
+  if (nota.inativo === true) {
+    // A marca fica fora do link: o filtro reescreve o texto do link e não pode apagá-la.
+    li.classList.add("karu-arvore-item--inativo");
+    const marca = document.createElement("span");
+    marca.className = "karu-arvore-marca-inativo";
+    marca.textContent = VOZ.arvoreInativo;
+    li.append(marca);
+  }
   return no;
 }
 

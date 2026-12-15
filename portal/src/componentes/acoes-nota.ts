@@ -5,6 +5,7 @@ export function criarAcoesNota(
   aoEditar?: () => void,
   aoArquivar?: () => void,
   aoConversar?: () => void,
+  estado?: { readonly inativo: boolean; readonly aoAlternar: () => void },
 ): { barra: HTMLElement; audio: HTMLButtonElement } {
   const barra = document.createElement("div");
   barra.className = "karu-nota-acoes";
@@ -30,6 +31,16 @@ export function criarAcoesNota(
     chat.id = "btn-floating-chat-note";
   }
   if (aoEditar) acao("karu-nota-editar", VOZ.editarAcao, "✏️", aoEditar);
+  if (estado) {
+    // Projeto ou área: desativa (sai do "a fazer", continua na lateral) ou reativa.
+    const botao = acao(
+      "karu-nota-estado",
+      estado.inativo ? VOZ.notaReativar : VOZ.notaDesativar,
+      estado.inativo ? "▶️" : "⏸️",
+      estado.aoAlternar,
+    );
+    botao.dataset["estado"] = estado.inativo ? "inativo" : "ativo";
+  }
   if (aoArquivar) acao("karu-nota-arquivar", VOZ.notaArquivar, "🗑️", aoArquivar);
   return { barra, audio };
 }

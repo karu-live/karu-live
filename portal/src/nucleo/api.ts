@@ -20,6 +20,7 @@ import type { AvisoConviteApi } from "../componentes/aviso-convite";
 export const ROTA_API_ARVORE = "/api/v1/cofre/arvore";
 export const ROTA_API_NOTA = "/api/v1/cofre/nota";
 export const ROTA_API_NOTA_ARQUIVAR = `${ROTA_API_NOTA}/arquivar`;
+export const ROTA_API_NOTA_STATUS = `${ROTA_API_NOTA}/status`;
 export const ROTA_API_BUSCA = "/api/v1/busca";
 export const ROTA_API_CODIGOS_RAPIDOS = "/api/v1/codigos-rapidos";
 export const ROTA_API_SESSAO = "/api/v1/sessao";
@@ -79,6 +80,8 @@ export interface PessoaResumoApi {
 export interface NotaResumoApi {
   readonly caminho: string;
   readonly titulo: string;
+  /** Só em projetos e áreas: o `status` tira o item do "a fazer" (inativo, pausado...). */
+  readonly inativo?: boolean;
 }
 
 export interface PastaArvoreApi {
@@ -107,6 +110,8 @@ export interface FrontmatterNota {
   readonly autor: string | null;
   readonly criado: string | null;
   readonly origem: string | null;
+  /** Só projetos e áreas: `ativo`, `inativo`, `arquivado`... */
+  readonly status?: string | null;
 }
 
 export interface RespostaNotaCofre {
@@ -149,7 +154,8 @@ function ehNotaResumo(valor: unknown): valor is NotaResumoApi {
   return (
     ehObjeto(valor) &&
     typeof valor["caminho"] === "string" &&
-    typeof valor["titulo"] === "string"
+    typeof valor["titulo"] === "string" &&
+    (valor["inativo"] === undefined || typeof valor["inativo"] === "boolean")
   );
 }
 
@@ -187,7 +193,8 @@ function ehFrontmatterNota(valor: unknown): valor is FrontmatterNota {
     ehTextoOuNulo(valor["ambiente"]) &&
     ehTextoOuNulo(valor["autor"]) &&
     ehTextoOuNulo(valor["criado"]) &&
-    ehTextoOuNulo(valor["origem"])
+    ehTextoOuNulo(valor["origem"]) &&
+    (valor["status"] === undefined || ehTextoOuNulo(valor["status"]))
   );
 }
 

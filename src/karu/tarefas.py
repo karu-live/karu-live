@@ -15,6 +15,7 @@ from typing import Literal
 
 import yaml
 
+from karu.arquivamento import fora_do_a_fazer
 from karu.membros import (
     ARQUIVO_COMPRAS,
     ErroMembros,
@@ -236,11 +237,7 @@ def _escanear(
             return
         meta = dados
         inicio = fim + 1
-    if origem != "avulsa" and _normalizar(str(meta.get("status", ""))) in {
-        "concluido",
-        "arquivado",
-        "pausado",
-    }:
+    if origem != "avulsa" and fora_do_a_fazer(meta.get("status", "")):
         return
     titulo = Path(caminho).stem
     titulo_encontrado = False

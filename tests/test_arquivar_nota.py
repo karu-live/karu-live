@@ -194,3 +194,36 @@ def test_falha_apos_publicar_reverte_movimento(
         assert cliente.post(ROTA, json=corpo).status_code == 500
     assert origem.read_bytes() == antes
     assert not list((cofre / "arquivo").rglob("*.md"))
+
+
+@pytest.mark.parametrize("pasta", ["projetos", "areas"])
+def test_projeto_e_area_arquivados_vao_para_a_pasta_do_mesmo_tipo(
+    ambiente: tuple[Path, TestClient], pasta: str
+) -> None:
+    cofre, cliente = ambiente
+    caminho = f"usuario1/{pasta}/Item.md"
+    (cofre / f"usuario1/{pasta}").mkdir(parents=True, exist_ok=True)
+    (cofre / caminho).write_bytes(b"---\nstatus: ativo\n---\n# Item\n- [ ] Acao\n")
+    r = cliente.post(ROTA, json=pedido(cliente, caminho))
+    assert r.status_code == 200, r.text
+    assert r.json()["caminho_arquivado"] == f"arquivo/usuario1/{pasta}/Item.md"
+    assert not (cofre / caminho).exists()
+    assert b"status: arquivado" in (cofre / f"arquivo/usuario1/{pasta}/Item.md").read_bytes()
+    assert not (cofre / "arquivo/usuario1/notas-arquivadas").exists()
+
+
+def test_arquivar_projeto_ativo_nao_exige_desativar_antes(
+    ambiente: tuple[Path, TestClient],
+) -> None:
+    cofre, cliente = ambiente
+    (cofre / "usuario1/projetos").mkdir(parents=True, exist_ok=True)
+    (cofre / "usuario1/projetos/Ativo.md").write_bytes(b"---\nstatus: ativo\n---\n# Ativo\n")
+    r = cliente.post(ROTA, json=pedido(cliente, "usuario1/projetos/Ativo.md"))
+    assert r.status_code == 200, r.text
+    assert (cofre / "arquivo/usuario1/projetos/Ativo.md").exists()
+
+
+def test_nota_comum_continua_em_notas_arquivadas(ambiente: tuple[Path, TestClient]) -> None:
+    _cofre, cliente = ambiente
+    r = cliente.post(ROTA, json=pedido(cliente))
+    assert r.json()["caminho_arquivado"] == "arquivo/usuario1/notas-arquivadas/Receita.md"

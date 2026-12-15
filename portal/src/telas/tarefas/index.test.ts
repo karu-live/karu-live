@@ -6,6 +6,7 @@ import {
   AMBIENTE_TODOS,
   criarMontadorTelaTarefas,
   formatarData,
+  LIMITE_TAREFAS_POR_PROJETO,
   textoPlano,
   type BlocoAtivoApi,
   type OpcoesTelaTarefas,
@@ -269,6 +270,34 @@ describe("montador da tela de Tarefas", () => {
     expect(projetos[1]?.textContent).toContain(VOZ.tarefasBlocoAtivoVazio);
     expect(raiz.querySelector("#karu-painel-areas details")?.textContent)
       .toContain(VOZ.tarefasBlocoAtivoVazio);
+  });
+
+  it("mostra no máximo 5 tarefas por projeto e leva ao projeto para ver o resto", async () => {
+    const itens = Array.from({ length: 7 }, (_, i) =>
+      tarefa({ id: `t${i}`, texto: `Ação ${i + 1}`, ambiente: "usuario2", origem: "projeto",
+        caminho: "usuario2/projetos/Reforma.md", titulo: "Reforma", linha: i + 1 }));
+    const exato = itens.slice(0, 5).map((t) => ({ ...t, id: `e${t.id}`, caminho: "usuario2/projetos/Exato.md", titulo: "Exato" }));
+    const base = bloco(itens[0] as TarefaApi, "projeto");
+    const dados: PainelTarefasApi = {
+      ...VAZIO,
+      projetos_ativos: [
+        { ...base, titulo: "Reforma", caminho: "usuario2/projetos/Reforma.md", tarefas: itens, abertas: 7 },
+        { ...base, titulo: "Exato", caminho: "usuario2/projetos/Exato.md", tarefas: exato, abertas: 5 },
+      ],
+    };
+    const { raiz } = await montar({ carregarPainel: async () => dados });
+    const blocos = Array.from(raiz.querySelectorAll("#karu-painel-projetos details"));
+    const reforma = blocos.find((b) => b.querySelector("summary a")?.textContent === "Reforma");
+    const completo = blocos.find((b) => b.querySelector("summary a")?.textContent === "Exato");
+    expect(reforma?.querySelectorAll(".karu-tarefas-lista li")).toHaveLength(LIMITE_TAREFAS_POR_PROJETO);
+    expect(reforma?.textContent).toContain("Ação 5");
+    expect(reforma?.textContent).not.toContain("Ação 6");
+    expect(reforma?.querySelector("summary")?.textContent).toContain("7 pendentes");
+    const resto = reforma?.querySelector<HTMLAnchorElement>(".karu-tarefas-ver-resto");
+    expect(resto?.textContent).toBe(VOZ.tarefasVerResto(2));
+    expect(resto?.getAttribute("href")).toBe("#/nota/usuario2/projetos/Reforma.md");
+    expect(completo?.querySelectorAll(".karu-tarefas-lista li")).toHaveLength(5);
+    expect(completo?.querySelector(".karu-tarefas-ver-resto")).toBeNull();
   });
 
   it("mostra o cronograma em todos os modos, em ordem e com os itens do modo", async () => {

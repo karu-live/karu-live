@@ -84,6 +84,9 @@ export type ResultadoMarcarTarefa =
   | { readonly ok: true; readonly recibo: string }
   | { readonly ok: false; readonly falha: FalhaEscrita };
 
+/** Cada projeto ou área mostra só as primeiras tarefas; o resto fica na nota dele. */
+export const LIMITE_TAREFAS_POR_PROJETO = 5;
+
 export interface OpcoesTelaTarefas {
   readonly obterModo?: () => ModoTarefas;
   readonly aoMudarModo?: (modo: ModoTarefas, ambiente: string) => void;
@@ -509,10 +512,18 @@ function criarPainel(
       } else {
         const lista = document.createElement("ul");
         lista.className = "karu-tarefas-lista";
-        for (const tarefa of grupo.tarefas) {
+        for (const tarefa of grupo.tarefas.slice(0, LIMITE_TAREFAS_POR_PROJETO)) {
           lista.append(criarItemTarefa(tarefa, rotuloDe(tarefa.ambiente), contexto, opcoes));
         }
         bloco.append(lista);
+        const restantes = grupo.tarefas.length - LIMITE_TAREFAS_POR_PROJETO;
+        if (restantes > 0) {
+          const resto = document.createElement("a");
+          resto.className = "karu-tarefas-ver-resto";
+          resto.href = `#/nota/${codificarCaminhoRotaNota(grupo.caminho)}`;
+          resto.textContent = VOZ.tarefasVerResto(restantes);
+          bloco.append(resto);
+        }
       }
       secao.append(bloco);
     }

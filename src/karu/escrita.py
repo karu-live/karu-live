@@ -30,6 +30,7 @@ from karu.apelidos import (
     rotear_por_palavras,
     tags_explicitas,
 )
+from karu.arquivamento import STATUS_ESCOLHIVEIS, marcar_status
 from karu.fala_tarefas import extrair_horario, separar_tarefas_da_fala
 from karu.grafo import Grafo
 from karu.marcar import marcar_linha
@@ -302,6 +303,22 @@ class Escritor:
     def arquivar(self, pessoa: Pessoa, caminho: str, versao: str) -> tuple[str, str]:
         self.validar_caminho(caminho)
         return self._nucleo().arquivar_nota(caminho, versao, autoria_pessoa(pessoa.id))
+
+    def definir_status(self, pessoa: Pessoa, caminho: str, versao: str, status: str) -> Gravada:
+        """Ativa ou desativa um projeto ou uma área (`status` no cabeçalho), com recibo."""
+        partes = self.validar_caminho(caminho)
+        if len(partes) < 3 or partes[1] not in ("projetos", "areas"):
+            raise ErroCaminho("Só projetos e áreas podem ser ativados ou desativados.")
+        if status not in STATUS_ESCOLHIVEIS:
+            raise ValueError("Estado inválido: use ativo ou inativo.")
+        recibo, novos = self._nucleo().editar_como_pessoa(
+            caminho,
+            versao,
+            autoria_pessoa(pessoa.id),
+            lambda antes: marcar_status(antes, status),
+            tipo="definir_status",
+        )
+        return Gravada(caminho, hash_bytes(novos), recibo)
 
     def criar(
         self,

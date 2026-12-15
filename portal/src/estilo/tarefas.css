@@ -115,6 +115,7 @@
 .karu-tarefas-projeto { padding: var(--karu-espaco-3) var(--karu-moldura-mobile-padding); border: 1px solid var(--karu-cor-borda); border-radius: var(--karu-raio-md); margin-top: 0; background: var(--karu-tarefas-projeto-fundo); }
 .karu-tarefas-projeto summary { cursor: pointer; }
 .karu-tarefas-projeto-meta { display: block; color: var(--karu-cor-texto-sutil); font-size: 0.78rem; }
+.karu-tarefas-ver-resto { display: inline-block; margin-top: var(--karu-espaco-2); font-size: 0.82rem; }
 .karu-tarefas-projeto .karu-tarefas-lista { margin-top: var(--karu-espaco-3); }
 .karu-tarefas-total[hidden] { display: none; }
 @media (max-width: 1024px) {
