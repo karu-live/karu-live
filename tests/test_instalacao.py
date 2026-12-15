@@ -39,6 +39,56 @@ def test_instalar_opcoes(tmp_path: Path, opcoes: list[str], sync: str) -> None:
     assert sync in resultado.stdout.splitlines()
 
 
+def _instalar_com_node(tmp_path: Path, versao: str) -> subprocess.CompletedProcess[str]:
+    """Roda `instalar.sh` com um `node` simulado que responde `versao` (ex.: `22.12.0`)."""
+    partes = versao.split(".")
+    node = (
+        'case "$*" in\n'
+        f'  *"[0]"*) echo {partes[0]} ;;\n'
+        f'  *"[1]"*) echo {partes[1]} ;;\n'
+        f'  *"[2]"*) echo {partes[2]} ;;\n'
+        f"  *) echo v{versao} ;;\n"
+        "esac"
+    )
+    programas = {
+        "uv": 'if [ "$1" = sync ]; then echo "$*"; fi',
+        "node": node,
+        "npm": "exit 0",
+    }
+    for nome, corpo in programas.items():
+        caminho = tmp_path / nome
+        caminho.write_text("#!/bin/sh\n" + corpo + "\n")
+        caminho.chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "CI": "false"}
+    return subprocess.run(
+        ["bash", str(SCRIPTS / "instalar.sh"), "--sem-voz"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize("versao", ["22.12.0", "22.22.1"])
+def test_instalar_avisa_node_abaixo_do_recomendado(tmp_path: Path, versao: str) -> None:
+    resultado = _instalar_com_node(tmp_path, versao)
+    assert resultado.returncode == 0
+    assert "recomendado é 22.22.2" in resultado.stderr
+
+
+@pytest.mark.parametrize("versao", ["22.22.2", "24.1.0"])
+def test_instalar_nao_avisa_node_recomendado(tmp_path: Path, versao: str) -> None:
+    resultado = _instalar_com_node(tmp_path, versao)
+    assert resultado.returncode == 0
+    assert "recomendado é" not in resultado.stderr
+
+
+def test_instalar_recusa_node_antigo(tmp_path: Path) -> None:
+    resultado = _instalar_com_node(tmp_path, "22.11.0")
+    assert resultado.returncode == 2
+    assert "precisa de Node.js 22.12" in resultado.stderr
+
+
 def test_opcao_desconhecida() -> None:
     resultado = subprocess.run(
         ["bash", str(SCRIPTS / "instalar.sh"), "--desconhecida"],

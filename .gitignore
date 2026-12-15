@@ -20,5 +20,8 @@ node_modules/
 dist/
 portal/coverage/
 
+# Obsidian (criada ao abrir o clone no Obsidian)
+.obsidian/
+
 # Material de orquestração local (não vai ao GitHub)
 interno/
