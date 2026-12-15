@@ -7,6 +7,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [0.1.4] — 2026-12-15
+
+Ferramentas de fora no `karu doctor`, texto de nota mais seguro para a IA, áudio só em OGG e reinício controlado do servidor.
+
 ### Adicionado
 
 - **Guia de migração** (`docs/migrar-para-o-seu-cofre.md`): do cofre de exemplo ao cofre da família,
