@@ -1,0 +1,6 @@
+[Unit]
+Description=Reinicia o servidor se houver atualização esperando e nenhum deploy rodando
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/karu-reinicio

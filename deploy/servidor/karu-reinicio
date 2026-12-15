@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Instalado em /usr/local/bin/karu-reinicio pelo bootstrap.sh (ADR 014). Roda como root, chamado
+# pelo karu-reinicio.timer (domingo às 21:00, horário de São Paulo).
+#
+# Reinicia o servidor só quando as duas coisas valem:
+#   1. o sistema pediu reinício (arquivo /var/run/reboot-required: kernel e afins atualizados);
+#   2. nenhum deploy está rodando.
+# Antes de reiniciar, avisa no Telegram pelo karu-alerta. Se o aviso falhar, reinicia mesmo assim
+# (o monitor conta se o Karu não voltar). Nada é alterado em arquivo nenhum.
+set +x
+set -Eeuo pipefail
+
+KARU_USER="${KARU_USER:-karu}"
+SINAL="${KARU_REINICIO_SINAL:-/var/run/reboot-required}"
+
+if [ ! -e "$SINAL" ]; then
+    echo "Nenhuma atualização espera reinício; nada a fazer."
+    exit 0
+fi
+
+casa=$(getent passwd "$KARU_USER" | cut -d: -f6)
+ESTADO_DEPLOY="${KARU_DEPLOY_ESTADO:-$casa/.local/state/karu-deploy}"
+if [ -e "$ESTADO_DEPLOY/trava" ] && ! flock -n "$ESTADO_DEPLOY/trava" true; then
+    echo "Há um deploy em andamento; deixo o reinício para o próximo domingo."
+    exit 0
+fi
+
+echo "Há atualização esperando reinício; avisando e reiniciando."
+runuser -u "$KARU_USER" -- /usr/local/bin/karu-alerta enviar \
+    "Karu: reiniciando o servidor agora, para aplicar atualizações do sistema. Volto em poucos minutos." ||
+    echo "Não consegui avisar pelo Telegram; reinicio mesmo assim." >&2
+exec systemctl reboot

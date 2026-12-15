@@ -18,6 +18,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Alterado
 
+- **Servidor:** reinício controlado (`deploy/servidor/karu-reinicio`): no domingo às 21:00 (São
+  Paulo) o servidor reinicia sozinho, com aviso no Telegram, só quando o sistema pediu reinício e
+  não há deploy rodando. O `bootstrap.sh` instala, e o timer é ligado à mão (veja `docs/deploy.md`).
 - **Dependabot:** as atualizações de versão chegam agrupadas, um PR por semana para cada parte
   (Python, Portal e ações do GitHub). Os alertas de segurança seguem separados.
 - **Instalação:** o `scripts/instalar.sh` avisa quando o Node.js está entre 22.12 e 22.22.1

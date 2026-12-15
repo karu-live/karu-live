@@ -29,6 +29,7 @@ servidor: karu-deploy            (instala, reinicia, confere a saúde; avisa se 
 | Servidor | `/usr/local/bin/karu-deploy` | aplica a tag, confere a saúde e avisa se falhar |
 | Servidor | `/usr/local/bin/karu-alerta` | manda o aviso pelo Telegram; `conferir` vigia serviços e Portal |
 | Servidor | `karu-monitor.timer` (usuário do Karu) | roda `karu-alerta conferir` a cada 5 minutos |
+| Servidor | `/usr/local/bin/karu-reinicio` e `karu-reinicio.timer` (root) | domingo às 21:00 (São Paulo): reinicia o servidor só se o sistema pediu e não há deploy rodando |
 | Servidor | `~/.config/karu-deploy/config` | `COFRE` e `URL` (linhas `CHAVE=valor`, nunca executadas) |
 | Repositório | `deploy/servidor/bootstrap.sh` | instala as peças do servidor e autoriza a chave |
 
@@ -137,6 +138,25 @@ Como o usuário do Karu, no servidor:
 
 Antes de parar o Karu de propósito (manutenção), pare o monitor com
 `systemctl --user stop karu-monitor.timer` e religue depois.
+
+## Reinício controlado do servidor
+
+O Ubuntu instala atualizações sozinho, mas não reinicia: quando o kernel muda, o sistema cria
+`/var/run/reboot-required` e espera. O `karu-reinicio` resolve isso em uma janela combinada:
+**domingo às 21:00, horário de São Paulo**. Nessa hora ele só reinicia se o sistema pediu e se
+nenhum deploy está rodando; caso contrário, não faz nada e tenta no domingo seguinte. Antes de
+reiniciar, avisa pelo Telegram. O Karu fica fora do ar uns minutos, e o monitor avisa se ele não
+voltar. Se o servidor estiver desligado no domingo, não reinicia ao ligar.
+
+O `bootstrap.sh` instala o script e as unidades, mas **não liga** o timer. Como root, para ligar:
+
+```bash
+systemctl enable --now karu-reinicio.timer
+systemctl list-timers karu-reinicio.timer   # mostra o próximo domingo
+```
+
+Para desligar: `systemctl disable --now karu-reinicio.timer`. Para testar o aviso sem reiniciar,
+rode `karu-alerta enviar "teste"` como o usuário do Karu.
 
 ## Voltar atrás
 
