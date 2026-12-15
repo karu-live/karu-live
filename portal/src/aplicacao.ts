@@ -18,6 +18,7 @@ import { montarPainelApoio } from "./componentes/painel-apoio";
 import { montarDialogoTelegram } from "./componentes/telegram";
 import {
   ROTA_API_INBOX_ITENS,
+  ROTA_API_NOTA_STATUS,
   ROTA_API_TAREFAS_DESTINOS,
   ehRespostaArvoreCofre,
   ROTA_API_ARVORE,
@@ -381,6 +382,16 @@ export function iniciarPortal(app: HTMLElement, opcoes: OpcoesPortal = {}): () =
               controleHistorico.atualizar();
             },
             aoNotaArquivada: () => {
+              cacheGrafo.invalidar();
+              return carregarCofre(false);
+            },
+            aoDefinirEstado: async (caminho, versao, status) => {
+              const resposta = await httpProtegido.enviar<{ recibo: string | null }>(
+                ROTA_API_NOTA_STATUS, { caminho, versao, status },
+              );
+              return { recibo: resposta.dados.recibo ?? null };
+            },
+            aoEstadoMudou: () => {
               cacheGrafo.invalidar();
               return carregarCofre(false);
             },

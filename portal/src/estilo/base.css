@@ -881,6 +881,35 @@ a {
   box-shadow: var(--karu-sombra-sm);
 }
 
+/* Projeto ou área inativo: mais claro e com uma marca de texto (a cor sozinha não basta). */
+.karu-arvore-item--inativo {
+  display: flex;
+  align-items: center;
+  gap: var(--karu-espaco-1);
+}
+
+.karu-arvore-item--inativo .karu-arvore-nota {
+  flex: 1 1 auto;
+  min-width: 0;
+  opacity: 0.62;
+  font-style: italic;
+}
+
+.karu-arvore-item--inativo .karu-arvore-nota:hover,
+.karu-arvore-item--inativo .karu-arvore-nota[aria-current="page"] {
+  opacity: 1;
+}
+
+.karu-arvore-marca-inativo {
+  flex: 0 0 auto;
+  padding: 0 var(--karu-espaco-2);
+  border: 1px solid var(--karu-cor-borda);
+  border-radius: var(--karu-raio-xs);
+  font-size: 0.64rem;
+  line-height: 1.5;
+  color: var(--karu-cor-texto-sutil);
+}
+
 .karu-arvore-destaque {
   padding: 0 1px;
   border-radius: var(--karu-raio-xs);

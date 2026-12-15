@@ -26,6 +26,28 @@ describe("montarArvoreCofre", () => {
     ctrl.destruir();
   });
 
+  it("projeto e área inativos ficam com a marca de texto e a classe, e o filtro não apaga a marca", () => {
+    const container = document.getElementById("arvore") as HTMLElement;
+    const arvore: RespostaArvoreCofre = { ambientes: [{ nome: "usuario1", estado: "pessoa", pessoa: null, notas: [], pastas: [{
+      nome: "projetos", caminho: "usuario1/projetos", pastas: [], notas: [
+        { caminho: "usuario1/projetos/Ativo.md", titulo: "Ativo", inativo: false },
+        { caminho: "usuario1/projetos/Velho.md", titulo: "Velho", inativo: true },
+        { caminho: "usuario1/projetos/Sem-campo.md", titulo: "Sem campo" },
+      ],
+    }] }] };
+    expect(ehRespostaArvoreCofre(arvore)).toBe(true);
+    const ctrl = montarArvoreCofre(container, { arvore, aoSelecionarNota: vi.fn(), pastasAbertasInicialmente: true });
+    const inativos = container.querySelectorAll(".karu-arvore-item--inativo");
+    expect(inativos).toHaveLength(1);
+    expect(inativos[0]?.querySelector(".karu-arvore-nota")?.textContent).toBe("Velho");
+    expect(inativos[0]?.querySelector(".karu-arvore-marca-inativo")?.textContent).toBe("inativo");
+    expect(inativos[0]?.querySelector("a")?.title).toBe("Velho (inativo)");
+    expect(container.querySelectorAll(".karu-arvore-marca-inativo")).toHaveLength(1);
+    ctrl.definirFiltro("vel");
+    expect(container.querySelector(".karu-arvore-marca-inativo")?.textContent).toBe("inativo");
+    ctrl.destruir();
+  });
+
   it("renderiza árvore com 1 ambiente e permite abrir e fechar pastas", () => {
     const container = document.getElementById("arvore") as HTMLElement;
     const arvore: RespostaArvoreCofre = {
