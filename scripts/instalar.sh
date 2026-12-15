@@ -59,6 +59,12 @@ if [ "${NODE_MAJOR:-0}" -lt 22 ] || { [ "${NODE_MAJOR:-0}" -eq 22 ] && [ "${NODE
     echo "Node.js $(node -v) encontrado; Karu precisa de Node.js 22.12 ou mais novo (recomendado 22.22.2+)." >&2
     exit 2
 fi
+NODE_PATCH="$(node -p 'process.versions.node.split(".")[2]')"
+# Entre 22.12 e 22.22.1 funciona, mas fica abaixo do recomendado: avisa e segue.
+if [ "${NODE_MAJOR:-0}" -eq 22 ] && { [ "${NODE_MINOR:-0}" -lt 22 ] ||
+    { [ "${NODE_MINOR:-0}" -eq 22 ] && [ "${NODE_PATCH:-0}" -lt 2 ]; }; }; then
+    echo "Aviso: Node.js $(node -v) funciona, mas o recomendado é 22.22.2 ou mais novo." >&2
+fi
 
 if ! uv python find 3.12 >/dev/null 2>&1; then
     echo "Python 3.12 não encontrado. Instale Python 3.12 (ex.: uv python install 3.12) e rode de novo." >&2

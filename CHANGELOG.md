@@ -7,6 +7,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Alterado
+
+- **Instalação:** o `scripts/instalar.sh` avisa quando o Node.js está entre 22.12 e 22.22.1
+  (funciona, mas o recomendado é 22.22.2 ou mais novo) e segue com a instalação.
+- **README:** a linha do macOS deixa de prometer uma versão para o script próprio.
+- **`.gitignore`:** a pasta `.obsidian/` (criada ao abrir o clone no Obsidian) não entra mais no Git.
+
 ## [0.1.3] — 2026-12-15
 
 Projeto e área ativos ou inativos, e arquivar para a pasta do tipo.
