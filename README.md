@@ -205,7 +205,8 @@ cp -r docs/exemplos/personas/casal-ferreira /tmp/exemplo-karu
 ```
 
 Entre com o identificador `marta` e use o código que o comando imprimiu. Siga o
-[roteiro de exemplo](docs/roteiro-de-exemplo.md).
+[roteiro de exemplo](docs/roteiro-de-exemplo.md). Quando quiser passar para o cofre da sua família,
+veja [do exemplo para o seu cofre](docs/migrar-para-o-seu-cofre.md).
 
 ## Acesso em rede privada / VPS (Linux)
 

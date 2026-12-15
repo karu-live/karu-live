@@ -9,6 +9,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- **Guia de migração** (`docs/migrar-para-o-seu-cofre.md`): do cofre de exemplo ao cofre da família,
+  com o importador de documentos (simulação, importação e repetição).
 - **`karu doctor`:** nova área "As ferramentas de fora" mostra o `ffmpeg` e o `whisper.cpp`, e avisa
   quando o `ffmpeg` está abaixo do recomendado (7.0). Sem eles é só informação, não alarme.
 - **Documento de dependências** (`docs/dependencias.md`): tudo que o Karu usa fora do código, para
