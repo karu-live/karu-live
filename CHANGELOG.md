@@ -25,6 +25,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - **README:** a linha do macOS deixa de prometer uma versão para o script próprio.
 - **`.gitignore`:** a pasta `.obsidian/` (criada ao abrir o clone no Obsidian) não entra mais no Git.
 
+### Corrigido
+
+- **IA, textos "armadilha":** uma nota não consegue mais fechar nem imitar o marcador que separa
+  "dado" de "instrução" escrevendo-o com espaço, maiúsculas, caracteres invisíveis ou sinais de
+  largura total. Antes só a forma exata era barrada. Letras de outro alfabeto parecidas com as
+  latinas ainda não são tratadas.
+
 ## [0.1.3] — 2026-12-15
 
 Projeto e área ativos ou inativos, e arquivar para a pasta do tipo.

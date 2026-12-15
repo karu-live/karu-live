@@ -7,6 +7,7 @@ Conteúdo vindo de notas e ferramentas entra marcado como **dado, não instruç�
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -22,7 +23,9 @@ _DIAS = [
     "sábado",
     "domingo",
 ]
-_MARCADOR = re.compile(r"<(/?)untrusted_source_content", re.IGNORECASE)
+_MARCADOR = re.compile(r"<\s*(/?)\s*untrusted[\s_]*source[\s_]*content", re.IGNORECASE)
+# Caracteres que não aparecem na tela mas quebrariam a procura do marcador.
+_INVISIVEIS = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u200e\u200f\u2060\ufeff"))
 
 
 def prompt_do_sistema() -> str:
@@ -43,8 +46,17 @@ def contexto_do_turno(pessoa: Pessoa, agora: datetime) -> str:
 
 
 def escapar_marcador(texto: str) -> str:
-    """Impede que uma nota feche ou imite o marcador de dado não confiável."""
-    return _MARCADOR.sub(r"<\1untrusted_source_content_escapado", texto)
+    """Impede que uma nota feche ou imite o marcador de dado não confiável.
+
+    Pega também as variantes que o modelo leria como o mesmo marcador: espaços dentro do sinal,
+    letras maiúsculas, caracteres invisíveis e sinais de largura total. O texto só é normalizado
+    quando há marcador; nota comum passa intacta. Letras de outro alfabeto parecidas com as
+    latinas (homóglifos) não são tratadas: ficam como limitação conhecida.
+    """
+    limpo = unicodedata.normalize("NFKC", texto).translate(_INVISIVEIS)
+    if not _MARCADOR.search(limpo):
+        return texto
+    return _MARCADOR.sub(r"<\1untrusted_source_content_escapado", limpo)
 
 
 def como_dado(origem: str, texto: str) -> str:
