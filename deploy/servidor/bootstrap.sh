@@ -23,9 +23,11 @@ id "$KARU_USER" >/dev/null 2>&1 || { echo "O usuário $KARU_USER não existe." >
 trabalho=$(mktemp -d)
 trap 'rm -rf "$trabalho"' EXIT
 base="https://raw.githubusercontent.com/$REPO_GITHUB/$sha/deploy/servidor"
-scripts=(karu-deploy karu-deploy-entry karu-alerta)
+scripts=(karu-deploy karu-deploy-entry karu-alerta karu-reinicio)
 unidades=(karu-monitor.service karu-monitor.timer)
-for arquivo in "${scripts[@]}" "${unidades[@]}"; do
+# Unidades do sistema (root), para o reinício controlado; ficam instaladas e desligadas.
+unidades_sistema=(karu-reinicio.service karu-reinicio.timer)
+for arquivo in "${scripts[@]}" "${unidades[@]}" "${unidades_sistema[@]}"; do
     curl -fsSL "$base/$arquivo" -o "$trabalho/$arquivo"
     sha256sum "$trabalho/$arquivo"
 done
@@ -33,6 +35,11 @@ for arquivo in "${scripts[@]}"; do bash -n "$trabalho/$arquivo"; done
 for arquivo in "${scripts[@]}"; do
     install -o root -g root -m 0755 "$trabalho/$arquivo" "/usr/local/bin/$arquivo"
 done
+
+for arquivo in "${unidades_sistema[@]}"; do
+    install -o root -g root -m 0644 "$trabalho/$arquivo" "/etc/systemd/system/$arquivo"
+done
+systemctl daemon-reload
 
 casa=$(getent passwd "$KARU_USER" | cut -d: -f6)
 
@@ -70,6 +77,6 @@ else
     echo "Chave de deploy autorizada para $KARU_USER, com comando forçado."
 fi
 
-echo "O monitor não foi ligado: configure o Telegram e siga docs/deploy.md."
+echo "O monitor e o reinício controlado não foram ligados: configure o Telegram e siga docs/deploy.md."
 echo "Instalado. Estado atual:"
 runuser -u "$KARU_USER" -- /usr/local/bin/karu-deploy --status || true
