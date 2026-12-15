@@ -791,10 +791,10 @@ class Cofre:
                 raise ValueError("Captura sem frontmatter")
             quebra = achado[1]
             linhas = achado[2].split(quebra)
-            for chave, valor in campos.items():
-                escrito = f"{chave}: {valor}".encode()
+            for campo, valor in campos.items():
+                escrito = f"{campo}: {valor}".encode()
                 posicoes = [
-                    i for i, linha in enumerate(linhas) if linha.startswith(chave.encode() + b":")
+                    i for i, linha in enumerate(linhas) if linha.startswith(campo.encode() + b":")
                 ]
                 if len(posicoes) > 1:
                     raise ValueError("Metadado repetido na captura")
@@ -850,10 +850,10 @@ class Cofre:
                 raise ValueError("Captura sem frontmatter")
             quebra = achado[1]
             linhas = achado[2].split(quebra)
-            for chave, valor in campos.items():
-                escrito = f"{chave}: {json.dumps(valor, ensure_ascii=False)}".encode()
+            for campo, valor in campos.items():
+                escrito = f"{campo}: {json.dumps(valor, ensure_ascii=False)}".encode()
                 posicoes = [
-                    i for i, linha in enumerate(linhas) if linha.startswith(chave.encode() + b":")
+                    i for i, linha in enumerate(linhas) if linha.startswith(campo.encode() + b":")
                 ]
                 if len(posicoes) > 1:
                     raise ValueError("Metadado repetido na captura")
