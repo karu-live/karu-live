@@ -156,8 +156,9 @@ No menu da pessoa (canto superior direito), clique em **Telegram**:
 O que o bot entende:
 
 - **Texto ou link solto:** guarda na sua `inbox/` (com botão **Desfazer**).
-- **Áudio/voz, foto, documento ou PDF:** áudios são transcritos localmente (quando `whisper.cpp` +
-  `ffmpeg` estão configurados) e gravados na `inbox/`; fotos, documentos e PDFs são salvos nos
+- **Áudio/voz, foto, documento ou PDF:** mensagens de voz do Telegram (as gravadas pelo microfone;
+  MP3, WAV e M4A não são aceitos) são transcritas localmente (quando `whisper.cpp` +
+  `ffmpeg` estão configurados) e gravadas na `inbox/`; fotos, documentos e PDFs são salvos nos
   anexos com ficha em `fontes/` (a legenda vira texto da ficha).
 - **Mensagem recebida (encaminhada):** texto, áudio ou documento encaminhado é marcado como
   *mensagem recebida* na captura.

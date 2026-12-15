@@ -34,6 +34,7 @@ LIMITE_BYTES_ANEXO = 20 * 1024 * 1024
 EXTENSOES_PERMITIDAS = frozenset(
     {".pdf", ".png", ".jpg", ".jpeg", ".mp3", ".wav", ".docx", ".xlsx", ".mp4"}
 )
+ASSINATURA_OGG = b"OggS"
 EXTENSOES_AUDIO = frozenset({".ogg", ".oga", ".opus", ".mp3", ".wav", ".m4a"})
 
 _CHAVES_ENCAMINHAMENTO = (
@@ -87,20 +88,9 @@ _EXT_POR_MIME: dict[str, str] = {
     "video/mp4": ".mp4",
 }
 
-_EXT_AUDIO_POR_MIME: dict[str, str] = {
-    "audio/ogg": ".ogg",
-    "audio/opus": ".ogg",
-    "audio/mpeg": ".mp3",
-    "audio/mp3": ".mp3",
-    "audio/wav": ".wav",
-    "audio/x-wav": ".wav",
-    "audio/mp4": ".m4a",
-    "audio/m4a": ".m4a",
-}
-
 
 class ErroMidia(ValueError):
-    """Arquivo rejeitado na validação (codigo: nome_invalido, tipo_proibido, grande, vazio)."""
+    """Arquivo rejeitado (codigo: nome_invalido, tipo_proibido, grande, vazio, audio_formato)."""
 
     def __init__(self, codigo: str, mensagem: str) -> None:
         super().__init__(mensagem)
@@ -360,9 +350,12 @@ def criar_transcritor_whisper(config: ConfigWhisper | None = None) -> Transcrito
         if len(dados_audio) > LIMITE_BYTES_AUDIO:
             raise ErroMidia("grande", "Áudio maior que o limite permitido.")
         binario, modelo, ffmpeg, prompt = _localizar_whisper(config)
-        ext = _EXT_AUDIO_POR_MIME.get(mime.split(";", 1)[0].strip().lower(), ".ogg")
+        # Só o áudio de voz do Telegram (OGG/Opus). O formato vem do conteúdo, nunca do `mime`,
+        # que quem manda pode inventar; assim o ffmpeg só abre o leitor de OGG.
+        if not dados_audio.startswith(ASSINATURA_OGG):
+            raise ErroMidia("audio_formato", "O áudio não está em OGG.")
         with tempfile.TemporaryDirectory(prefix="karu-audio-") as tmpdir:
-            entrada = Path(tmpdir) / f"entrada{ext}"
+            entrada = Path(tmpdir) / "entrada.ogg"
             wav = Path(tmpdir) / "convertido.wav"
             entrada.write_bytes(dados_audio)
             env = {"HOME": tmpdir, "TMPDIR": tmpdir, "PATH": os.defpath, "LANG": "C.UTF-8"}
@@ -372,6 +365,8 @@ def criar_transcritor_whisper(config: ConfigWhisper | None = None) -> Transcrito
                     "-y",
                     "-protocol_whitelist",
                     "file,pipe",
+                    "-f",
+                    "ogg",
                     "-i",
                     str(entrada),
                     "-ar",
