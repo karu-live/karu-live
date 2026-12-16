@@ -5,7 +5,7 @@ import type { IndiceNotasCofre } from "../../nucleo/indice-cofre";
 import { codificarCaminhoRotaNota, renderizarMarkdownParaDom } from "../../nucleo/markdown";
 import type { ContextoTela, MontadorTela } from "../../nucleo/roteador";
 import { montarNotaChat, type DestinoNotaChat, type ModoInjecao } from "../../componentes/nota-chat";
-import { VOZ } from "../../voz";
+import { tipoParaArquivar, VOZ } from "../../voz";
 import { mostrarAvisoAcao, type OpcoesAvisoAcao } from "../../componentes/aviso-acao";
 import { criarBlocoCarregando, criarCartaoErro } from "../../componentes/estados";
 import { montarEditorNota, type ResultadoSalvarNota } from "../../componentes/editor-nota";
@@ -187,11 +187,13 @@ export function criarMontadorTelaNota(opcoes: OpcoesTelaNota = {}): MontadorTela
       leitor?.parar();
       const nome = (nota.caminho.split("/").pop() ?? "").replace(/\.md$/, "");
       const pessoa = contexto.estado.obter().pessoa?.nome ?? VOZ.arquivoPessoa;
-      if (!window.confirm(VOZ.notaArquivarConfirmar(nome, pessoa))) return;
+      const tipo = tipoParaArquivar(nota.caminho);
+      const ambiente = nota.caminho.split("/")[0] ?? "";
+      if (!window.confirm(VOZ.notaArquivarConfirmar(nome, pessoa, tipo, ambiente))) return;
       avisar({ texto: VOZ.notaArquivando(nome), tipo: "info" });
       void opcoes.aoArquivarNota?.(nota.caminho, versao).then(async resultado => {
         if (!viva()) return;
-        mostrarAvisoAcao(opcoes.slotAviso ?? raiz, { texto: VOZ.notaArquivada(resultado.titulo), tipo: "sucesso", aparencia: "toast" });
+        mostrarAvisoAcao(opcoes.slotAviso ?? raiz, { texto: VOZ.notaArquivada(resultado.titulo, tipo), tipo: "sucesso", aparencia: "toast" });
         opcoes.aoLimparRascunho?.(nota.caminho);
         await opcoes.aoNotaArquivada?.();
         if (viva()) contexto.navegar("/inicio");
@@ -383,7 +385,7 @@ export function criarMontadorTelaNota(opcoes: OpcoesTelaNota = {}): MontadorTela
         && estadoAtual !== "arquivado"
         ? { inativo: STATUS_FORA_DO_A_FAZER.has(estadoAtual), aoAlternar: () => alterarEstado(STATUS_FORA_DO_A_FAZER.has(estadoAtual)) }
         : undefined;
-      const acoes = criarAcoesNota(editar, arquivar, conversar, estado);
+      const acoes = criarAcoesNota(editar, arquivar, conversar, estado, tipoParaArquivar(nota.caminho));
       notaEl.append(acoes.barra);
       notaEl.append(cabecalho, corpo, criarRodapeNota(nota));
       leitor?.destruir();

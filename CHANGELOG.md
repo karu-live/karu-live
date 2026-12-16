@@ -7,6 +7,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Corrigido
+
+- **Arquivar projeto ou área:** o texto do botão 🗑️, a pergunta de confirmação e o aviso final falavam
+  de "nota". Agora dizem "projeto" ou "área", mostram a pasta de destino (`arquivo/<ambiente>/projetos/`
+  ou `areas/`) e lembram que ⏸️ só pausa. Notas comuns ficam como estavam.
+
 ## [0.1.4] — 2026-12-15
 
 Ferramentas de fora no `karu doctor`, texto de nota mais seguro para a IA, áudio só em OGG e reinício controlado do servidor.

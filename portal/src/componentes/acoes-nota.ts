@@ -1,11 +1,12 @@
 /** Barra vertical da nota, na ordem da v1: áudio, edição e arquivo. */
-import { VOZ } from "../voz";
+import { VOZ, type TipoArquivavel } from "../voz";
 
 export function criarAcoesNota(
   aoEditar?: () => void,
   aoArquivar?: () => void,
   aoConversar?: () => void,
   estado?: { readonly inativo: boolean; readonly aoAlternar: () => void },
+  tipo: TipoArquivavel = "nota",
 ): { barra: HTMLElement; audio: HTMLButtonElement } {
   const barra = document.createElement("div");
   barra.className = "karu-nota-acoes";
@@ -41,6 +42,6 @@ export function criarAcoesNota(
     );
     botao.dataset["estado"] = estado.inativo ? "inativo" : "ativo";
   }
-  if (aoArquivar) acao("karu-nota-arquivar", VOZ.notaArquivar, "🗑️", aoArquivar);
+  if (aoArquivar) acao("karu-nota-arquivar", VOZ.notaArquivar(tipo), "🗑️", aoArquivar);
   return { barra, audio };
 }

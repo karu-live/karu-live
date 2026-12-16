@@ -1,5 +1,5 @@
 /** Editor Markdown com a barra da v1 e controle de versão obrigatório da v2. */
-import { VOZ } from "../voz";
+import { tipoParaArquivar, VOZ } from "../voz";
 import { criarAviso } from "./acesso";
 import { anexarAutocompleteWikilink, type ObterNotasWikilink } from "./autocomplete-wikilink";
 
@@ -98,7 +98,7 @@ export function montarEditorNota(container: HTMLElement, opcoes: OpcoesEditorNot
   const arquivar = opcoes.aoArquivar ? criarBotao(VOZ.editarArquivar, "karu-editor-arquivar", () => {
     if (!ocupado && !encerrado) opcoes.aoArquivar?.(versao);
   }) : undefined;
-  if (arquivar) arquivar.title = VOZ.notaArquivar;
+  if (arquivar) arquivar.title = VOZ.notaArquivar(tipoParaArquivar(opcoes.caminho ?? ""));
   acoes.append(status, salvar);
   if (arquivar) acoes.append(arquivar);
   acoes.append(cancelar);
