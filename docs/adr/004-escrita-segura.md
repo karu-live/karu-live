@@ -16,6 +16,10 @@ sem pôr o cofre em risco.
    afazer simples (ADR 006).
 3. **`## Nas minhas palavras` é intocável.** Nenhuma escrita da IA toca nessa seção; o núcleo recusa
    a operação, e não apenas a instrução ao modelo.
+   Há um caso em que o código a **cria**: a pessoa escreveu a captura sem usar a seção (autor é
+   uma pessoa do cofre, origem de escrita ou fala própria, sem marca de terceiro). Na destilação, a
+   nota nova recebe esse texto, byte a byte, sob `## Nas minhas palavras`, e o núcleo confere os bytes
+   contra a captura na aprovação. O resumo da IA fica no `## Complemento da IA`.
 4. **Sem sobrescrever às cegas:** a aplicação confere o `sha256` da versão que foi lida. Se o arquivo
    mudou nesse intervalo (outra máquina, outro editor), a proposta é refeita, não aplicada.
 5. **Escrita atômica**, por uma única porta (`Cofre`), com modos distintos para a pessoa e para a IA.
