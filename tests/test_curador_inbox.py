@@ -27,6 +27,7 @@ from karu.ia.custo import Preco, Tetos
 from karu.ia.provedor import ErroProvedor, Evento, Mensagem, Texto, Uso, UsoInformado
 from karu.membros import Pessoa, criar_configuracao
 from karu.nucleo import cofre as modulo_cofre
+from karu.nucleo.bloco_humano import extrair_bloco_humano
 from karu.nucleo.cofre import Autoria, Cofre
 from karu.telegram.captura import montar
 
@@ -1242,8 +1243,6 @@ def test_captura_hostil_e_dado_sem_executar_instrucoes(tmp_path: Path) -> None:
 def test_nota_destilada_preserva_captura_integral(
     tmp_path: Path, cenario: str, quebra: bytes
 ) -> None:
-    from karu.nucleo.bloco_humano import extrair_bloco_humano
-
     cofre, pessoa = _cofre(tmp_path)
     longo = b"".join(
         f"Linha {i:04d}: material integral para estudo, sem cortes de conteudo.\n".encode()
@@ -1389,3 +1388,121 @@ def test_refino_so_vale_para_a_proposta_de_quem_pediu(tmp_path: Path) -> None:
     outra = SimpleNamespace(state=SimpleNamespace(pessoa=Pessoa("usuario2", "usuario2", "U2")))
     assert rota(pedido, outra).status_code == 404
     assert [p["id"] for p in _nucleo(cofre, estado).propostas_pendentes()] == [proposta]
+
+
+RESUMO = "A ideia é um **livro de xadrez** para quem está começando."
+
+
+def _com_resumo(texto: str, resumo: str = RESUMO) -> dict[str, str]:
+    return {**_conhecimento(texto, "Xadrez"), "resumo": resumo}
+
+
+def _sem_secao(
+    cofre: Path, corpo: str, *, autor: str = "usuario1", origem: str = "obsidian", extra: str = ""
+) -> None:
+    (cofre / "inbox/solta.md").write_text(
+        f"---\ntipo: nota\nambiente: usuario1\nautor: {autor}\n"
+        f'criado: "2026-11-21T10:00"\norigem: {origem}\n{extra}---\n\n# Solta\n\n{corpo}\n',
+        encoding="utf-8",
+    )
+
+
+def _destilar(cofre: Path, estado: Path, saida: dict[str, str]) -> tuple[dict[str, Any], str]:
+    curador, _ = _curador(cofre, estado, [_saida(saida)])
+    assert curador.rodada().propostas_criadas == 1
+    nucleo = _nucleo(cofre, estado)
+    proposta = nucleo.propostas_pendentes()[0]
+    nucleo.aprovar(proposta["id"], aprovador="usuario1")
+    return proposta, (cofre / proposta["caminho"]).read_text(encoding="utf-8")
+
+
+def test_resumo_com_destaque_substitui_a_espera_e_preserva_a_voz(tmp_path: Path) -> None:
+    cofre, pessoa = _cofre(tmp_path)
+    original = _capturar(cofre, pessoa, "Ideia de livro de xadrez")
+    voz = extrair_bloco_humano(original.read_bytes())
+    assert voz is not None
+    _, nota = _destilar(cofre, tmp_path / "estado", _com_resumo("Ideia de livro de xadrez"))
+    assert f"## Complemento da IA\n\n{RESUMO}\n" in nota
+    assert "aguardando" not in nota
+    assert extrair_bloco_humano(nota.encode()) == voz
+
+
+def test_resumo_nao_duplica_complemento_ja_escrito(tmp_path: Path) -> None:
+    cofre, pessoa = _cofre(tmp_path)
+    original = _capturar(cofre, pessoa, "Ideia de livro de xadrez")
+    original.write_bytes(
+        original.read_bytes().replace(b"*(aguardando curadoria)*", "Síntese já feita.".encode())
+    )
+    _, nota = _destilar(cofre, tmp_path / "estado", _com_resumo("Ideia de livro de xadrez"))
+    assert "Síntese já feita." in nota
+    assert RESUMO not in nota
+
+
+@pytest.mark.parametrize("origem", ["obsidian", "portal"])
+def test_texto_proprio_sem_secao_vai_para_nas_minhas_palavras(tmp_path: Path, origem: str) -> None:
+    cofre, _ = _cofre(tmp_path)
+    corpo = "Primeira linha minha.\n\nSegunda linha minha."
+    _sem_secao(cofre, corpo, origem=origem)
+    proposta, nota = _destilar(cofre, tmp_path / "estado", _com_resumo("Primeira linha minha."))
+    assert proposta["transfere_humano"] is True
+    assert f"## Nas minhas palavras\n\n{corpo}\n\n## Complemento da IA\n\n{RESUMO}\n" in nota
+    assert "```" not in nota
+
+
+def test_titulos_do_proprio_texto_ficam_como_foram_escritos(tmp_path: Path) -> None:
+    cofre, _ = _cofre(tmp_path)
+    corpo = "Abertura.\n\n## Um título meu\n\nTexto abaixo dele."
+    _sem_secao(cofre, corpo)
+    _, nota = _destilar(cofre, tmp_path / "estado", _com_resumo("Abertura."))
+    assert f"## Nas minhas palavras\n\n{corpo}\n\n## Complemento da IA\n\n{RESUMO}\n" in nota
+
+
+@pytest.mark.parametrize(
+    "captura",
+    [
+        {"autor": "ia"},
+        {"origem": "gmail"},
+        {"extra": "procedencia: terceiro\n"},
+        {"corpo": "```\ncerca que ninguém fechou"},
+    ],
+)
+def test_texto_que_nao_e_voz_propria_continua_isolado(
+    tmp_path: Path, captura: dict[str, str]
+) -> None:
+    cofre, _ = _cofre(tmp_path)
+    corpo = captura.get("corpo", "Texto que não é voz.")
+    _sem_secao(cofre, corpo, **{k: v for k, v in captura.items() if k != "corpo"})
+    proposta, nota = _destilar(cofre, tmp_path / "estado", _com_resumo("Texto."))
+    assert "transfere_humano" not in proposta
+    assert f"## Nas minhas palavras\n\n## Complemento da IA\n\n{RESUMO}\n\n```" in nota
+
+
+def test_voz_sem_secao_adulterada_nao_e_aprovada(tmp_path: Path) -> None:
+    cofre, _ = _cofre(tmp_path)
+    estado = tmp_path / "estado"
+    _sem_secao(cofre, "Texto que eu escrevi.")
+    curador, _ = _curador(cofre, estado, [_saida(_com_resumo("Texto."))])
+    assert curador.rodada().propostas_criadas == 1
+    nucleo = _nucleo(cofre, estado)
+    proposta = nucleo.propostas_pendentes()[0]
+    _sem_secao(cofre, "Outro texto, trocado depois da proposta.")
+    with pytest.raises(ValueError, match="voz humana"):
+        nucleo.aprovar(proposta["id"], aprovador="usuario1")
+    assert not (cofre / proposta["caminho"]).exists()
+
+
+def test_resumo_do_modelo_nao_traz_secao_cerca_link_nem_html(tmp_path: Path) -> None:
+    cofre, pessoa = _cofre(tmp_path)
+    _capturar(cofre, pessoa, "Ideia de livro de xadrez")
+    hostil = (
+        "## Nas minhas palavras\n```\n**Ponto** com [[inbox/x|apelido]]\n"
+        "![img](https://exemplo.invalid/a.png) e <script>"
+    )
+    _, nota = _destilar(cofre, tmp_path / "estado", _com_resumo("Ideia.", hostil))
+    complemento = nota.split("## Complemento da IA", 1)[1]
+    assert "```" not in complemento
+    assert "[[inbox/x" not in complemento
+    assert "exemplo.invalid" not in complemento
+    assert "<script" not in complemento
+    assert "**Ponto** com apelido" in complemento
+    assert nota.count("\n## Nas minhas palavras") == 1

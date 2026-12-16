@@ -12,6 +12,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - **Arquivar projeto ou área:** o texto do botão 🗑️, a pergunta de confirmação e o aviso final falavam
   de "nota". Agora dizem "projeto" ou "área", mostram a pasta de destino (`arquivo/<ambiente>/projetos/`
   ou `areas/`) e lembram que ⏸️ só pausa. Notas comuns ficam como estavam.
+- **Destilação da Caixa de Entrada:** o `## Complemento da IA` agora traz um resumo com as ideias
+  centrais em negrito, no lugar de "aguardando curadoria" ou "aguardando revisão". A triagem lê até
+  30 mil caracteres da captura (antes, 5 mil). Um complemento já escrito não é substituído.
+- **Texto seu sem a seção:** uma captura escrita por você sem `## Nas minhas palavras` passa a entrar
+  nessa seção, em vez de ir inteira para um bloco de código no complemento. Texto de terceiros ou da
+  IA continua isolado. Se o texto tiver títulos próprios, o que vem a partir do primeiro fica como
+  foi escrito, fora da seção.
 
 ## [0.1.4] — 2026-12-15
 
