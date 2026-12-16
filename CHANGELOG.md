@@ -7,6 +7,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [0.1.5] — 2026-12-16
+
+Destilação com resumo de verdade e o texto certo ao arquivar projeto ou área.
+
 ### Corrigido
 
 - **Arquivar projeto ou área:** o texto do botão 🗑️, a pergunta de confirmação e o aviso final falavam
