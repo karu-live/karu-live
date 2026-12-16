@@ -9,6 +9,15 @@
  * voz solta no meio do código.
  */
 
+/** O que está sendo arquivado: muda o texto do botão, da confirmação e do aviso. */
+export type TipoArquivavel = "nota" | "projeto" | "area";
+
+/** `<ambiente>/projetos/...md` é projeto e `<ambiente>/areas/...md` é área; o resto é nota. */
+export function tipoParaArquivar(caminho: string): TipoArquivavel {
+  const m = /^[^/]+\/(projetos|areas)\/.+\.md$/.exec(caminho);
+  return m === null ? "nota" : m[1] === "projetos" ? "projeto" : "area";
+}
+
 export const VOZ = {
   sobreTitulo: "Sobre Karu",
   sobreEntrada: "Sobre Karu — guia de uso e propósito",
@@ -210,14 +219,33 @@ Escreva ou mande um áudio. O resto, a gente organiza junto.
   notaReativada: (nome: string): string => `"${nome}" reativado. As tarefas dele voltaram ao "a fazer".`,
   notaEstadoFalha: "Não consegui mudar o estado agora.",
   notaEstadoErro: (erro: string): string => `❌ Erro ao mudar o estado: ${erro}`,
-  notaArquivar: "Arquivar esta nota no acervo histórico (sair da visualização)",
-  notaArquivarConfirmar: (nome: string, pessoa: string): string =>
-    `Deseja realmente arquivar a nota "${nome}"?\n\n` +
-    `• Ela sairá da árvore lateral ativa e das buscas cotidianas.\n` +
-    `• O arquivo será movido com segurança para a pasta "arquivo/" do cofre.\n` +
-    `• Nada é apagado: o ${pessoa} consegue recuperá-la de lá.`,
+  notaArquivar: (tipo: TipoArquivavel = "nota"): string => {
+    if (tipo === "projeto") {
+      return "Arquivar este projeto: sai da lateral e do \"a fazer\" e vai para a pasta \"arquivo/\" (nada é apagado)";
+    }
+    if (tipo === "area") {
+      return "Arquivar esta área: sai da lateral e do \"a fazer\" e vai para a pasta \"arquivo/\" (nada é apagado)";
+    }
+    return "Arquivar esta nota no acervo histórico (sair da visualização)";
+  },
+  notaArquivarConfirmar: (nome: string, pessoa: string, tipo: TipoArquivavel = "nota", ambiente = ""): string => {
+    if (tipo === "projeto" || tipo === "area") {
+      const projeto = tipo === "projeto";
+      const pasta = `arquivo/${ambiente === "" ? "<ambiente>" : ambiente}/${projeto ? "projetos" : "areas"}/`;
+      return `Deseja realmente arquivar ${projeto ? "o projeto" : "a área"} "${nome}"?\n\n` +
+        `• ${projeto ? "Ele sairá" : "Ela sairá"} da lateral e do "a fazer".\n` +
+        `• O arquivo será movido com segurança para "${pasta}".\n` +
+        `• Nada é apagado: o ${pessoa} consegue recuperá-${projeto ? "lo" : "la"} de lá.\n` +
+        `• Para só pausar, use o botão ⏸️ (desativar): ${projeto ? "ele" : "ela"} continua na lateral.`;
+    }
+    return `Deseja realmente arquivar a nota "${nome}"?\n\n` +
+      `• Ela sairá da árvore lateral ativa e das buscas cotidianas.\n` +
+      `• O arquivo será movido com segurança para a pasta "arquivo/" do cofre.\n` +
+      `• Nada é apagado: o ${pessoa} consegue recuperá-la de lá.`;
+  },
   notaArquivando: (nome: string): string => `Arquivando "${nome}"...`,
-  notaArquivada: (nome: string): string => `🗑️ Nota "${nome}" arquivada com sucesso!`,
+  notaArquivada: (nome: string, tipo: TipoArquivavel = "nota"): string =>
+    `🗑️ ${tipo === "projeto" ? "Projeto" : tipo === "area" ? "Área" : "Nota"} "${nome}" arquivad${tipo === "projeto" ? "o" : "a"} com sucesso!`,
   notaArquivarFalha: "Falha ao arquivar nota",
   notaArquivarErro: (erro: string): string => `❌ Erro ao arquivar nota: ${erro}`,
   /** Marca */
