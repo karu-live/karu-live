@@ -40,7 +40,12 @@ from karu.nucleo.arquivos import (
     trava,
     validar_relativo,
 )
-from karu.nucleo.bloco_humano import extrair_bloco_humano, inalterado
+from karu.nucleo.bloco_humano import (
+    com_secao_humana,
+    extrair_bloco_humano,
+    inalterado,
+    texto_proprio_sem_secao,
+)
 from karu.nucleo.frontmatter import efetivos
 from karu.nucleo.frontmatter import validar_criacao as _validar_criacao_pessoa
 from karu.nucleo.frontmatter import validar_edicao as _validar_edicao_pessoa
@@ -493,6 +498,11 @@ class Cofre:
         if fonte is None:
             raise FileNotFoundError(origem)
         bloco = extrair_bloco_humano(fonte)
+        if bloco is None and antes is None:
+            # Nota nova a partir de texto que a pessoa escreveu sem usar o modelo (ADR 004).
+            texto = texto_proprio_sem_secao(fonte, {p.id for p in ler_pessoas(self.cofre)})
+            if texto is not None:
+                bloco = extrair_bloco_humano(com_secao_humana(texto))
         if bloco is None:
             raise ValueError("A voz humana da captura precisa ser copiada sem alteração")
         if antes is None:

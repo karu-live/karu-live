@@ -44,7 +44,13 @@ from karu.natureza import classificar_natureza
 from karu.nomes import nome_do_titulo
 from karu.nucleo.acoes import inserir_acao as _inserir_acao
 from karu.nucleo.arquivos import ler
-from karu.nucleo.bloco_humano import extrair_bloco_humano
+from karu.nucleo.bloco_humano import (
+    ORIGENS_FALA_PROPRIA,
+    com_secao_humana,
+    corpo_da_captura,
+    extrair_bloco_humano,
+    texto_proprio_sem_secao,
+)
 from karu.nucleo.cofre import Cofre
 from karu.preferencias import Regra, casar, contexto, ler_regras
 from karu.telegram.datas import DataAmbigua, aplicar_datas
@@ -53,7 +59,8 @@ LIMITE_ITENS_RODADA = 5
 MAX_TENTATIVAS = 3
 ESPERA_RESERVA = timedelta(minutes=30)
 ESPERA_AVISO = timedelta(minutes=30)
-ORIGENS_FALA_PROPRIA = frozenset({"telegram", "telegram_audio", "portal", "portal_chat"})
+_ESPERAS_IA = (b"*(vazio)*", b"*(aguardando curadoria)*", "*(aguardando revisão)*".encode())
+_LIMITE_RESUMO = 1500
 _FRENTE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 _COMPRA = re.compile(r"(?i)\b(?:comprar?|mercado|farm[aá]cia|compras)\b")
 _METADATA_TEXTO = re.compile(r"[\x00-\x1f\x7f]")
@@ -86,6 +93,7 @@ class Captura:
     resto: bytes = b""  # tudo depois da voz humana, inclusive o Complemento original
     antes: bytes = b""  # corpo anterior à voz, sem frontmatter nem H1 inicial
     natureza: str = ""  # regra fixa da v1: "acao" ou "conhecimento"
+    proprio: bytes | None = None  # texto da própria pessoa escrito sem a seção da voz
 
 
 @dataclass(frozen=True)
@@ -193,13 +201,6 @@ def _metadados(bruto: bytes) -> dict[str, Any]:
     return lido if isinstance(lido, dict) else {}
 
 
-def _corpo_da_captura(bruto: bytes) -> bytes:
-    """Remove somente o frontmatter e o título inicial, mantendo os demais bytes."""
-    frente = _FRENTE.match(bruto.decode("utf-8"))
-    corpo = bruto if frente is None else bruto[len(frente[0].encode("utf-8")) :]
-    return re.sub(rb"\A(?:\r?\n)*# [^\r\n]*(?:\r?\n|$)(?:\r?\n)?", b"", corpo, count=1)
-
-
 def _resto_depois_da_voz(bruto: bytes, humano: bytes) -> bytes:
     """Preserva todos os bytes posteriores à voz humana, sem cortar seções."""
     inicio = bruto.find(humano)
@@ -223,7 +224,7 @@ def _captura(caminho: str, bruto: bytes, pessoas: dict[str, Pessoa]) -> Captura 
     antes = b""
     if humano is not None:
         texto = b"".join(humano.splitlines(keepends=True)[1:]).decode("utf-8").strip()
-        corpo_original = _corpo_da_captura(bruto)
+        corpo_original = corpo_da_captura(bruto)
         antes = corpo_original[: corpo_original.index(humano)]
         resto = _resto_depois_da_voz(corpo_original, humano)
         extra = re.split(rb"(?m)^## Complemento da IA[ \t]*\r?$", resto)[0]
@@ -273,11 +274,12 @@ def _captura(caminho: str, bruto: bytes, pessoas: dict[str, Pessoa]) -> Captura 
         str(meta["curador_id"]) if isinstance(meta.get("curador_id"), str) else None,
         resto,
         antes,
-        classificar_natureza(_corpo_da_captura(bruto).decode("utf-8", "replace"), meta, titulo),
+        classificar_natureza(corpo_da_captura(bruto).decode("utf-8", "replace"), meta, titulo),
+        texto_proprio_sem_secao(bruto, pessoas),
     )
 
 
-_LIMITE_AMOSTRA = 5000
+_LIMITE_AMOSTRA = 30_000  # o resumo precisa ler a captura toda, não só o começo
 
 
 def _amostra(texto: str) -> str:
@@ -307,7 +309,9 @@ def _prompt(
         "registra quem pediu e por onde veio o pedido. Consulte catálogo e relacionados. "
         'Devolva SOMENTE JSON: {"saidas":[{"tipo":"acao|conhecimento",'
         '"texto":"...","titulo":"...","destino":"...",'
-        '"justificativa":"..."}]}. Cada destino deve ser caminho real do cofre; '
+        '"justificativa":"...","resumo":"..."}]}. Em conhecimento, "resumo" tem de 2 a 6 '
+        "linhas em Markdown, sem títulos, com as ideias centrais em **negrito**, usando só o que "
+        "está na captura. Cada destino deve ser caminho real do cofre; "
         'para conhecimento novo, deixe destino vazio e liste em "vinculos" até 5 caminhos '
         "reais de projetos, áreas, notas ou fontes do catálogo ou dos relacionados que tenham "
         "ligação clara com a captura (nunca invente caminho e nunca ligue só ao índice). "
@@ -374,10 +378,52 @@ def _saidas(texto: str) -> list[dict[str, str]]:
         if not isinstance(vinculos, list) or not all(isinstance(v, str) for v in vinculos):
             raise _TriagemInvalida("Saída com vínculos inválidos")
         campos["vinculos"] = "\n".join(v.strip() for v in vinculos[:5] if v.strip())
+        campos["resumo"] = _limpar_resumo(item.get("resumo"))
         prontas.append(campos)
     if len(prontas) == 2 and {p["tipo"] for p in prontas} != {"acao", "conhecimento"}:
         raise _TriagemInvalida("Item misto precisa de ação e conhecimento")
     return prontas
+
+
+def _limpar_resumo(valor: object) -> str:
+    """O resumo é texto da IA: sem título, cerca, link ou HTML que mude a nota ou saia dela."""
+    if not isinstance(valor, str):
+        return ""
+    linhas = []
+    for linha in re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", valor).splitlines():
+        linha = re.sub(r"^(?:#{1,6}\s*)+", "", linha.strip())
+        if linha.startswith(("```", "~~~")):
+            continue
+        linha = re.sub(r"!?\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", linha)
+        linha = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", linha)
+        linhas.append(linha.replace("<", "&lt;"))
+    limpo = re.sub(r"\n{3,}", "\n\n", "\n".join(linhas)).strip()
+    if len(limpo) > _LIMITE_RESUMO:
+        limpo = limpo[: _LIMITE_RESUMO - 1].rstrip() + "…"
+    return limpo
+
+
+def _com_resumo(nota: bytes, resumo: str) -> bytes:
+    """Põe o resumo no Complemento vazio ou em espera; complemento já escrito fica como está."""
+    if not resumo:
+        return nota
+    linhas = nota.splitlines(keepends=True)
+    cabecalhos = [i for i, x in enumerate(linhas) if x.rstrip() == b"## Complemento da IA"]
+    if not cabecalhos:
+        return nota
+    inicio = cabecalhos[-1] + 1
+    fim = inicio
+    while fim < len(linhas) and not re.match(rb"^#{1,2}\s+", linhas[fim]):
+        fim += 1
+    bloco = f"{resumo}\n".encode()
+    for i in range(inicio, fim):
+        if linhas[i].strip() in _ESPERAS_IA:
+            return b"".join(linhas[:i]) + bloco + b"".join(linhas[i + 1 :])
+    if b"".join(linhas[inicio:fim]).strip():
+        return nota
+    cabeca = b"".join(linhas[:inicio]).rstrip(b"\r\n") + b"\n\n"
+    resto = b"".join(linhas[fim:])
+    return cabeca + bloco + (b"\n" + resto if resto else b"")
 
 
 def _compras_inicial(agora: datetime) -> bytes:
@@ -396,7 +442,7 @@ def _dado_markdown(texto: str) -> bytes:
     return f"{cerca}text\n{texto}\n{cerca}\n".encode()
 
 
-def _complementar_ia(bruto: bytes, texto: str) -> bytes:
+def _complementar_ia(bruto: bytes, texto: str, resumo: str = "") -> bytes:
     """Acrescenta a captura do chat na seção da IA, sem tocar no bloco humano."""
     linhas = bruto.splitlines(keepends=True)
     indices = [
@@ -408,7 +454,8 @@ def _complementar_ia(bruto: bytes, texto: str) -> bytes:
     while fim < len(linhas) and not re.match(rb"^#{1,2}\s+", linhas[fim]):
         fim += 1
     separador = b"" if b"".join(linhas[:fim]).endswith(b"\n\n") else b"\n"
-    return b"".join(linhas[:fim]) + separador + _dado_markdown(texto) + b"".join(linhas[fim:])
+    novo = (f"{resumo}\n\n".encode() if resumo else b"") + _dado_markdown(texto)
+    return b"".join(linhas[:fim]) + separador + novo + b"".join(linhas[fim:])
 
 
 _TITULO_DO_TEMA = {
@@ -609,7 +656,11 @@ class CuradorInbox:
             titulo = _METADATA_TEXTO.sub(" ", c.titulo).strip()[:120] or "Captura"
         # Mantém a consolidação de capturas simples; material adicional exige nota nova.
         sem_complemento = re.split(rb"(?m)^## Complemento da IA[ \t]*\r?$", c.resto)[0]
-        if item["destino"] and not item["destino"].startswith(f"{c.ambiente}/notas/"):
+        resumo = item.get("resumo", "")
+        # Texto próprio sem a seção vira nota nova: é nela que ele entra em "Nas minhas palavras".
+        if item["destino"] and (
+            c.proprio is not None or not item["destino"].startswith(f"{c.ambiente}/notas/")
+        ):
             # Área ou projeto pedidos como destino viram vínculo da nota nova (conexão sugerida).
             item = {
                 **item,
@@ -625,7 +676,7 @@ class CuradorInbox:
             if anterior is None:
                 raise FileNotFoundError(destino)
             if c.humano is None:
-                depois = _complementar_ia(anterior, c.texto)
+                depois = _complementar_ia(anterior, c.texto, resumo)
                 return nucleo.propor(
                     destino,
                     depois,
@@ -659,8 +710,21 @@ class CuradorInbox:
             f'criado: "{self.agora():%Y-%m-%dT%H:%M}"\norigem: inbox\n---\n\n'
             f"# {titulo}\n\n"
         ).encode()
-        if c.humano is None:
+        voz_propria = None
+        if c.proprio is not None:
+            voz_propria = extrair_bloco_humano(com_secao_humana(c.proprio))
+            # Uma cerca de código sem fecho engoliria o Complemento: aí o texto segue como dado.
+            if voz_propria is not None and b"\n## Complemento da IA" in voz_propria:
+                voz_propria = None
+        if voz_propria is not None:
+            assert c.proprio is not None
+            depois = meta + b"## Nas minhas palavras\n\n" + c.proprio + b"\n"
+            if re.search(rb"(?m)^##[ \t]+Complemento da IA[ \t]*\r?$", c.proprio) is None:
+                depois += "\n## Complemento da IA\n\n*(aguardando revisão)*\n".encode()
+            depois = _com_resumo(depois, resumo)
+        elif c.humano is None:
             depois = meta + b"## Nas minhas palavras\n\n## Complemento da IA\n\n"
+            depois += f"{resumo}\n\n".encode() if resumo else b""
             depois += _dado_markdown(c.texto)
         else:
             corpo_preservado = c.antes + c.humano + c.resto
@@ -668,6 +732,7 @@ class CuradorInbox:
             if re.search(rb"(?m)^##[ \t]+Complemento da IA[ \t]*\r?$", corpo_preservado) is None:
                 quebra = b"" if corpo_preservado.endswith(b"\n") else b"\n"
                 depois += quebra + "## Complemento da IA\n\n*(aguardando revisão)*\n".encode()
+            depois = _com_resumo(depois, resumo)
 
         vinculo = casar(self._regras(c, nucleo), c.texto)
         ligacoes: list[tuple[str, str]] = []
@@ -704,7 +769,7 @@ class CuradorInbox:
                     origem_inbox=c.caminho,
                     id_captura=c.id_captura,
                     justificativa=item["justificativa"],
-                    transfere_humano=c.humano is not None,
+                    transfere_humano=c.humano is not None or voz_propria is not None,
                     classe_inbox=tipo,
                     grupo_total=grupo_total,
                 )

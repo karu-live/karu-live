@@ -7,6 +7,16 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Corrigido
+
+- **Destilação da Caixa de Entrada:** o `## Complemento da IA` agora traz um resumo com as ideias
+  centrais em negrito, no lugar de "aguardando curadoria" ou "aguardando revisão". A triagem lê até
+  30 mil caracteres da captura (antes, 5 mil). Um complemento já escrito não é substituído.
+- **Texto seu sem a seção:** uma captura escrita por você sem `## Nas minhas palavras` passa a entrar
+  nessa seção, em vez de ir inteira para um bloco de código no complemento. Texto de terceiros ou da
+  IA continua isolado. Se o texto tiver títulos próprios, o que vem a partir do primeiro fica como
+  foi escrito, fora da seção.
+
 ## [0.1.4] — 2026-12-15
 
 Ferramentas de fora no `karu doctor`, texto de nota mais seguro para a IA, áudio só em OGG e reinício controlado do servidor.
