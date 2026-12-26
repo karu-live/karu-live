@@ -7,6 +7,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [0.1.6] — 2026-12-26
+
+As fontes aparecem no Portal e o Karu passa a enxergar o que entrou por último.
+
 ### Adicionado
 
 - **Fontes visíveis no Portal:** a lateral ganhou a entrada **Fontes**, com as fichas de documentos,
