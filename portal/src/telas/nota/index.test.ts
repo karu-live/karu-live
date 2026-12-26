@@ -70,6 +70,41 @@ describe("tela de nota (#/nota/<caminho>)", () => {
     roteador.destruir();
   });
 
+  it("abre a ficha de um documento do Telegram com o link do anexo, só para leitura", async () => {
+    const sha = "b".repeat(64);
+    const caminho = "fontes/Relatório do mês.md";
+    const nota = {
+      ...contratoNota,
+      caminho,
+      frontmatter: { ...contratoNota.frontmatter, tipo: "fonte", origem: "telegram" },
+      corpo:
+        "# Relatório do mês\n\n## Nas minhas palavras\n\nrelatorio.pdf\n\n## Complemento da IA\n\n" +
+        `- **Tamanho:** 1024 bytes\n- **SHA-256:** \`${sha}\`\n- **Anexo:** [Abrir arquivo](/api/v1/anexos/${sha}.pdf)\n`,
+    };
+    const http = criarClienteHttpReal({
+      fetchImpl: async () => new Response(JSON.stringify(nota), { status: 200 }),
+    });
+    const raiz = document.getElementById("raiz")!;
+    window.location.hash = "#/nota/fontes/Relat%C3%B3rio%20do%20m%C3%AAs.md";
+    const roteador = criarRoteadorHash({
+      alvo: raiz, estado: criarEstado(), http,
+      rotas: [{
+        caminho: "/nota", titulo: "Nota", aceitaSubrotas: true,
+        montar: criarMontadorTelaNota({ aoSalvarNota: vi.fn(), aoArquivarNota: vi.fn() }),
+      }],
+      naoEncontrada: montarTelaNaoEncontrada,
+    });
+    roteador.iniciar();
+    await aguardarMicrotarefas();
+
+    expect(raiz.querySelector("[data-tela=nota]")?.getAttribute("data-caminho")).toBe(caminho);
+    const anexo = Array.from(raiz.querySelectorAll("a")).find((a) => a.textContent === "Abrir arquivo");
+    expect(anexo?.getAttribute("href")).toBe(`/api/v1/anexos/${sha}.pdf`);
+    expect(raiz.querySelector(".karu-nota-editar")).toBeNull();
+    expect(raiz.querySelector(".karu-nota-arquivar")).toBeNull();
+    roteador.destruir();
+  });
+
   it("abre pelo wikilink e usa o caminho real da árvore e da nota para editar e marcar tarefa", async () => {
     const origem = "usuario1/notas/Origem.md";
     const destino = "usuario1/notas/Café — verão.md";

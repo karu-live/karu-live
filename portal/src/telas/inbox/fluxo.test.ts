@@ -3,6 +3,7 @@ import { montarBarraLateral } from "../../componentes/barra-lateral";
 import { criarClienteHttpReal } from "../../nucleo/cliente-http";
 import { criarEstado } from "../../nucleo/estado";
 import { criarRoteadorHash } from "../../nucleo/roteador";
+import { montarTelaFontes } from "../fontes";
 import { criarMontadorTelaVinculos } from "../vinculos";
 import { criarMontadorTelaInbox } from ".";
 
@@ -23,6 +24,10 @@ it("os dois controles do topo abrem as rotas e mostram dados com o cliente HTTP 
       versao: "a".repeat(64),
     }] }));
     if (rota === "/api/v1/propostas") return new Response(JSON.stringify({ propostas: [] }));
+    if (rota.startsWith("/api/v1/recentes")) return new Response(JSON.stringify({ resultados: [{
+      caminho: "fontes/Relatório.md", titulo: "Relatório", ambiente: "fontes", tipo: "fonte",
+      criado: "2026-12-14T13:39", origem: "telegram",
+    }] }));
     if (rota === "/api/v1/vinculos/reconciliacao") return new Response(JSON.stringify({ total_descartados: 0, alvos: [{
       caminho: "usuario1/areas/cozinha.md", titulo: "Cozinha", tipo: "area", editavel: true,
       secao: "## Referências e notas principais",
@@ -39,6 +44,7 @@ it("os dois controles do topo abrem as rotas e mostram dados com o cliente HTTP 
       { caminho: "/inbox", titulo: "Caixa de Entrada", montar: criarMontadorTelaInbox({
         aoAprovar: vi.fn(), aoRecusar: vi.fn(), aoDesfazer: vi.fn(), aoAtualizarContagem: vi.fn(),
       }) },
+      { caminho: "/fontes", titulo: "Fontes", montar: montarTelaFontes },
       { caminho: "/vinculos", titulo: "Reconciliar Vínculos", montar: criarMontadorTelaVinculos(() => undefined) },
     ],
     naoEncontrada: vi.fn(),
@@ -49,12 +55,19 @@ it("os dois controles do topo abrem as rotas e mostram dados com o cliente HTTP 
   });
   roteador.iniciar();
   const botoes = lateral.querySelectorAll<HTMLButtonElement>(".karu-lateral-paineis button");
-  expect(Array.from(botoes).map(b => b.id)).toEqual(["btn-sidebar-inbox", "btn-sidebar-reconciliacao"]);
+  expect(Array.from(botoes).map(b => b.id)).toEqual([
+    "btn-sidebar-inbox", "btn-sidebar-fontes", "btn-sidebar-reconciliacao",
+  ]);
   botoes[0]?.click();
   window.dispatchEvent(new HashChangeEvent("hashchange"));
   await flush();
   expect(leitura.querySelector("[data-tela='inbox']")?.textContent).toContain("Ideia de receita");
   botoes[1]?.click();
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  await flush();
+  expect(location.hash).toBe("#/fontes");
+  expect(leitura.querySelector("[data-tela='fontes']")?.textContent).toContain("Relatório");
+  botoes[2]?.click();
   window.dispatchEvent(new HashChangeEvent("hashchange"));
   await flush();
   expect(location.hash).toBe("#/vinculos");

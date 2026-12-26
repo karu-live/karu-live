@@ -306,6 +306,18 @@ Escreva ou mande um áudio. O resto, a gente organiza junto.
   inboxAnaliseDescricao: "Identificando lares canônicos (notas, projetos, áreas), tarefas de ação, conexões semânticas e estruturando propostas soberanas.",
   inboxOrganizandoBotao: "⏳ Analisando com Karu AI...",
   ferramentaVinculos: "Reconciliar Vínculos",
+  ferramentaFontes: "Fontes",
+  fontesTitulo: "Fontes",
+  fontesDescricao:
+    "Documentos, links e arquivos que você guardou. Os mais novos aparecem primeiro.",
+  fontesCarregando: "Carregando as fontes…",
+  fontesAtualizar: "Atualizar",
+  fontesVazioTitulo: "Nenhuma fonte guardada ainda",
+  fontesVazioTexto:
+    "Quando você mandar um documento pelo Telegram ou guardar um link, a ficha dele aparece aqui.",
+  fontesFalha: "Não consegui carregar as fontes agora. Tente atualizar.",
+  fontesSemData: "sem data",
+  fontesLimite: "Mostrando as mais novas. Para achar uma mais antiga, use a busca.",
   vinculosTitulo: "Reconciliar Vínculos",
   vinculosVoltaTitulo: "🔗 Reconciliar Vínculos de Volta",
   vinculosDescricaoInicio: "Notas que apontam para áreas ou projetos ativos por ",
@@ -367,7 +379,6 @@ Escreva ou mande um áudio. O resto, a gente organiza junto.
   buscaAmbienteRotulo: "Filtrar por ambiente",
   buscaTipoRotulo: "Filtrar por tipo",
   buscaResultadosRotulo: "Resultados da busca",
-  buscaFonteEmBreve: "Em breve",
   buscaVoltar: "Voltar",
   buscaAtalho: "Pesquisar (atalho: barra ou Ctrl K)",
   tipoBusca: {

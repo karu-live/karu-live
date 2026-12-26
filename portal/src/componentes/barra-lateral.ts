@@ -42,6 +42,7 @@ function criarPainelInboxVinculos(opcoes: OpcoesBarraLateral): HTMLElement {
   painel.className = "ws-inbox-section karu-lateral-paineis";
   for (const [id, rota, rotulo, icone] of [
     ["btn-sidebar-inbox", "/inbox", "Caixa de Entrada", "nota"],
+    ["btn-sidebar-fontes", "/fontes", VOZ.ferramentaFontes, "pasta"],
     ["btn-sidebar-reconciliacao", "/vinculos", VOZ.ferramentaVinculos, "folha"],
   ] as const) {
     const botao = document.createElement("button");

@@ -253,7 +253,7 @@ describe("montarBuscaTopo", () => {
     controle.destruir();
   });
 
-  it('a fonte aparece, mas não abre e leva a dica "em breve"', async () => {
+  it("a fonte abre como qualquer outro resultado, sem selo de \"em breve\"", async () => {
     const topo = preparar();
     const aoAbrirNota = vi.fn();
     const controle = montarBuscaTopo(topo, opcoes({ aoAbrirNota }));
@@ -261,13 +261,14 @@ describe("montarBuscaTopo", () => {
     digitar(topo, "fermentação");
     await avancar();
 
-    const fonte = topo.querySelector(".karu-busca-item--fonte") as HTMLElement;
+    const fonte = topo.querySelector('[data-caminho^="fontes/"]') as HTMLElement;
     expect(fonte).not.toBeNull();
-    expect(fonte.getAttribute("aria-disabled")).toBe("true");
-    expect(fonte.querySelector(".karu-busca-item-selo")?.textContent).toBe(VOZ.buscaFonteEmBreve);
+    expect(fonte.getAttribute("aria-disabled")).toBeNull();
+    expect(fonte.querySelector(".karu-busca-item-selo")).toBeNull();
+    expect(fonte.querySelector(".karu-busca-item-tipo")?.textContent).toBe(VOZ.tipoBusca.fonte);
 
     fonte.click();
-    expect(aoAbrirNota).not.toHaveBeenCalled();
+    expect(aoAbrirNota).toHaveBeenCalledWith(fonte.dataset["caminho"]);
 
     controle.destruir();
   });
@@ -282,15 +283,17 @@ describe("montarBuscaTopo", () => {
 
     const entrada = topo.querySelector(".karu-busca-entrada") as HTMLInputElement;
     entrada.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    // a fonte não é clicável: o destaque fica na nota
-    expect(
-      (topo.querySelector(".karu-busca-item--ativo") as HTMLElement | null)?.dataset["caminho"],
-    ).toBe("usuario1/notas/Fermentação natural.md");
-
+    // as setas passam por todos os resultados, as fontes inclusive
+    const ativo = (): string | undefined =>
+      (topo.querySelector(".karu-busca-item--ativo") as HTMLElement | null)?.dataset["caminho"];
+    const caminhos = Array.from(topo.querySelectorAll<HTMLElement>(".karu-busca-item")).map(
+      (item) => item.dataset["caminho"],
+    );
+    expect(ativo()).toBe(caminhos[0]);
     entrada.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    expect(
-      (topo.querySelector(".karu-busca-item--ativo") as HTMLElement | null)?.dataset["caminho"],
-    ).toBe("usuario1/notas/Fermentação natural.md");
+    expect(ativo()).toBe(caminhos[1]);
+    entrada.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    expect(ativo()).toBe(caminhos[0]);
 
     entrada.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     expect(aoAbrirNota).toHaveBeenCalledWith("usuario1/notas/Fermentação natural.md");

@@ -58,6 +58,9 @@ export function trilhaDaRota(rota: string): string[] {
   if (segmentos[0] === "tarefas") {
     return [VOZ.ferramentaTarefas];
   }
+  if (segmentos[0] === "fontes") {
+    return [VOZ.fontesTitulo];
+  }
   if (segmentos[0] === "mapa") {
     return [VOZ.ferramentaMapa];
   }

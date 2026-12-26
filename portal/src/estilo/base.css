@@ -476,11 +476,6 @@ a {
   background-color: var(--karu-cor-cartao-hover);
 }
 
-.karu-busca-item--fonte {
-  cursor: not-allowed;
-  opacity: 0.8;
-}
-
 .karu-busca-item-titulo {
   font-size: var(--karu-texto-sm);
   font-weight: 700;

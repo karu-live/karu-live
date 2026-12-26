@@ -238,13 +238,19 @@ def test_tipo_inferido_sem_frontmatter(tmp_path: Path, estado: Path) -> None:
     }
 
 
-def test_frontmatter_fora_do_texto_pesquisavel(tmp_path: Path, estado: Path) -> None:
+def test_frontmatter_fora_do_texto_pesquisavel_menos_criado_e_origem(
+    tmp_path: Path, estado: Path
+) -> None:
     cofre = _cofre(tmp_path)
     _nota(cofre, "usuario1/notas/a.md", "Algo", "texto")
     b = _busca(cofre, estado)
+    # Nomes de campo e os outros valores do cabeçalho continuam fora da busca.
     assert b.buscar("autor") == []
-    assert b.buscar("karu") == []
-    assert b.buscar("teste") == []  # origem: teste
+    assert b.buscar("tipo") == []
+    assert b.buscar("usuario1") == []
+    # `origem` e `criado` são pesquisáveis: é assim que "o que veio do Telegram hoje" é achado.
+    assert _caminhos(b, "teste") == ["usuario1/notas/a.md"]  # origem: teste
+    assert _caminhos(b, "2026-11-19") == ["usuario1/notas/a.md"]  # criado: 2026-11-19T10:00
 
 
 def test_um_e_seis_ambientes(tmp_path: Path) -> None:
@@ -748,3 +754,157 @@ def test_estado_padrao_so_resolve_o_caminho(
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "fora"))
     assert estado_padrao() == tmp_path / "fora" / "karu"
     assert issubclass(ErroEstado, ValueError)
+
+
+# ---------------------------------------------------------------------------- recentes
+
+
+def _ficha(cofre: Path, rel: str, titulo: str, criado: str | None, origem: str | None) -> None:
+    destino = cofre / rel
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    linhas = ["---", "tipo: fonte", "ambiente: compartilhado", "autor: ia"]
+    if criado is not None:
+        linhas.append(f"criado: {criado}")
+    if origem is not None:
+        linhas.append(f"origem: {origem}")
+    linhas += ["---", "", f"# {titulo}", "", "Ficha."]
+    destino.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
+
+def test_recentes_ordena_pela_data_de_criacao_e_nao_pelo_nome(tmp_path: Path, estado: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/20261116-antiga.md", "Antiga", "2026-11-16T18:58", "telegram")
+    _ficha(cofre, "fontes/Zeta de hoje.md", "Zeta de hoje", "2026-12-14T13:39", "telegram")
+    _ficha(cofre, "fontes/Alfa do meio.md", "Alfa do meio", "2026-12-01T09:00", "web")
+    b = _busca(cofre, estado)
+    achados = b.recentes(tipo="fonte")
+    assert [r.titulo for r in achados] == ["Zeta de hoje", "Alfa do meio", "Antiga"]
+    assert achados[0].criado == "2026-12-14T13:39"
+    assert achados[0].origem == "telegram"
+    assert achados[0].ambiente == "fontes"
+
+
+def test_recentes_sem_data_vai_para_o_fim_e_aceita_so_a_data(tmp_path: Path, estado: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/Sem data.md", "Sem data", None, None)
+    _ficha(cofre, "fontes/Só dia.md", "Só dia", "2026-12-02", "web")
+    _ficha(cofre, "fontes/Texto.md", "Texto torto", "'ontem de manhã'", "web")
+    achados = _busca(cofre, estado).recentes(tipo="fonte")
+    assert achados[0].titulo == "Só dia"
+    assert achados[0].criado == "2026-12-02"
+    assert {r.titulo for r in achados[1:]} == {"Sem data", "Texto torto"}
+    assert all(r.criado is None for r in achados[1:])
+
+
+def test_recentes_filtra_por_origem_desde_pasta_e_ambiente(tmp_path: Path, estado: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/a.md", "A", "2026-12-14T13:39", "Telegram")
+    _ficha(cofre, "fontes/b.md", "B", "2026-12-10T08:00", "telegram")
+    _ficha(cofre, "fontes/c.md", "C", "2026-12-14T09:00", "web")
+    _nota(cofre, "usuario1/notas/n.md", "Nota", "texto")
+    b = _busca(cofre, estado)
+    assert [r.titulo for r in b.recentes(origem="telegram")] == ["A", "B"]
+    assert [r.titulo for r in b.recentes(origem="telegram", desde="2026-12-14")] == ["A"]
+    assert [r.titulo for r in b.recentes(desde="2026-12-14", tipo="fonte")] == ["A", "C"]
+    assert [r.titulo for r in b.recentes(pasta="fontes")] == ["A", "C", "B"]
+    assert [r.caminho for r in b.recentes(ambiente="usuario1")] == ["usuario1/notas/n.md"]
+    assert len(b.recentes(limite=2)) == 2
+
+
+def test_recentes_deixa_as_tarefas_de_fora_a_menos_que_peca(tmp_path: Path, estado: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/a.md", "A", "2026-12-14T13:39", "telegram")
+    b = _busca(cofre, estado)
+    assert all(r.tipo != "tarefas_avulsas" for r in b.recentes())
+    assert {r.tipo for r in b.recentes(tipo="tarefas_avulsas")} == {"tarefas_avulsas"}
+
+
+def test_recentes_recusa_pedido_invalido(tmp_path: Path, estado: Path) -> None:
+    b = _busca(_cofre(tmp_path), estado)
+    for pedido in (
+        {"limite": 0},
+        {"limite": 101},
+        {"tipo": "outro"},
+        {"desde": "ontem"},
+        {"desde": "2026-13-45"},
+        {"pasta": "../fora"},
+    ):
+        with pytest.raises(ErroBusca):
+            b.recentes(**pedido)  # type: ignore[arg-type]
+
+
+def test_busca_acha_ficha_pela_origem_e_pela_data(tmp_path: Path, estado: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/relatorio.md", "Relatório", "2026-12-14T13:39", "telegram")
+    b = _busca(cofre, estado)
+    assert _caminhos(b, "telegram") == ["fontes/relatorio.md"]
+    assert _caminhos(b, "2026-12-14") == ["fontes/relatorio.md"]
+    assert _caminhos(b, "telegram 2026-12-14") == ["fontes/relatorio.md"]
+    assert _caminhos(b, "telegram 2026-12-15") == []
+
+
+def test_indice_antigo_e_recriado_com_criado_e_origem(tmp_path: Path, estado: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/a.md", "A", "2026-12-14T13:39", "telegram")
+    b = _busca(cofre, estado)
+    b.atualizar(forcar=True)
+    con = sqlite3.connect(b.arquivo)
+    con.execute("UPDATE meta SET valor = '1' WHERE chave = 'versao'")
+    con.commit()
+    con.close()
+    achados = _busca(cofre, estado).recentes(tipo="fonte")
+    assert [(r.titulo, r.criado, r.origem) for r in achados] == [
+        ("A", "2026-12-14T13:39", "telegram")
+    ]
+
+
+def test_rota_recentes_lista_as_fichas_do_mais_novo_ao_mais_antigo(
+    tmp_path: Path, estado: Path
+) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/Antiga.md", "Antiga", "2026-11-16T18:58", "telegram")
+    _ficha(cofre, "fontes/Nova.md", "Nova", "2026-12-14T13:39", "telegram")
+    c = _cliente(cofre, estado)
+    resposta = c.get("/api/v1/recentes", params={"tipo": "fonte"})
+    assert resposta.status_code == 200
+    dados = resposta.json()["resultados"]
+    assert [r["titulo"] for r in dados] == ["Nova", "Antiga"]
+    assert set(dados[0]) == {"caminho", "titulo", "ambiente", "tipo", "criado", "origem"}
+    assert dados[0]["criado"] == "2026-12-14T13:39"
+    assert str(tmp_path) not in resposta.text
+    filtrado = c.get("/api/v1/recentes", params={"tipo": "fonte", "desde": "2026-12-01"})
+    assert [r["titulo"] for r in filtrado.json()["resultados"]] == ["Nova"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"limite": "0"},
+        {"limite": "101"},
+        {"limite": "x"},
+        {"tipo": "diario"},
+        {"desde": "ontem"},
+        {"pasta": "../x"},
+    ],
+)
+def test_rota_recentes_400(tmp_path: Path, estado: Path, params: dict[str, str]) -> None:
+    resposta = _cliente(_cofre(tmp_path), estado).get("/api/v1/recentes", params=params)
+    assert resposta.status_code == 400
+    assert str(tmp_path) not in resposta.text
+
+
+def test_rota_recentes_ambiente_inexistente_404(tmp_path: Path, estado: Path) -> None:
+    c = _cliente(_cofre(tmp_path), estado)
+    for nome in ("nao-existe", "_karu", "inbox"):
+        assert c.get("/api/v1/recentes", params={"ambiente": nome}).status_code == 404
+
+
+def test_rota_recentes_exige_sessao(tmp_path: Path) -> None:
+    cofre = _cofre(tmp_path)
+    _ficha(cofre, "fontes/Segredo.md", "Segredo", "2026-12-14T13:39", "telegram")
+    app, _ = montar(cofre, tmp_path / "estado")
+    anonimo = novo_cliente(app)
+    for url in ("/api/v1/recentes", "/api/v1/recentes?tipo=fonte", "/api/v1/recentes/"):
+        resposta = anonimo.get(url)
+        assert resposta.status_code == 401, url
+        assert "Segredo" not in resposta.text

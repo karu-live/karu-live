@@ -7,6 +7,24 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Fontes visíveis no Portal:** a lateral ganhou a entrada **Fontes**, com as fichas de documentos,
+  links e arquivos guardados (inclusive os enviados pelo Telegram), da mais nova para a mais antiga,
+  com data, origem e link para a ficha. Na ficha, o link **Abrir arquivo** abre o anexo.
+- **Resultados de fonte na busca abrem:** saiu o selo "Em breve" e o resultado desabilitado.
+- **O Karu enxerga o que entrou por último:** ferramenta nova `recentes` (por data de criação,
+  `origem`, ambiente e `desde`), `listar` com data de criação e origem e com `ordem` = `recentes`
+  (a caixa de entrada também), e rota `GET /api/v1/recentes`.
+
+### Alterado
+
+- **A busca acha pela origem e pela data:** `criado` e `origem` do cabeçalho passam a ser pesquisáveis
+  ("telegram", "2026-12-14"). Os demais campos do cabeçalho continuam fora da busca. O índice é
+  recriado sozinho na primeira busca depois da atualização (a pontuação dos resultados muda um pouco).
+- **O Karu não afirma ausência:** as instruções pedem "não encontrei" com o que foi consultado,
+  conferência em `recentes` antes de dizer que algo não chegou e nada de caminhos inventados.
+
 ## [0.1.5] — 2026-12-16
 
 Destilação com resumo de verdade e o texto certo ao arquivar projeto ou área.

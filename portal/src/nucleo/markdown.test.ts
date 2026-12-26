@@ -310,6 +310,18 @@ describe("renderizarMarkdownParaDom", () => {
   });
 });
 
+describe("link do anexo de uma ficha de fonte", () => {
+  it("abre o arquivo guardado no próprio servidor, sem nova aba e sem rota de original", () => {
+    const sha = "a".repeat(64);
+    const div = renderizarEmDiv(`- **Anexo:** [Abrir arquivo](/api/v1/anexos/${sha}.pdf)\n`);
+    const a = div.querySelector("a");
+    expect(a?.getAttribute("href")).toBe(`/api/v1/anexos/${sha}.pdf`);
+    expect(a?.textContent).toBe("Abrir arquivo");
+    expect(a?.getAttribute("target")).toBeNull();
+    expect(div.querySelector(".karu-link-bloqueado")).toBeNull();
+  });
+});
+
 describe("links dos originais (servidor local)", () => {
   it("troca armazenamento:<relativo> pelo servidor local, com acentos e espaços codificados", () => {
     expect(urlDoOriginal("armazenamento:documentos/laudo.pdf")).toBe(
