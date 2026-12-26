@@ -72,11 +72,14 @@ describe("montarBarraLateral", () => {
 
     expect(lateral.querySelector(".karu-barra-lateral-cabecalho")).not.toBeNull();
     expect(lateral.querySelector(".karu-busca-entrada")).not.toBeNull();
-    expect(lateral.querySelectorAll(".karu-ferramenta")).toHaveLength(4);
+    expect(lateral.querySelectorAll(".karu-ferramenta")).toHaveLength(5);
     const inbox = lateral.querySelector<HTMLButtonElement>('[data-rota="/inbox"]');
     expect(inbox?.textContent).toContain(VOZ.inboxTitulo);
     expect(lateral.querySelector(".karu-lateral-paineis")?.firstElementChild).toBe(inbox);
-    expect(inbox?.nextElementSibling?.getAttribute("data-rota")).toBe("/vinculos");
+    const fontes = inbox?.nextElementSibling;
+    expect(fontes?.getAttribute("data-rota")).toBe("/fontes");
+    expect(fontes?.textContent).toContain(VOZ.ferramentaFontes);
+    expect(fontes?.nextElementSibling?.getAttribute("data-rota")).toBe("/vinculos");
     const paineis = lateral.querySelector(".karu-lateral-paineis")!;
     const rolagem = lateral.querySelector(".karu-arvore-rolagem")!;
     expect(rolagem.compareDocumentPosition(paineis) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

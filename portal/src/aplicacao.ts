@@ -95,6 +95,7 @@ import { montarTelaInicio } from "./telas/inicio";
 import { montarTelaNaoEncontrada } from "./telas/nao-encontrada";
 import { criarMontadorTelaNota, extrairCaminhoNotaDaRota } from "./telas/nota";
 import { montarTelaPrimeiroAcesso } from "./telas/primeiro-acesso";
+import { montarTelaFontes } from "./telas/fontes";
 import { montarTelaOriginais } from "./telas/originais";
 import { montarTelaSobre } from "./telas/sobre";
 import { criarMontadorTelaTarefas } from "./telas/tarefas";
@@ -331,6 +332,7 @@ export function iniciarPortal(app: HTMLElement, opcoes: OpcoesPortal = {}): () =
           aceitaSubrotas: true,
           montar: montarTelaOriginais(),
         },
+        { caminho: "/fontes", titulo: VOZ.fontesTitulo, montar: montarTelaFontes },
         { caminho: "/sobre-o-karu", titulo: VOZ.sobreTitulo, montar: montarTelaSobre },
         { caminho: "/busca", titulo: VOZ.buscaRotulo, montar: montarTelaInicio },
         {

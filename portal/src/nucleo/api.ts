@@ -22,6 +22,7 @@ export const ROTA_API_NOTA = "/api/v1/cofre/nota";
 export const ROTA_API_NOTA_ARQUIVAR = `${ROTA_API_NOTA}/arquivar`;
 export const ROTA_API_NOTA_STATUS = `${ROTA_API_NOTA}/status`;
 export const ROTA_API_BUSCA = "/api/v1/busca";
+export const ROTA_API_RECENTES = "/api/v1/recentes";
 export const ROTA_API_CODIGOS_RAPIDOS = "/api/v1/codigos-rapidos";
 export const ROTA_API_SESSAO = "/api/v1/sessao";
 export const ROTA_API_SESSAO_ENTRAR = "/api/v1/sessao/entrar";
@@ -388,6 +389,38 @@ function ehResultadoBuscaApi(valor: unknown): valor is ResultadoBuscaApi {
 export function ehRespostaBuscaApi(dados: unknown): dados is RespostaBuscaApi {
   if (!ehObjeto(dados)) return false;
   return Array.isArray(dados["resultados"]) && dados["resultados"].every(ehResultadoBuscaApi);
+}
+
+/** Um item de `GET /api/v1/recentes`: o que entrou por último, com data e origem quando há. */
+export interface RecenteApi {
+  readonly caminho: string;
+  readonly titulo: string;
+  readonly ambiente: string;
+  readonly tipo: string;
+  readonly criado: string | null;
+  readonly origem: string | null;
+}
+
+export interface RespostaRecentesApi {
+  readonly resultados: readonly RecenteApi[];
+}
+
+function ehRecenteApi(valor: unknown): valor is RecenteApi {
+  if (!ehObjeto(valor)) return false;
+  return (
+    typeof valor["caminho"] === "string" &&
+    typeof valor["titulo"] === "string" &&
+    typeof valor["ambiente"] === "string" &&
+    typeof valor["tipo"] === "string" &&
+    ehTextoOuNulo(valor["criado"]) &&
+    ehTextoOuNulo(valor["origem"])
+  );
+}
+
+/** Valida em tempo de execução se `dados` segue o contrato de `GET /api/v1/recentes`. */
+export function ehRespostaRecentesApi(dados: unknown): dados is RespostaRecentesApi {
+  if (!ehObjeto(dados)) return false;
+  return Array.isArray(dados["resultados"]) && dados["resultados"].every(ehRecenteApi);
 }
 
 /** Valida um resumo de conversa (`POST /api/v1/conversas` e item de `GET /api/v1/conversas`). */

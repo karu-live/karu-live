@@ -126,10 +126,6 @@ export function criarTrechoDestacado(trecho: string): DocumentFragment {
   return fragmento;
 }
 
-function ehFonte(resultado: ResultadoBuscaApi): boolean {
-  return resultado.tipo === "fonte" || resultado.ambiente === "fontes";
-}
-
 interface Referencias {
   readonly entrada: HTMLInputElement;
   readonly painel: HTMLElement;
@@ -207,20 +203,13 @@ function criarItemResultado(
   idBase: string,
   rotuloAmbiente: string,
 ): HTMLElement {
-  const fonte = ehFonte(resultado);
   const item = document.createElement("li");
-  item.className = fonte ? "karu-busca-item karu-busca-item--fonte" : "karu-busca-item";
+  item.className = "karu-busca-item";
   item.id = `${idBase}-item-${indice}`;
   item.setAttribute("role", "option");
   item.setAttribute("aria-selected", "false");
-  if (fonte) {
-    item.setAttribute("aria-disabled", "true");
-  }
   item.dataset["caminho"] = resultado.caminho;
   item.dataset["indice"] = String(indice);
-  if (fonte) {
-    item.dataset["fonte"] = "true";
-  }
 
   const titulo = document.createElement("span");
   titulo.className = "karu-busca-item-titulo";
@@ -238,13 +227,6 @@ function criarItemResultado(
   tipo.textContent = rotuloDoTipo(resultado.tipo);
 
   meta.append(ambiente, tipo);
-
-  if (fonte) {
-    const selo = document.createElement("span");
-    selo.className = "karu-selo karu-selo--suave karu-busca-item-selo";
-    selo.textContent = VOZ.buscaFonteEmBreve;
-    meta.append(selo);
-  }
 
   const trecho = document.createElement("p");
   trecho.className = "karu-busca-item-trecho";
@@ -378,22 +360,16 @@ export function montarBuscaTopo(container: HTMLElement, opcoes: OpcoesBusca): Co
     destacar();
   }
 
-  const clicaveis = (): HTMLElement[] => itens.filter((item) => item.dataset["fonte"] !== "true");
-
   const mover = (passo: number): void => {
-    const lista = clicaveis();
-    if (lista.length === 0) return;
-    const itemAtual = indiceAtivo >= 0 ? itens[indiceAtivo] : undefined;
-    const atual = itemAtual ? lista.indexOf(itemAtual) : -1;
-    let proximo = atual + passo;
-    if (proximo < 0) proximo = lista.length - 1;
-    if (proximo >= lista.length) proximo = 0;
-    const alvo = lista[proximo];
-    if (alvo) definirAtivo(itens.indexOf(alvo));
+    if (itens.length === 0) return;
+    let proximo = indiceAtivo + passo;
+    if (proximo < 0) proximo = itens.length - 1;
+    if (proximo >= itens.length) proximo = 0;
+    definirAtivo(proximo);
   };
 
   const abrirItem = (item: HTMLElement | undefined): void => {
-    if (!item || item.dataset["fonte"] === "true") return;
+    if (!item) return;
     const caminho = item.dataset["caminho"];
     if (caminho) {
       fechar();
