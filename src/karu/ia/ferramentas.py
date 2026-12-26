@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from karu import tarefas as tarefas_cofre
-from karu.busca import MARCA_FIM, MARCA_INICIO, Busca, ErroBusca
+from karu.busca import MARCA_FIM, MARCA_INICIO, Busca, ErroBusca, datas_do_arquivo
 from karu.destilacao import Destilador
 from karu.escrita import ErroCaminho, Escritor, esqueleto
 from karu.ia.contexto import como_dado
@@ -44,12 +44,15 @@ from karu.nomes import nome_do_titulo, wikilink
 LIMITE_LINHAS = 300
 LIMITE_LISTAGEM = 200
 LIMITE_BUSCA = 10
+LIMITE_RECENTES = 20
 LIMITE_PAINEL = 15
 PASTAS_DE_LEITURA_EXTRA = ("fontes", "inbox")
 ESCRITA = frozenset(
     {"escrever_inbox", "anotar_afazer", "propor_alteracao", "propor_destilacao", "propor_projeto"}
 )
-LEITURA = frozenset({"buscar", "ler_nota", "listar", "painel_tarefas", "analisar_destilacao"})
+LEITURA = frozenset(
+    {"buscar", "ler_nota", "listar", "recentes", "painel_tarefas", "analisar_destilacao"}
+)
 
 
 def _fn(
@@ -99,8 +102,35 @@ ESQUEMAS: list[dict[str, Any]] = [
     ),
     _fn(
         "listar",
-        "Lista uma pasta do cofre (vazio lista os ambientes).",
-        {"pasta": {"type": "string", "description": "Caminho relativo; vazio = raiz."}},
+        "Lista uma pasta do cofre (vazio lista os ambientes). Os arquivos Markdown vêm com a data "
+        "de criação e a origem, em `detalhes`. Para ver o que entrou por último em `fontes` ou "
+        "`inbox`, use `ordem` = `recentes`.",
+        {
+            "pasta": {"type": "string", "description": "Caminho relativo; vazio = raiz."},
+            "ordem": {
+                "type": "string",
+                "enum": ["nome", "recentes"],
+                "description": "`nome` (padrão) ou `recentes` (criação mais nova primeiro).",
+            },
+        },
+        [],
+    ),
+    _fn(
+        "recentes",
+        "Notas e fichas por data de criação, da mais nova para a mais antiga (ambientes e "
+        '`fontes`). Use para "o que entrou hoje", "o que veio do Telegram" ou "os '
+        'últimos documentos". Cada item traz `criado` e `origem`. Não cobre a `inbox`: para '
+        "ela use `listar` com `ordem` = `recentes`.",
+        {
+            "ambiente": {"type": "string", "description": "Limita a um ambiente (ou `fontes`)."},
+            "tipo": {
+                "type": "string",
+                "enum": ["nota", "projeto", "area", "fonte", "tarefas_avulsas"],
+            },
+            "origem": {"type": "string", "description": "Por exemplo `telegram`."},
+            "desde": {"type": "string", "description": "AAAA-MM-DD; só de então para cá."},
+            "limite": {"type": "integer", "description": f"Quantos itens (1 a {LIMITE_RECENTES})."},
+        },
         [],
     ),
     _fn(
@@ -459,7 +489,39 @@ class Ferramentas:
                 return i, len(linhas)
         raise ErroArgumento("seção não encontrada nessa nota.")
 
-    def _listar(self, pasta: str = "") -> dict[str, Any]:
+    def _recentes(
+        self,
+        ambiente: str | None = None,
+        tipo: str | None = None,
+        origem: str | None = None,
+        desde: str | None = None,
+        limite: int = 10,
+    ) -> dict[str, Any]:
+        if not 1 <= limite <= LIMITE_RECENTES:
+            raise ErroArgumento(f"limite vai de 1 a {LIMITE_RECENTES}.")
+        if desde is not None and _linha_de_data(desde) is None:
+            raise ErroArgumento("desde precisa ser AAAA-MM-DD.")
+        if ambiente is not None and ambiente not in self.busca.ambientes_validos():
+            raise ErroArgumento("ambiente não encontrado.")
+        achados = self.busca.recentes(
+            ambiente=ambiente, tipo=tipo, origem=origem, desde=desde, limite=limite
+        )
+        return {
+            "sucesso": True,
+            "resultados": [
+                {
+                    "caminho": r.caminho,
+                    "titulo": r.titulo,
+                    "ambiente": r.ambiente,
+                    "tipo": r.tipo,
+                    "criado": r.criado,
+                    "origem": r.origem,
+                }
+                for r in achados
+            ],
+        }
+
+    def _listar(self, pasta: str = "", ordem: str = "nome") -> dict[str, Any]:
         with _abrir_cofre(self.cofre) as raiz:
             if not pasta:
                 nomes = [a.nome for a in _ambientes_fd(raiz)]
@@ -471,20 +533,36 @@ class Ferramentas:
                 return {"sucesso": False, "erro": "Pasta não encontrada."}
             try:
                 with os.scandir(fd) as entradas:
-                    itens = []
+                    pastas: list[str] = []
+                    arquivos: list[tuple[str, str | None, str | None]] = []
                     for e in sorted(entradas, key=lambda x: x.name):
                         if e.name.startswith(".") or e.is_symlink():
                             continue
                         if e.is_dir(follow_symlinks=False):
-                            itens.append(f"{e.name}/")
+                            pastas.append(f"{e.name}/")
                         elif e.name.endswith(".md") and e.is_file(follow_symlinks=False):
-                            itens.append(e.name)
+                            bruto = _ler_arquivo(fd, e.name)
+                            criado, origem = datas_do_arquivo(bruto) if bruto else (None, None)
+                            arquivos.append((e.name, criado, origem))
             finally:
                 os.close(fd)
+        if ordem == "recentes":
+            # Sem data vai para o fim; a ordem por nome desempata (a lista já vem por nome).
+            arquivos.sort(key=lambda a: a[1] or "", reverse=True)
+            arquivos.sort(key=lambda a: a[1] is None)
+            itens = pastas + [nome for nome, _, _ in arquivos]
+        else:
+            itens = sorted(pastas + [nome for nome, _, _ in arquivos])
+        mostrados = set(itens[:LIMITE_LISTAGEM])
         return {
             "sucesso": True,
             "pasta": "/".join(partes),
             "itens": itens[:LIMITE_LISTAGEM],
+            "detalhes": [
+                {"nome": nome, "criado": criado, "origem": origem}
+                for nome, criado, origem in arquivos
+                if nome in mostrados and (criado or origem)
+            ],
             "omitidos": max(0, len(itens) - LIMITE_LISTAGEM),
         }
 

@@ -24,6 +24,7 @@ import threading
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import date, datetime
 from pathlib import Path
 
 import yaml
@@ -38,13 +39,14 @@ from karu.membros import (
 )
 from karu.sessoes import estado_padrao, validar_estado
 
-VERSAO_INDICE = 1
+VERSAO_INDICE = 2  # 2: `criado` e `origem` no índice (colunas e texto pesquisável)
 LIMITE_BYTES = 1_000_000  # nota acima disso não entra no índice
 PROFUNDIDADE_MAXIMA = 24
 MAXIMO_ARQUIVOS = 200_000
 INTERVALO_PADRAO = 2.0  # segundos entre varreduras do cofre
 LIMITE_PADRAO = 20
 LIMITE_MAXIMO = 100
+ORIGEM_MAXIMA = 64
 CONSULTA_MAXIMA = 200
 TERMOS_MAXIMOS = 16
 TERMO_MAXIMO = 64
@@ -63,10 +65,21 @@ _RE_FRONTMATTER = re.compile(r"^---\n(.*?)\n---(?:\n|$)", re.S)
 _RE_TITULO_H1 = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 _RE_TERMO = re.compile(r"\w+")
 _RE_CONTROLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_RE_DATA = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?")
 
 
 class ErroBusca(ValueError):
     """Pedido de busca recusado (mensagem própria para o usuário)."""
+
+
+@dataclass(frozen=True)
+class Recente:
+    caminho: str
+    titulo: str
+    ambiente: str
+    tipo: str
+    criado: str | None
+    origem: str | None
 
 
 @dataclass(frozen=True)
@@ -155,6 +168,41 @@ def _limpar(texto: str) -> str:
     return _RE_CONTROLE.sub(" ", texto)
 
 
+def data_de_criacao(valor: object) -> str | None:
+    """`criado` do frontmatter como `AAAA-MM-DD` ou `AAAA-MM-DDTHH:MM`; None se não for data.
+
+    O YAML entrega data e hora já convertidas; texto só vale se começar como data ISO. Assim a
+    ordenação por texto é a ordenação por tempo.
+    """
+    if isinstance(valor, datetime):
+        return valor.strftime("%Y-%m-%dT%H:%M")
+    if isinstance(valor, date):
+        return valor.isoformat()
+    if isinstance(valor, str):
+        m = _RE_DATA.match(valor.strip())
+        if m:
+            return f"{m.group(1)}T{m.group(2)}" if m.group(2) else m.group(1)
+    return None
+
+
+def origem_de(valor: object) -> str | None:
+    """`origem` do frontmatter como texto curto e sem caracteres de controle."""
+    if not isinstance(valor, str):
+        return None
+    limpo = " ".join(_limpar(valor).split())[:ORIGEM_MAXIMA]
+    return limpo or None
+
+
+def datas_do_arquivo(bruto: bytes) -> tuple[str | None, str | None]:
+    """`(criado, origem)` de uma nota, lidos do frontmatter. Sem frontmatter, `(None, None)`."""
+    try:
+        texto = bruto.decode("utf-8")
+    except UnicodeDecodeError:
+        return None, None
+    frontmatter, _ = _separar_frontmatter(texto)
+    return data_de_criacao(frontmatter.get("criado")), origem_de(frontmatter.get("origem"))
+
+
 @dataclass
 class _Documento:
     caminho: str
@@ -165,6 +213,8 @@ class _Documento:
     mtime_ns: int
     tamanho: int
     hash: str
+    criado: str | None = None
+    origem: str | None = None
 
 
 def _ler_regular(pasta: int, nome: str) -> tuple[bytes, os.stat_result] | None:
@@ -201,6 +251,8 @@ def _montar_documento(
         mtime_ns=info.st_mtime_ns,
         tamanho=len(bruto),
         hash=hashlib.sha256(bruto).hexdigest(),
+        criado=data_de_criacao(frontmatter.get("criado")),
+        origem=origem_de(frontmatter.get("origem")),
     )
 
 
@@ -216,12 +268,15 @@ CREATE TABLE docs (
     tipo TEXT NOT NULL,
     mtime_ns INTEGER NOT NULL,
     tamanho INTEGER NOT NULL,
-    hash TEXT NOT NULL
+    hash TEXT NOT NULL,
+    criado TEXT,
+    origem TEXT
 );
 CREATE INDEX docs_ambiente ON docs (ambiente);
 CREATE INDEX docs_tipo ON docs (tipo);
+CREATE INDEX docs_criado ON docs (criado);
 CREATE VIRTUAL TABLE fts USING fts5(
-    titulo, corpo, tokenize = 'unicode61 remove_diacritics 2'
+    titulo, corpo, meta, tokenize = 'unicode61 remove_diacritics 2'
 );
 """
 
@@ -463,13 +518,24 @@ class Busca:
         if existe:
             self._apagar(con, doc.caminho)
         cursor = con.execute(
-            "INSERT INTO docs (caminho, ambiente, tipo, mtime_ns, tamanho, hash) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (doc.caminho, doc.ambiente, doc.tipo, doc.mtime_ns, doc.tamanho, doc.hash),
+            "INSERT INTO docs (caminho, ambiente, tipo, mtime_ns, tamanho, hash, criado, origem) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                doc.caminho,
+                doc.ambiente,
+                doc.tipo,
+                doc.mtime_ns,
+                doc.tamanho,
+                doc.hash,
+                doc.criado,
+                doc.origem,
+            ),
         )
+        # `criado` e `origem` também são texto pesquisável: "telegram" ou a data acham a ficha.
+        meta = " ".join(p for p in (doc.criado, doc.origem) if p).replace("T", " ")
         con.execute(
-            "INSERT INTO fts (rowid, titulo, corpo) VALUES (?, ?, ?)",
-            (cursor.lastrowid, doc.titulo, doc.corpo),
+            "INSERT INTO fts (rowid, titulo, corpo, meta) VALUES (?, ?, ?, ?)",
+            (cursor.lastrowid, doc.titulo, doc.corpo, meta),
         )
 
     # -- consulta
@@ -487,6 +553,80 @@ class Busca:
                 "JOIN fts ON docs.id=fts.rowid ORDER BY docs.caminho"
             ).fetchall()
         return [{"caminho": p, "titulo": t, "tipo": tipo} for p, t, tipo in linhas]
+
+    def recentes(
+        self,
+        *,
+        ambiente: str | None = None,
+        tipo: str | None = None,
+        origem: str | None = None,
+        pasta: str | None = None,
+        desde: str | None = None,
+        limite: int = LIMITE_PADRAO,
+    ) -> list[Recente]:
+        """Notas por data de criação, das mais novas para as mais antigas.
+
+        Sem `criado` no frontmatter, a nota vai para o fim. Sem `tipo`, as listas de tarefas
+        ficam de fora (não são entradas). `desde` é `AAAA-MM-DD`. Levanta `ErroBusca` para
+        pedido inválido.
+        """
+        if not 1 <= limite <= LIMITE_MAXIMO:
+            raise ErroBusca(f"O limite vai de 1 a {LIMITE_MAXIMO}.")
+        if tipo is not None and tipo not in TIPOS:
+            raise ErroBusca("Tipo desconhecido.")
+        if desde is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", desde):
+            raise ErroBusca("A data precisa ser AAAA-MM-DD.")
+        if desde is not None:
+            try:
+                date.fromisoformat(desde)
+            except ValueError:
+                raise ErroBusca("A data precisa ser AAAA-MM-DD.") from None
+        prefixo = _validar_pasta(pasta)
+        self.atualizar()
+
+        filtros = ["1 = 1"]
+        parametros: list[object] = []
+        if ambiente is not None:
+            filtros.append("docs.ambiente = ?")
+            parametros.append(ambiente)
+        if tipo is not None:
+            filtros.append("docs.tipo = ?")
+            parametros.append(tipo)
+        else:
+            filtros.append("docs.tipo <> 'tarefas_avulsas'")
+        if origem is not None:
+            filtros.append("lower(docs.origem) = ?")
+            parametros.append(origem.strip().lower())
+        if prefixo is not None:
+            filtros.append("substr(docs.caminho, 1, ?) = ?")
+            parametros += [len(prefixo) + 1, prefixo + "/"]
+        if desde is not None:
+            filtros.append("docs.criado >= ?")
+            parametros.append(desde)
+        # Os fragmentos SQL são fixos e os valores seguem em parâmetros.
+        sql = (
+            "SELECT docs.caminho, fts.titulo, docs.ambiente, docs.tipo, docs.criado, "  # nosec B608
+            "docs.origem FROM docs JOIN fts ON docs.id = fts.rowid "
+            f"WHERE {' AND '.join(filtros)} "
+            "ORDER BY docs.criado IS NULL, docs.criado DESC, docs.mtime_ns DESC, docs.caminho "
+            "LIMIT ?"
+        )
+        parametros.append(limite)
+        try:
+            with self._conexao() as con:
+                linhas = con.execute(sql, parametros).fetchall()
+            if self._recriado:
+                self.atualizar(forcar=True)
+                with self._conexao() as con:
+                    linhas = con.execute(sql, parametros).fetchall()
+        except sqlite3.DatabaseError:
+            with self._trava:
+                self._remover_arquivos()
+                self._ultima = None
+            self.atualizar(forcar=True)
+            with self._conexao() as con:
+                linhas = con.execute(sql, parametros).fetchall()
+        return [Recente(*linha) for linha in linhas]
 
     def buscar(
         self,
@@ -527,10 +667,10 @@ class Busca:
         sql = (
             "SELECT docs.caminho, docs.ambiente, docs.tipo, "  # nosec B608
             f"snippet(fts, -1, '{MARCA_INICIO}', '{MARCA_FIM}', '…', 24), "
-            "bm25(fts, 10.0, 1.0), fts.titulo "
+            "bm25(fts, 10.0, 1.0, 1.0), fts.titulo "
             "FROM fts JOIN docs ON docs.id = fts.rowid "
             f"WHERE {' AND '.join(filtros)} "
-            "ORDER BY bm25(fts, 10.0, 1.0), docs.caminho LIMIT ?"
+            "ORDER BY bm25(fts, 10.0, 1.0, 1.0), docs.caminho LIMIT ?"
         )
         parametros.append(limite)
         try:
