@@ -7,6 +7,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Corrigido
+
+- **Diagramas Mermaid voltam a aparecer:** o Mermaid 12 escreve `<br>` nos rótulos, e o Portal
+  lia o desenho como XML estrito e o recusava, mostrando só o código. Agora o desenho é lido como
+  HTML, com uma limpeza extra de script, quadro e atributos de evento. Quando o desenho falha, o
+  motivo vai para o console do navegador.
+- **Bloco de código com mais de três crases:** o Portal fechava o bloco na primeira linha com
+  crases, mesmo mais curta ou com texto depois (` ```mermaid `). Agora só fecha com ao menos as
+  mesmas crases e nada mais na linha. Notas que o curador cercou com quatro crases mostram o
+  conteúdo de dentro como código inteiro, sem quebrar no primeiro bloco interno.
+
 ## [0.1.6] — 2026-12-26
 
 As fontes aparecem no Portal e o Karu passa a enxergar o que entrou por último.

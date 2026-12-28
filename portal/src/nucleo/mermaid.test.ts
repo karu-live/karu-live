@@ -31,12 +31,37 @@ describe("renderizarMermaid", () => {
     expect(document.querySelector("[style]")?.getAttribute("style") ?? "").not.toContain("{");
   });
 
-  it("não executa scripts do svg", async () => {
+  it("desenha o svg com `<br>` nos rótulos, que não é XML bem formado (Mermaid 12)", async () => {
     render.mockResolvedValue({
-      svg: '<svg xmlns="http://www.w3.org/2000/svg"><g onclick="x()"></g></svg>',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg"><g><foreignObject><p>Passo 1<br>Fundação</p></foreignObject></g></svg>',
     });
     await renderizarMermaid(bloco(), "graph TD; A-->B");
-    expect(document.querySelector("figure svg")).not.toBeNull();
+    expect(document.querySelector("figure.karu-diagrama svg")).not.toBeNull();
+    expect(document.querySelector("figure svg p")?.textContent).toBe("Passo 1Fundação");
+    expect(document.querySelector(".karu-diagrama-erro")).toBeNull();
+  });
+
+  it("não deixa script, quadro nem atributo de evento do svg", async () => {
+    render.mockResolvedValue({
+      svg:
+        '<svg xmlns="http://www.w3.org/2000/svg" onload="x()"><script>x()</script>' +
+        '<g onclick="x()"><a href="javascript:x()"><text>oi</text></a></g></svg>',
+    });
+    await renderizarMermaid(bloco(), "graph TD; A-->B");
+    const svg = document.querySelector("figure svg");
+    expect(svg).not.toBeNull();
+    expect(svg?.querySelector("script")).toBeNull();
+    expect(svg?.getAttribute("onload")).toBeNull();
+    expect(svg?.querySelector("g")?.getAttribute("onclick")).toBeNull();
+    expect(svg?.querySelector("a")?.getAttribute("href")).toBeNull();
+    expect(svg?.textContent).toContain("oi");
+  });
+
+  it("resposta sem svg mantém o código e mostra aviso", async () => {
+    render.mockResolvedValue({ svg: "<p>nada</p>" });
+    await renderizarMermaid(bloco(), "graph TD; A-->B");
+    expect(document.querySelector("pre")).not.toBeNull();
+    expect(document.querySelector(".karu-diagrama-erro")).not.toBeNull();
   });
 
   it("diagrama inválido mantém o código e mostra aviso", async () => {

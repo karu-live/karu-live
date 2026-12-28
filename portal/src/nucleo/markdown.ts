@@ -392,6 +392,21 @@ function alinhamentoTabela(separador: string): "left" | "center" | "right" | "" 
   return "";
 }
 
+const REGEX_ABERTURA_CERCA = /^(`{3,})([^`]*)$/;
+const REGEX_FECHO_CERCA = /^(`{3,})\s*$/;
+
+/** Abertura de bloco de código: 3 crases ou mais e, depois, só a linguagem (sem crases). */
+function aberturaDeCerca(linha: string): { tamanho: number; linguagem: string } | null {
+  const m = REGEX_ABERTURA_CERCA.exec(linha.trimStart());
+  return m ? { tamanho: (m[1] ?? "").length, linguagem: (m[2] ?? "").trim() } : null;
+}
+
+/** Só fecha quem tem ao menos as crases da abertura e nada depois: "```mermaid" não fecha "````". */
+function fechaCerca(linha: string, tamanho: number): boolean {
+  const m = REGEX_FECHO_CERCA.exec(linha.trimStart());
+  return m !== null && (m[1] ?? "").length >= tamanho;
+}
+
 const REGEX_TITULO = /^(#{1,6})\s+(.+)$/;
 const REGEX_TAREFA = /^\s*[-*]\s+\[([ xX])\]\s+(.*)$/;
 const REGEX_LISTA_NAO_ORD = /^\s*[-*+]\s+(.*)$/;
@@ -415,11 +430,12 @@ export function renderizarMarkdownParaDom(
     }
 
     // Bloco de código cercado (```)
-    if (linha.trimStart().startsWith("```")) {
-      const lang = linha.trimStart().slice(3).trim();
+    const cerca = aberturaDeCerca(linha);
+    if (cerca !== null) {
+      const lang = cerca.linguagem;
       const corpoCodigo: string[] = [];
       i += 1;
-      while (i < linhas.length && !(linhas[i] ?? "").trimStart().startsWith("```")) {
+      while (i < linhas.length && !fechaCerca(linhas[i] ?? "", cerca.tamanho)) {
         corpoCodigo.push(linhas[i] ?? "");
         i += 1;
       }
@@ -617,7 +633,7 @@ export function renderizarMarkdownParaDom(
       const atual = linhas[i] ?? "";
       if (
         atual.trim() === "" ||
-        atual.trimStart().startsWith("```") ||
+        aberturaDeCerca(atual) !== null ||
         atual.trimStart().startsWith(">") ||
         REGEX_TITULO.test(atual) ||
         REGEX_TAREFA.test(atual) ||
