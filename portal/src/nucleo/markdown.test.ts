@@ -129,6 +129,45 @@ describe("renderizarMarkdownParaDom", () => {
     expect(div.querySelector("img")).toBeNull();
   });
 
+  it("cerca de quatro crases só fecha com quatro ou mais, e o bloco de dentro fica como texto", () => {
+    const md = [
+      "````text",
+      "# Título dentro",
+      "",
+      "| A | B |",
+      "|---|---|",
+      "| 1 | 2 |",
+      "",
+      "```mermaid",
+      "flowchart LR",
+      "    A --> B",
+      "```",
+      "````",
+      "",
+      "Depois da cerca.",
+    ].join("\n");
+    const div = renderizarEmDiv(md);
+    const codigos = div.querySelectorAll("pre code");
+    expect(codigos).toHaveLength(1);
+    expect(codigos[0]?.textContent).toContain("```mermaid\nflowchart LR");
+    expect(codigos[0]?.textContent).toContain("| A | B |");
+    expect(div.querySelector("table")).toBeNull();
+    expect(div.querySelector("h1")).toBeNull();
+    expect(div.querySelector("p")?.textContent).toBe("Depois da cerca.");
+  });
+
+  it("uma linha de crases com texto depois não fecha o bloco", () => {
+    const div = renderizarEmDiv("```js\nconst a = 1;\n```mermaid\nainda código\n```\n\nfim");
+    expect(div.querySelectorAll("pre code")).toHaveLength(1);
+    expect(div.querySelector("code")?.textContent).toBe("const a = 1;\n```mermaid\nainda código");
+  });
+
+  it("crases na mesma linha não abrem bloco e não travam o parágrafo", () => {
+    const div = renderizarEmDiv("antes\n```x``` no meio\ndepois");
+    expect(div.querySelector("pre")).toBeNull();
+    expect(div.querySelector("p")?.textContent).toBe("antes x no meio depois");
+  });
+
   it("renderiza títulos, parágrafos, negrito, itálico, código, citação, listas, tarefas e tabelas (LF e CRLF)", () => {
     const md = [
       "# Título principal",

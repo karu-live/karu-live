@@ -29,7 +29,7 @@ function aplicarEstilos(svg: Element): void {
       folha.replaceSync(texto);
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, folha];
     } catch (e) {
-    console.warn("mermaid", String(e));
+      console.warn("mermaid", String(e));
       /* sem a folha o diagrama aparece sem cores, mas continua legível */
     }
   }
@@ -42,6 +42,22 @@ function aplicarEstilos(svg: Element): void {
         if (corte > 0) {
           no.style.setProperty(par.slice(0, corte).trim(), par.slice(corte + 1).trim());
         }
+      }
+    }
+  }
+}
+
+const TAGS_PROIBIDAS = "script, iframe, object, embed";
+
+/** O Mermaid já limpa o SVG (modo strict); aqui sai o que ainda executaria algo, por garantia. */
+function limparSvg(svg: Element): void {
+  for (const no of Array.from(svg.querySelectorAll(TAGS_PROIBIDAS))) no.remove();
+  for (const no of [svg, ...Array.from(svg.querySelectorAll("*"))]) {
+    for (const atributo of Array.from(no.attributes)) {
+      const nome = atributo.name.toLowerCase();
+      const valor = atributo.value.trim().toLowerCase();
+      if (nome.startsWith("on") || (nome.endsWith("href") && valor.startsWith("javascript:"))) {
+        no.removeAttribute(atributo.name);
       }
     }
   }
@@ -61,18 +77,20 @@ export async function renderizarMermaid(pre: HTMLElement, codigo: string): Promi
     });
     await mermaid.parse(codigo);
     const { svg } = await mermaid.render(id, codigo);
-    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
-    const raiz = doc.documentElement;
-    if (raiz.localName !== "svg" || doc.querySelector("parsererror") !== null) {
+    // Lido como HTML: o Mermaid 12 escreve `<br>` nos rótulos, e isso não é XML bem formado.
+    const raiz = new DOMParser().parseFromString(svg, "text/html").body.querySelector("svg");
+    if (raiz === null) {
       throw new Error("svg inválido");
     }
     const importado = document.importNode(raiz, true);
+    limparSvg(importado);
     aplicarEstilos(importado);
     const quadro = document.createElement("figure");
     quadro.className = "karu-diagrama";
     quadro.append(importado);
     pre.replaceWith(quadro);
-  } catch {
+  } catch (e) {
+    console.warn("mermaid", String(e));
     document.getElementById(id)?.remove();
     document.getElementById(`d${id}`)?.remove();
     const aviso = document.createElement("p");
