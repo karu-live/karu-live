@@ -7,6 +7,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [0.1.7] — 2026-12-29
+
+Os diagramas Mermaid voltam a aparecer no Portal e os blocos de código respeitam o tamanho da cerca.
+
 ### Corrigido
 
 - **Diagramas Mermaid voltam a aparecer:** o Mermaid 12 escreve `<br>` nos rótulos, e o Portal
